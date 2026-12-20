@@ -2,14 +2,17 @@
 
 import hmac
 import os
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import date, datetime
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter_ns
+from unittest.mock import patch
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.data import work_projection
+from focus.data.work_projection import _census_jobs_rows as recompute
 from tools.benchmark_cycle import _require
 from tools.order_refresh import SCHEMA
 
@@ -100,10 +103,21 @@ class Trial:
         self.summary = None
         self.order_sha = None
 
-    def rows(self, snapshot, ids):
+    @contextmanager
+    def observe(self):
+        """Small snapshots call the mapping provider. Shared frames use the ordered iterator."""
+        with (
+            patch.object(work_projection, "_census_jobs_rows", self.rows),
+            patch.object(work_projection.census_jobs, "iter_rows", self.rows),
+        ):
+            yield
+
+    def rows(self, snapshot, ids=None):
         started = perf_counter_ns()
         scope, policy = snapshot.scope, snapshot.policy.semantic_sha
         n = len(snapshot.census.jobs)
+        if ids is None:
+            ids = [job.job_id for job in snapshot.census.jobs.values()]
         _require(
             self.order_sha
             and snapshot.namespace == "FIXTURE"
@@ -133,7 +147,7 @@ class Trial:
                 hits.add(ident)
             else:
                 changed.append(ident)
-        fresh = work_projection._census_jobs_rows(snapshot, changed)
+        fresh = recompute(snapshot, changed)
         for ident in ids:
             if ident in hits:
                 row = _typed(self.entries[ident][1].copy())

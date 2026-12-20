@@ -12,7 +12,6 @@ from unittest.mock import patch
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.data.datasets import SqlDatasetReader
 from focus.data.source_store import Sources
-from focus.data.work_projection import census_jobs
 from focus.engine.projections import decision_digest
 from focus.validation.decode import decode_candidate
 from tools import benchmark_board as board
@@ -93,17 +92,16 @@ def source(services, params, frames):
         patch.object(cycle, "create_request", automatic),
         patch.object(SqlDatasetReader, "capture", pull),
         patch.object(Sources, "put_dataset", persist),
-        patch.object(census_jobs, "iter_rows", trial.rows),
+        trial.observe(),
     ):
         result = cycle._work(services, params, frames=frames)
     _require(
         len(feeds) == 46
         and feeds["master_task_list"][0] == opts["jobs"]
-        and feeds["master_task_list"][4] == trial.order_sha
-        and trial.summary
-        and trial.passes,
-        "MISSING_TRIAL_EVIDENCE",
+        and feeds["master_task_list"][4] == trial.order_sha,
+        "MISSING_TRIAL_FEEDS",
     )
+    _require(trial.summary and trial.passes, "MISSING_TRIAL_DERIVATIONS")
     result["observations"] = {
         **profile,
         "feeds": feeds,

@@ -111,7 +111,7 @@ def snapshot(prior):
         cutoff=o.CUTOFF if prior else o.NEXT,
         id="prior" if prior else "active",
         master_dataset_id="ds1" if prior else "ds2",
-        census=SimpleNamespace(by_id=jobs, jobs=jobs),
+        census=SimpleNamespace(by_id=jobs, jobs={j.key: j for j in jobs.values()}),
         job_facts=facts,
         policy=SimpleNamespace(semantic_sha="a" * 64),
     )
@@ -202,3 +202,27 @@ def test_difference_or_expiry_denies_timing_claim(change):
     else:
         current["search"] = {"E": {"repeatable": change != "deadline", "moves": 2}}
     assert not v.compare(ref, current)["eligible_for_timing"]
+
+
+def test_trial_observes_the_actual_mapping_and_shared_frame_providers(tmp_path):
+    from focus.data.work_projection import census_jobs
+
+    current = snapshot(False)
+    trial = cache(tmp_path)
+    ids = list(current.census.by_id)
+    expected = dict(_census_jobs_rows(current, ids))
+    with trial.observe():
+        assert census_jobs(current) == expected
+        assert dict(census_jobs.iter_rows(current, ids)) == expected
+    assert len(trial.passes) == 2
+    assert trial.summary["reused"] == 1
+    assert census_jobs(current) == expected
+    assert len(trial.passes) == 2
+
+
+@pytest.mark.parametrize("scenario", ["quiet", "high", "prior"])
+def test_independent_reference_matches_pilot(scenario):
+    scale = import_module("evidence.30.shift_refresh.scale")
+    result, counts = scale.reference(389, scenario)
+    assert result.content_sha == capture(scenario).content_sha
+    assert counts == {"aircraft": 50, "baseline": 336, "rework": 53}
