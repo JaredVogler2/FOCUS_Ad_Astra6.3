@@ -8008,7 +8008,8 @@
         "tests/integration/test_template_admission.py",
         "tests/unit/test_template_pair.py",
         "evidence/30/resident_cut/",
-        "evidence/30/scale_recheck/"
+        "evidence/30/scale_recheck/",
+        "evidence/30/readiness_only/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9701,6 +9702,13 @@
           "observed": "All 16 template trials completed at clean 9f28503 with 32 valid plans, positive V1–V9 counts and no required skips. Every search reached DEADLINE. All solver-on calls timed out. Decision digests differed at 51, 150 and 300 aircraft. The 120,000-job control at 258fffd missed acquisition and scheduling targets with both searches nonrepeatable. It held 80,869 jobs and kept 40 penalties unknown. The 45e0c5c memory probe measured 65,653 bytes retained and a graph peak of 1,062,924 bytes for 102 entries. A 29-check rerun passed without warnings and regenerated the exact summary. Local actionlint, import and policy checks, schema and the fixture pipeline passed. Missing rustfmt stopped the local native run before compilation. Installed the pinned component and started a fresh build. Stage 30 remains in progress.",
           "evidence": "evidence/30/scale_recheck/README.md",
           "pass": false
+        },
+        {
+          "case": "05 instrumented control on 50 template lines",
+          "expected": "Profile static initialization separately from slot search and booking before expanding 05.",
+          "observed": "Clean 45e0c5c, 700 jobs, four PATH gates and two FINAL checks. Readiness including initial key construction consumed 1.90–3.33 ms CPU per decode, under 1% here. This measured zero moves and zero repairs explicitly, with a 120-second guard. Preserve it only for diagnosis. One reproduction check passed. The configured production-shaped file workers started on 9f28503. The GitHub draft now records the SQL miss, differing decisions and blocked hosted CI. No experiment promoted.",
+          "evidence": "evidence/30/readiness_only/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11367,6 +11375,14 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/scale_recheck evidence/30/resident_cut",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONPATH=. PYTHONHASHSEED=1 python /workspace/probe05.py /workspace/receipts/control-05.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/30/readiness_only",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11647,7 +11663,8 @@
         "evidence/30/recheck/CASES.md",
         "evidence/30/resident_cut/README.md",
         "evidence/30/verified_refresh/varied.json",
-        "evidence/30/scale_recheck/README.md"
+        "evidence/30/scale_recheck/README.md",
+        "evidence/30/readiness_only/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11659,7 +11676,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "In clean 9f28503 focus-app run `out=/workspace/receipts; python -m focus.cli benchmark --suite production --sizes 1,5,10,25,50 --engine both --runtime-limit 10800 --out \"$out/production\"`. Check /workspace/{production,matched,bounds,localci,native45,ui45,smoke,worklong}.log and /workspace/receipts. After matched SQL, run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` from clean 45e0c5c. Measure static readiness and restore costs in /workspace/ready against the existing combined trial. Test changes separately and continue 05–12. Account billing still blocks hosted CI. Stage 31 gated."
+      "resume": "Preserve pending studies. In detached /workspace/ready isolate the initial readiness experiment from existing assignment and qualification caches. Run `python -m pytest -q --tb=short tests/unit/test_decoder.py tests/unit/test_commitments.py tests/integration/test_line_precedence_decoder.py tests/integration/test_economic_steering.py tests/integration/test_plan_repair.py tests/integration/test_path_rejection.py tests/unit/test_decode_trial.py tests/bench/test_compare_decodes.py tests/unit/test_initial_readiness.py` then the matched offline studies. Check /workspace/{matched,production,localci,ui45,native45,bounds,worklong,smoke}.log and /workspace/receipts. On clean 45e0c5c run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` after all eight matched 03 receipts. Continue 06–12 and Stage 30. No Stage 31 start."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
