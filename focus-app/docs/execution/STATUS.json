@@ -9775,6 +9775,13 @@
           "observed": "The full dispatch replay, resident binding, scoped SQL and paired reader selection passed 119 tests on 063fd09. [The literature review](../../evidence/30/algorithm_discovery/REVIEW.md) screens five deterministic alternatives. The [registered comparison](../../evidence/30/algorithm_discovery/PROTOCOL.md) keeps the existing placement, proofs, protections and objective under a separate offline method identity. Development controls restored the immutable source, completed a cold 400-move solve and accounted for 21 commitment outcomes in automatic repair. Fixed an integer skip-count reporting error, confusion between configured and actual repair work, and a test import. Ruff, actionlint and architecture imports passed. All 77 selected evidence tests passed, 12 for this experiment. No method is qualified. Synthetic data only. Production, stress, scoring, display and the wider acceptance gates remain open.",
           "evidence": "evidence/30/algorithm_discovery/PROTOCOL.md",
           "pass": true
+        },
+        {
+          "case": "A44 and A80 fixed-work control eligibility before paired challenger runs",
+          "expected": "Recompute the cold and changed-shift controls under hash seeds 1, 2136 and 17 with no accepted row skipped or changed.",
+          "observed": "[The controls](../../evidence/30/algorithm_discovery/README.md) agree on complete decisions and ordered proposals for six runs in each of four cells. Noise is 8.109% and 14.804% on cold executable and forecast, and 2.657% and 18.778% in automatic repair. Every control used the full configured opportunity, including each accepted prior. The 21 and 29 commitment outcomes remain explicit. Unknown executable and forecast values stayed unknown. The 728-job historical reduction reproduced on clean 063fd09, including the negative cross-snapshot check. Its improvement-disabled historical comparison remains excluded. All 72 selected integration tests and 20 study tests passed. The 200,000-job stress case resumed after release of the upper-bound worker. No challenger or speed qualification yet.",
+          "evidence": "evidence/30/algorithm_discovery/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11541,6 +11548,26 @@
         {
           "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/recheck evidence/30/verified_refresh evidence/30/resident_cut evidence/30/scale_recheck evidence/30/readiness_only evidence/30/ci_recovery evidence/30/partial_activation evidence/30/floor_admission evidence/30/algorithm_discovery",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/integration/test_optimizer_limits.py tests/integration/test_search_budget.py tests/integration/test_path_rejection.py tests/integration/test_schedule_budget.py tests/integration/test_plan_repair.py tests/integration/test_economic_steering.py tests/integration/test_etrac_shift_changes.py tests/integration/test_etrac_through_delivery.py evidence/30/points_next/test_rescue.py",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=2136 python -m evidence.30.points_next.rescue",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=1 taskset -c 3 python -m evidence.30.algorithm_discovery.study /workspace/receipts/algorithm/registered-v1 noise",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.algorithm_discovery.controls /workspace/receipts/algorithm/registered-v1",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/algorithm_discovery",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11827,7 +11854,8 @@
         "evidence/30/verified_refresh/matched.json",
         "evidence/30/floor_admission/before-82bfd92.txt",
         "evidence/30/floor_admission/README.md",
-        "evidence/30/algorithm_discovery/PROTOCOL.md"
+        "evidence/30/algorithm_discovery/PROTOCOL.md",
+        "evidence/30/algorithm_discovery/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11839,7 +11867,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "On a fresh clean worktree at this checkpoint, from focus-app run `PYTHONHASHSEED=1 taskset -c 3 python -m evidence.30.algorithm_discovery.study /workspace/receipts/algorithm/registered-v1 noise` first. Review the three control/control pairs per primary purpose. Only for complete controls run the same command with `pairs`, then `replay`. Preserve failures. Recompute price, protection, fixed-work and clock decisions from every attempt. Inspect /workspace/discovery-base.log and /workspace/receipts/algorithm/rescue.json for the 728-job control. Monitor `tail /workspace/{dispatchall,activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Verify the 14-day demonstration pair under /workspace/receipts/floor14-{1,2136}. Compare validated per-shift decisions, protected jobs, exact late cost and scoring on both histories. Review /workspace/receipts/resident with the matched observer before drawing conclusions. When memory permits, verify `ps -p 36158 -o state,args` names only the paused synthetic bounds loop including 200000. Resume that shell with `kill -CONT 36158`. If unavailable, use a clean 258fffd checkout, fresh output and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000`. Finish 06 before 07–12. Keep Stage 31 gated."
+      "resume": "In /workspace/register/focus-app at a86bf39 use `PYTHONHASHSEED=1 taskset -c 3 python -m evidence.30.algorithm_discovery.study /workspace/receipts/algorithm/registered-v1 pairs`, then repeat with `replay`. Keep the exact original seed and inputs. Recheck every sample, retain failures and measure holdouts independently. Monitor `tail /workspace/{dispatchall,activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Verify the 14-day demonstration pair under /workspace/receipts/floor14-{1,2136}. Compare validated per-shift decisions, protected jobs, exact late cost and scoring on both histories. Review /workspace/receipts/resident with the matched observer before drawing conclusions. The 200,000 stress case is running under session 76194. Inspect `tail -c 350 /workspace/bounds.log` and `find /workspace/receipts/released-200000 -type f`. If its evidence is incomplete, preserve it and use a clean 258fffd checkout, fresh output and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000`. Finish 06 before 07–12. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
