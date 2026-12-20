@@ -27,3 +27,18 @@ python -m pytest -q --tb=short evidence/30/algorithm_discovery
 ```
 
 The [audit](controls.py) opens every saved candidate through the strict decoder, recomputes its decision digest, compares the exact objective and outcomes, and hashes the complete proposal sequence. The [comparison](compare.py) checks exact late minutes, unavoidable and controllable costs, priceability, protection and strict speed thresholds. Machine timings and run identities can differ between experiments. Keep each series separate.
+
+## Paired verdict
+
+**Retain the incumbent.** Both forecast cases failed the timing gate. The priority table changed in every case, but the validated winner, whole-fleet charges, unknown identities and commitment outcomes did not. The first executable shift is identical in each pair. No new shift decision or modeled savings is claimed. Identical decisions do not demonstrate performance on the 135,000-job primary, where the incumbent itself missed fixed work.
+
+| Case | Purpose | Complete pairs | Control median s | Trial median s | Saved s | Ratio | Wins | Worst slowdown in a pair s | Timing gate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Cold | Executable | 5 of 5 | 4.522 | 3.733 | 0.789 | 1.21× | 3 | 0.042 | Pass |
+| Cold | Forecast | 5 of 5 | 3.222 | 3.255 | −0.032 | 0.99× | 3 | 0.292 | Slower median |
+| Late part | Executable | 5 of 5 | 0.805 | 0.758 | 0.047 | 1.06× | 3 | 0.104 | Pass |
+| Late part | Forecast | 5 of 5 | 1.092 | 0.931 | 0.162 | 1.17× | 4 | 0.178 | Within noise |
+
+The [raw paired times and evidence](pairs-a86bf39.json) preserve 24 controls, 40 timed comparisons and 24 separate replay samples. The [reviewer](evaluate.py) decoded every candidate, loaded the original scoped input and incumbent, recomputed FINAL and required the same decision, validation identity, exact objectives and trace on each replay. All 88 passed. Every comparison alternated the starting arm and used the same hash seed within the pair. The additional runs covered serial draw-ahead, process warmup and re-entry. Peak worker RSS including all samples was 82 MiB for the control and 60 MiB for the trial. No integrated clock was measured. Neither operational settings nor the release gate changed.
+
+After all three steps of the protocol, run `PYTHONHASHSEED=31337 python -m evidence.30.algorithm_discovery.evaluate "$out" > /tmp/review.json`. The external review is separate from the timed complete method and includes all failed gates.
