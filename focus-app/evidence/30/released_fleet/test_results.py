@@ -80,3 +80,38 @@ def test_released_jobs_and_exact_forecast_penalty(file):
         minutes += delay
         total += penalty
     assert (late, minutes, total) == (30, 232380, Fraction(36680519881, 33))
+
+
+def test_sql_timeout_preserves_all_acknowledgments_without_implying_admission():
+    run = strict_loads((STUDY / "sql-258fffd.failure.json").read_bytes())
+    assert run["synthetic"] and not run["dirty"] and run["commit"].startswith("258fffd")
+    assert run["suite"] == "pipeline" and run["workload"] == "released-135000"
+    assert run["aircraft"] == 50 and run["runtime_limit_seconds"] == 900
+    assert run["requested_options"]["observe_board"] and not run["experiment"]["overrides"]
+    assert not run["passed"] and run["reason"] == "BENCHMARK_TIMEOUT"
+    assert run["decision_digest"] is run["validity"] is None
+    assert run["peak_rss_mb"]["source"] == 2394
+    assert run["peak_rss_mb"]["scheduler"] is run["peak_rss_mb"]["web"] is None
+    progress = run["progress"]
+    assert progress["elapsed_ms"] >= 900000 and not progress["completed_samples"]
+    assert progress["stage"] == run["stage"] == "acquire_admit"
+    assert progress["last_completed_acquisition_stage"] == "store_snapshot"
+    assert progress["acquisition_stages_ms"]["store_snapshot"] == 517562
+    storage = progress["snapshot_storage"]
+    assert storage["phase"] == "stored" and storage["uploaded_bytes"] == 122571999
+    tables = storage["acknowledged"]
+    assert len(tables) == 35
+    assert sum(t["rows"] for t in tables.values()) == 1702212
+    assert sum(t["json_bytes"] for t in tables.values()) == 956079256
+    assert sum(t["elapsed_ms"] for t in tables.values()) <= storage["completed_ms"]["projections"]
+    assert sum(t["driver_ms"] for t in tables.values()) == 376392
+    control = read_receipt(STUDY / "configured-258fffd.json")
+    assert control["policy_ids"] == run["policy_ids"]
+    for table, field in (
+        ("Job", "open_jobs"),
+        ("Aircraft", "aircraft"),
+        ("Phase", "phases"),
+        ("Edge", "edges"),
+    ):
+        assert tables["focus.Snapshot" + table]["rows"] == control["fleet_counts"][field]
+    assert tables["focus.SnapshotJob"]["rows"] == progress["replica_released_jobs"] == 135000

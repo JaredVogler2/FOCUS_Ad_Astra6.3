@@ -1,10 +1,12 @@
 # Fleet scale and performance engineering
 
-**In progress · Synthetic data only · December 19, 2026**
+**In progress · Synthetic data only · December 20, 2026**
 
 Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900 seconds and the [CS722 risk view](https://focus-ad-astra.vercel.app/#risk) for workload and forecast coverage.
 
 ## Latest checks
+
+The [released 135,000-job trial](released_fleet/README.md) missed the lead target during SQL admission. Storing the snapshot alone took 517.562 s. A separate configured file worker completed in 1,882.604 s with both searches out of time. The independently checked scheduling results have no violations or required skips. Neither run qualifies for speed comparison. The [35-table trial](checked_jobs/README.md) and [verified refresh](verified_refresh/README.md) remain disabled.
 
 [The verification index](../../docs/execution/SYNTHETIC_INDEX.md) connects 70 requirements and 182 catalog cases to source, test files, reports and remaining checks. This is a structural check, with no automatic promotion of fixture claims.
 

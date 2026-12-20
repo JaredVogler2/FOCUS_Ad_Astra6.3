@@ -17,6 +17,14 @@ Use **135,000 released jobs on 50 aircraft** as the primary trial. Count written
 
 Reaching a station load date leaves other constraints in force. A shortage estimate can support a conditional forecast. Only appropriate receipt evidence can clear an executable material hold. Unknown dates, missing rates and unplaced jobs must stay visible. None of the job totals is a query limit.
 
+## First primary SQL trial
+
+[The clean 258fffd pipeline attempt](sql-258fffd.failure.json) missed the lead gate before the acquisition step finished. The first sample stopped at 900.109 seconds. The outer command took 936.180 seconds including 34.302 seconds of replica setup. Neither duration is a display observation. There was no scheduler dispatch, validation, signing or browser result. The 20-minute window and both speed ratios remain unmeasured.
+
+The source worker reached 2,394 MiB RSS. All 35 snapshot reporting tables acknowledged writes, totaling 1,702,212 rows and 956,079,256 JSON parameter bytes. Storage took 517.562 s, including 434.249 s of projection writes. Driver calls within those writes totaled 376.392 s. The largest contributors were edges (166.371 s), phases (59.605 s), role demands (57.640 s), jobs (57.174 s) and pool members (48.067 s). The uploaded snapshot was another 122,571,999 compressed bytes. These nested times do not add to independent intervals. Acknowledgments cannot substitute for independent committed readback.
+
+Run `bash evidence/30/released_fleet/run_primary.sh "$out/primary-sql"` with a new destination, Docker, native wheel and the locked browser environment. To reproduce the source revision, use the [runner](run_primary.sh) by absolute path from the 258fffd checkout. SQL Server 2022 Developer used 4,096 MiB on a shared 4 vCPU / 16 GiB host. Reserve separate space for the data and transaction log. During this run disk space fell below 1 GiB despite temporarily relocating finished test scratch. The server exited after the watchdog and the scratch was restored. Do not interpret this contended host as a dedicated timing reference. No worker timeout, approval or lease policy changed.
+
 ## Configured file run with a longer worker limit
 
 [Clean 258fffd](configured-258fffd.json) finished in **1,882.604 seconds** on one pinned logical CPU of the shared 4 vCPU host. Peak scheduler RSS was 3,671 MiB. Reproduce on that revision with `taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --runtime-limit 3600 --out "$out/primary-file"`. Only the external watchdog changed from the earlier 900-second attempt. The policy still allowed 400 moves and 20 repairs, with a 30-second search budget per purpose.

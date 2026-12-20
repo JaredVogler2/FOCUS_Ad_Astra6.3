@@ -7996,7 +7996,9 @@
         "evidence/30/verified_refresh/study.py",
         "evidence/30/verified_refresh/test_study.py",
         "evidence/30/verified_refresh/README.md",
-        "evidence/30/released_fleet/configured-258fffd.json"
+        "evidence/30/released_fleet/configured-258fffd.json",
+        "evidence/30/released_fleet/sql-258fffd.failure.json",
+        "evidence/30/released_fleet/run_primary.sh"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9647,6 +9649,13 @@
           "observed": "Clean 258fffd file worker, one pinned CPU, 1,882.604 s and 3,671 MiB. Both plans accounted for every job with zero violations and zero required skips. Executable scheduled 42,963, held 92,037 and kept 40 finishes unknown. All 50 forecast finishes conditional. Four independent evidence tests passed. Both first passes overran the 30 s policy budget. DEADLINE before any move makes this run ineligible. No SQL publication or signed-in timing in this receipt. Retain both prior exclusions. Stage 30 remains in progress.",
           "evidence": "evidence/30/released_fleet/configured-258fffd.json",
           "pass": false
+        },
+        {
+          "case": "C47 C49 C66 • primary SQL 900 s lead target",
+          "expected": "135,000 released jobs. Admission through independent validated publication and a usable signed-in lead display by 900 seconds.",
+          "observed": "Clean 258fffd, SQL Server 2022 Developer, first sample stopped during acquire_admit at 900.109 s. Recorded 1,702,212 rows across 35 acknowledged projection writes. Snapshot storage took 517.562 s including 434.249 s for projections. Scheduler, signer and browsers were not reached. Five release evidence checks passed. Retain the missed target as a defect. No comparison, acceptance or dispatch. Local disk pressure eased when the disposable server exited. Restored all parked synthetic scratch and toolchain. All 18 earlier CI checks passed on e46a71e. Newer draft checks pending.",
+          "evidence": "evidence/30/released_fleet/sql-258fffd.failure.json",
+          "pass": false
         }
       ],
       "commands": [
@@ -11237,6 +11246,18 @@
         {
           "cmd": "python -m pytest -q evidence/30/released_fleet",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/released_fleet/run_primary.sh \"$out/primary-sql\" (equivalent steps on 258fffd)",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/released_fleet",
+          "exit": 0
+        },
+        {
+          "cmd": "bash -n evidence/30/released_fleet/run_primary.sh",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11512,7 +11533,8 @@
         "docs/execution/SYNTHETIC_INDEX.md",
         "evidence/30/checked_jobs/README.md",
         "evidence/30/verified_refresh/README.md",
-        "evidence/30/released_fleet/configured-258fffd.json"
+        "evidence/30/released_fleet/configured-258fffd.json",
+        "evidence/30/released_fleet/sql-258fffd.failure.json"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11524,7 +11546,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "From clean 258fffd focus-app set out=/workspace/receipts. For jobs in 120000 150000 200000 run `taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs \"$jobs\" --runtime-limit 7200 --out \"$out/released-$jobs\"`. Monitor /workspace/{bounds,primary-sql,units,smoke,worklong}.log and receipts. After primary SQL, run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-refresh` in clean f9c9a32. Continue isolated 04 in /workspace/admission. Do not start Stage 31."
+      "resume": "Check /workspace/{units,bounds,verifiedrefresh,worklong,smoke,solverinstall}.log and /workspace/receipts first. Continue isolated 04 under /workspace/admission, rerunning `python -m pytest -q --tb=short tests/unit/test_snapshot_replay.py tests/unit/test_admission_readback.py tests/unit/test_template_reuse.py tests/integration/test_paired_replay.py tests/integration/test_cycle_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_resident_binding.py tests/bench/test_benchmark_session.py`. On a clean checkout with the separate optional solver and native wheel run `/workspace/solver/bin/python -m focus.cli benchmark --suite template --sizes 51,100,150,300 --engine both --solver both --runtime-limit 2700 --out \"$out/template\"` then `python -m focus.cli benchmark --suite production --sizes 1,5,10,25,50 --engine both --runtime-limit 10800 --out \"$out/production\"`. Preserve interrupted pairs before testing arms separately. Reserve ample transaction log space before a longer SQL diagnosis. Follow remaining 30 gates and briefs 05–12. Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
