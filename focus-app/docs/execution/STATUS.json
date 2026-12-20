@@ -8025,7 +8025,8 @@
         "tests/ui/",
         "evidence/30/role_matrix/README.md",
         "focus/simulation/budget_checkpoint.py",
-        "tests/integration/test_budget_checkpoint.py"
+        "tests/integration/test_budget_checkpoint.py",
+        "evidence/30/budget_recovery/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9836,6 +9837,13 @@
           "expected": "Preserve independently validated cells, their timing and failures. Reject altered history, incomplete proposals and concurrent writers. Preserve normal multi-worker operation.",
           "observed": "The [serial study](SEARCH_BUDGET.md#resuming-the-serial-study) now checkpoints the verified cut, ordered matrix, complete typed validation, timing and attempt history without changing scheduling settings. Eleven recovery tests passed, then a multi-process test caught a frozen mapping that could not cross the worker queue (37 passed, one failed). Canonical record transfer fixed it. The corrected combined run passed 106 and the two [CI evidence tests](../../evidence/30/ci_recovery/README.md#hosted-recovery-on-december-20) passed. All 18 hosted jobs for 063fd09 succeeded. Lint and imports passed. Full budget evidence, browser recheck and later hosted checks remain pending.",
           "evidence": "docs/execution/SEARCH_BUDGET.md#resuming-the-serial-study",
+          "pass": true
+        },
+        {
+          "case": "A96 · DEC-34 serial recovery at 995cec8",
+          "expected": "A killed measurement must produce no aggregate. Reopening the original experiment should skip the durable cell only, reject different rates and agree with all reference decisions.",
+          "observed": "The [clean recovery run](../../evidence/30/budget_recovery/README.md) stopped its synthetic child after the first commit (signal 9), rejected altered rates (exit 2), resumed at the second cell and matched a fresh non-journal run on 22 fields for all 32 cells. All 64 FINAL receipts passed with zero violations and required skips. Seven recovery checks passed including six damaged copies. Added those checks to the workflow and verified it with actionlint 1.7.7. Neither purpose justified a budget proposal. The full rotating study remains unverified.",
+          "evidence": "evidence/30/budget_recovery/README.md",
           "pass": true
         }
       ],
@@ -11719,6 +11727,18 @@
         {
           "cmd": "python -m ruff check . && python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "python evidence/30/budget_recovery/rehearse.py /workspace/budget-proof/focus-app /workspace/receipts/budget-rehearsal (including expected child -9 and mismatched retry 2)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider --tb=short evidence/30/budget_recovery",
+          "exit": 0
+        },
+        {
+          "cmd": "/workspace/actionlint/actionlint .github/workflows/focus-app-ci.yml",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12011,7 +12031,8 @@
         "evidence/30/scoring_lab/smoke-7b5823b.rejection.json",
         "evidence/30/scale_recheck/README.md#production-shape",
         "evidence/30/role_matrix/README.md",
-        "docs/execution/SEARCH_BUDGET.md#resuming-the-serial-study"
+        "docs/execution/SEARCH_BUDGET.md#resuming-the-serial-study",
+        "evidence/30/budget_recovery/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -12023,7 +12044,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check out `git worktree add -q --detach /workspace/budget-proof HEAD`. In focus-app use a small interrupted CLI study with --checkpoint, re-open it and compare with fresh decisions. Check `head -3 /sys/fs/cgroup/memory.stat` and `df -h /workspace`. Allow the concurrent 200,000 and 135,000 runs to clear heavy memory before starting the large study with `cd /workspace/budget-proof/focus-app; set -eu; test -z \"$(git status --porcelain)\"; export PYTHONHASHSEED=42; out=/workspace/receipts/budgets; mkdir -p \"$out\"; nice -n 8 python tools/search_budget_study.py --shape production --fleets rotating_fleets --aircraft 10,25,50 --purposes EXECUTABLE,FORECAST --budgets 30,60,120,240,480,960 --moves 400,0,3,10,40 --repairs 20,0,2,5 --rates owner --workers 1 --checkpoint \"$out/owner.sqlite\" --out \"$out/owner.json\"`. Monitor `tail -c 350 /workspace/ui-verified.log` and review `/workspace/receipts/ui-verified.xml` without exposing raw logs. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
+      "resume": "Before starting the 2,160-cell matrix check `df -h /workspace` and `head -3 /sys/fs/cgroup/memory.stat`. Allow current high-memory stress and primary profiles to leave room, then run `cd /workspace/budget-proof/focus-app; set -eu; test -z \"$(git status --porcelain)\"; export PYTHONHASHSEED=42; out=/workspace/receipts/budgets; mkdir -p \"$out\"; nice -n 8 python tools/search_budget_study.py --shape production --fleets rotating_fleets --aircraft 10,25,50 --purposes EXECUTABLE,FORECAST --budgets 30,60,120,240,480,960 --moves 400,0,3,10,40 --repairs 20,0,2,5 --rates owner --workers 1 --checkpoint \"$out/owner.sqlite\" --out \"$out/owner.json\"`. Next audit both 42-shift score histories with `tail /workspace/floor14.log` and `ls /workspace/receipts/floor14-{1,2136}`. The first run and calibration finished. Review the full `tail -c 250 /workspace/ui-verified.log`. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
