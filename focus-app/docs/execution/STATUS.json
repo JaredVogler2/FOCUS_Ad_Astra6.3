@@ -8026,7 +8026,8 @@
         "evidence/30/role_matrix/README.md",
         "focus/simulation/budget_checkpoint.py",
         "tests/integration/test_budget_checkpoint.py",
-        "evidence/30/budget_recovery/"
+        "evidence/30/budget_recovery/",
+        "evidence/30/floor_integrity/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9845,6 +9846,13 @@
           "observed": "The [clean recovery run](../../evidence/30/budget_recovery/README.md) stopped its synthetic child after the first commit (signal 9), rejected altered rates (exit 2), resumed at the second cell and matched a fresh non-journal run on 22 fields for all 32 cells. All 64 FINAL receipts passed with zero violations and required skips. Seven recovery checks passed including six damaged copies. Added those checks to the workflow and verified it with actionlint 1.7.7. Neither purpose justified a budget proposal. The full rotating study remains unverified.",
           "evidence": "evidence/30/budget_recovery/README.md",
           "pass": true
+        },
+        {
+          "case": "A97 A132–A136 · integrity of executable evidence and economic history",
+          "expected": "No grade when execution, claims, commitments, economics or blocker evidence disagree with the validated record.",
+          "observed": "[Fourteen damaged copies](../../evidence/30/floor_integrity/README.md) were admitted unchanged by a clean 995cec8. The earlier six rejection tests still matter. They did not cover downstream evidence. Two probe preparation errors (primary key conflict, then no rowid) were corrected before all fourteen controls ran. No original database changed. The first 42-shift study on 6d7d71b has 84 FINAL receipts. Its results must pass stronger checks before interpretation.",
+          "evidence": "evidence/30/floor_integrity/README.md",
+          "pass": false
         }
       ],
       "commands": [
@@ -11739,6 +11747,18 @@
         {
           "cmd": "/workspace/actionlint/actionlint .github/workflows/focus-app-ci.yml",
           "exit": 0
+        },
+        {
+          "cmd": "floor_integrity.probe preparation 1 (duplicate execution key)",
+          "exit": 1
+        },
+        {
+          "cmd": "floor_integrity.probe preparation 2 (absent rowid)",
+          "exit": 1
+        },
+        {
+          "cmd": "cd /workspace/budget-proof/focus-app;PYTHONPATH=\"$PWD\" python /workspace/focus/focus-app/evidence/30/floor_integrity/probe.py /workspace/receipts/verified-floor/a.db /workspace/receipts/damage-v3 >/workspace/damage-before3.json 2>/workspace/damage-before3.log",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12032,7 +12052,8 @@
         "evidence/30/scale_recheck/README.md#production-shape",
         "evidence/30/role_matrix/README.md",
         "docs/execution/SEARCH_BUDGET.md#resuming-the-serial-study",
-        "evidence/30/budget_recovery/README.md"
+        "evidence/30/budget_recovery/README.md",
+        "evidence/30/floor_integrity/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -12044,7 +12065,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Before starting the 2,160-cell matrix check `df -h /workspace` and `head -3 /sys/fs/cgroup/memory.stat`. Allow current high-memory stress and primary profiles to leave room, then run `cd /workspace/budget-proof/focus-app; set -eu; test -z \"$(git status --porcelain)\"; export PYTHONHASHSEED=42; out=/workspace/receipts/budgets; mkdir -p \"$out\"; nice -n 8 python tools/search_budget_study.py --shape production --fleets rotating_fleets --aircraft 10,25,50 --purposes EXECUTABLE,FORECAST --budgets 30,60,120,240,480,960 --moves 400,0,3,10,40 --repairs 20,0,2,5 --rates owner --workers 1 --checkpoint \"$out/owner.sqlite\" --out \"$out/owner.json\"`. Next audit both 42-shift score histories with `tail /workspace/floor14.log` and `ls /workspace/receipts/floor14-{1,2136}`. The first run and calibration finished. Review the full `tail -c 250 /workspace/ui-verified.log`. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
+      "resume": "From the repository root use `git worktree add -q --detach /workspace/measurement HEAD`. Add checks in tools/scoring_lab before yielding a measurement. Verify `python -m pytest -q --tb=short tests/scoring_lab/test_measurements.py tests/integration/test_fleet_simulation.py`, then the full lab. Recheck the 14 damaged histories and both unaffected controls with `PYTHONPATH=$PWD python evidence/30/floor_integrity/probe.py /workspace/receipts/verified-floor/a.db /workspace/receipts/damage-fixed` from a clean candidate. Check `tail -c 240 /workspace/ui-verified.log` for the 212-test browser run at 802f0c7. Review `/workspace/receipts/ui-verified.xml`. After 200,000 stress and 135,000 profile memory peaks, start the registered serial DEC-34 study from 995cec8 with the command under SEARCH_BUDGET.md#resuming-the-serial-study, out=/workspace/receipts/budgets in /workspace/budget-proof/focus-app. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
