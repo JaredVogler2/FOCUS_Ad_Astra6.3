@@ -49,3 +49,32 @@ The [runner](runner.py) uses six fresh SQL restores in forward and reverse order
 Control uses isolated application pairs, then a resident session, then a resident session with direct template reuse. Configured search remains at 400 moves and 20 repairs. Compare exact decision evidence and independent checks before considering speed. Any deadline stop, integrity mismatch, uncovered path or missing display leaves the comparison unverified. For rollback omit both experiment contexts and use isolated processes. No live loader or operational selection uses this code.
 
 The [separate memory probe](memory-45e0c5c.json) from clean `45e0c5c` traced a peak 1,062,924 bytes during graph instantiation, with 979,844 bytes live on return. The 102 entries retained 65,653 bytes with shared scalars counted once. Their conservative charge was 192,813 bytes, including the longer matched scope key. The retained limit is 16,777,216 bytes. Even charging this again on top of the graph peak stayed below the payload ceiling. Separate process RSS reached 747 MiB. These figures are for the small fixture. They exclude other workers and cannot establish a fleet-scale memory bound.
+## Six SQL trials on December 20
+
+Clean `45e0c5c` ran the command above with 4,096 MiB for the disposable SQL Server 2022 instance. [Installation](installation.json) verified 15 DDL files, 14 programmability files, the seed and 14 SQL test scripts from separate restores. The service exited after the study. [All six raw receipts](sql/) use the same current feed hashes, input profile and snapshot content. The order below includes the reverse sequence. Times in seconds include the previous-cut preparation in each arm, publication checks and signed-in Chromium. The earlier of first pull and cutoff was the cutoff every time. Database setup outside the timed cut took 3.7–5.5 seconds.
+
+| Run | App worker | Acquisition and admission | Accepted and dashboard ready | Lead usable | Manager usable | Scheduler peak MiB | Executable / forecast moves |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Isolated | 194.470 | 328.741 | 378.523 | 550.120 | 433 | 5 / 5 |
+| 2 | Resident | 200.571 | 329.510 | 360.169 | 516.525 | 437 | 5 / 4 |
+| 3 | Resident with templates | 188.394 | 358.350 | 397.270 | 585.817 | 440 | 7 / 4 |
+| 4 | Resident with templates | 206.660 | 337.471 | 367.507 | 529.626 | 428 | 5 / 4 |
+| 5 | Resident | 198.436 | 343.861 | 380.862 | 529.090 | 424 | 5 / 3 |
+| 6 | Isolated | 165.453 | 301.380 | 343.773 | 517.499 | 424 | 6 / 3 |
+
+The two displays each landed within 900 seconds and acceptance within 1,200 seconds on this **2,897-job** cut. All six retain `ACQUISITION_CLOCK_MISMATCH`. The display timeline uses the synthetic October cutoff and elapsed monotonic time. SQL step timestamps use the server's UTC clock. Pipeline overhead across those clocks remains unknown. The [summary](summary.json) also records browser navigation separately, worker memory by role and raw and verified receipt hashes. These measurements do not qualify the 135,000-job targets.
+
+Reconstruction, graph building, policy setup and snapshot inflation each fell from three calls to one. Each run made five scoped journal reads and authenticated 230 capture entries (46 datasets per read). Both template runs hit all 102 entries, charged 192,813 bytes and had no fallback or eviction. No source check was removed.
+
+Every plan had all candidate, serialized, detached and committed readback checks with zero violations and zero required skips. Each validation counted all 2,897 jobs and all 50 lines. No previous accepted assignment existed to protect here. The lead saw 36 checked actions with 14 dispatchable and 22 blocked. Six QA holds, 20 incomplete predecessors and four insufficient-time findings overlap. All 2,207 scheduled jobs and 690 blocked jobs remain in the executable result. All 2,897 forecast dispositions remain conditional. Management received 50 rows.
+
+**Keep isolated pairs.** All 12 searches stopped at the deadline. The executable decision digest was constant. The last two forecast digests differed from the first four. The six action and goal receipts each have distinct hashes. Equal counts alone cannot establish identical rendered facts. Two observations per arm, variable work and the shared host preclude speed, replay or economic parity claims.
+
+To replay the [offline receipt checks](audit.py) and 13 damage cases without SQL, run
+
+```sh
+python -m evidence.30.resident_cut.audit | cmp - evidence/30/resident_cut/summary.json
+python -m pytest -q --tb=short evidence/30/resident_cut
+```
+
+The audit reproduced the six original verification hashes. All 21 tests passed.

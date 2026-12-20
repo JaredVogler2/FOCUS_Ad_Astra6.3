@@ -1,0 +1,68 @@
+{
+  "commit": "45e0c5c3ebdeef63ee39c6cc28c8fe6f245a3057",
+  "synthetic": true,
+  "script": "tools/verify_sql_server.sh",
+  "log_sha256": "716693fc4d8ae08881497c6722f2bd598dd226cc3496eba69ee1c6ff1305eb8e",
+  "status": "OK",
+  "files": {
+    "ddl": {
+      "01_source_web_app.sql": "5931f0fe17251d1837ed93dfb793af2fc429f17c1fd6a4b54fe54e781a88b85c",
+      "02_landing_supplemental_feeds.sql": "397c5aef04cdf4d76901a5fd57cac452ef07601ae58e2dd39a799cc034e5a3d5",
+      "03_focus_control.sql": "0c2aaa2f414259a00623f1785c3c4daeb158d74338cf6f33d567fe4f6e1e322e",
+      "04_focus_source_runs.sql": "74f70542a1e3a10b9241df4ffb24daa8a4f739531f8cf0f1290e33701c02335f",
+      "05_focus_snapshot_work.sql": "92bc913bb70752a61cee54ec028e27e5697c3c7c9271d11bac534f00709274b2",
+      "06_focus_snapshot_workforce.sql": "a6218cbe8dbfbc5b76c450a44ea1b393bb9497f29ad510139bcd35a4ffe4eec4",
+      "07_focus_snapshot_economics.sql": "d7c0efe515e1c50400c9d79cadbbb029edc98e2fffc0f409eb909aabe779ec15",
+      "08_focus_planning.sql": "0ba247b5ac69bb2ef57924d81abdf256013c66a2c325492e1109d9337f44a726",
+      "09_focus_publication.sql": "9a0bf90c486745b3555e1d62b138dceef350512571b371057a427163dcc8584e",
+      "10_focus_commitments.sql": "072a3351c7bfb27b716649346698346749be69557f0781cae067269472438c50",
+      "11_focus_observations.sql": "24a5e53c6ee7dfc0800036449e390f04a56647c4342ff4280b784de88bfa9b1e",
+      "12_focus_performance.sql": "de718eee11562ae2f1c5fe5add19f3632239d9c19ca352b52712421aba9a08f3",
+      "13_focus_analytics.sql": "b3d96556cc1cbdd4e50f776a94bffc3e203be6bd3db0d4207bc6cacf8bf174b1",
+      "14_gridiron.sql": "3407eb20eba63000d68386c6a108b3a52d9b11787c469229ba4b97f84d2d127b",
+      "99_deferred_foreign_keys.sql": "049b485d8542abf60457fcceb2f339b632432cc3a5370c9856e6f2880b49d331"
+    },
+    "programmability": {
+      "01_append_only_triggers.sql": "99f640f4987b5de743e1446fe74c8659e0f10b13f8ddb6ec6a85fa24230910b2",
+      "02_source_runs.sql": "780abfb811c82782834ff1bcf3eca8b5be94bdb74f856ca4dcc547c1e4d23d45",
+      "03_publication.sql": "2bcb81836af374376e4fe59133eb0cd3d6b0afb9751fa3714352ef574e708cb3",
+      "04_commitments.sql": "570b44e71467188704a76b7b553d8b87e198d8d848d06093c9b72589372eda17",
+      "05_observations.sql": "e421a81f6bec8f50e6143093e6f15930fcf3731a9f60a7e32200494dee0c6f71",
+      "06_evaluation.sql": "abafdc89a2701f2b8fbfc9b10db6e4b0be70a75157dd47d8ca69cab15708c895",
+      "07_workforce_eligibility.sql": "6de219fed3568be4bbeae98aad68f721d87ecd9976ffe987997f4b7c9d1334f7",
+      "08_gridiron.sql": "0c511244431860a42246cd4a98ed422cef6d0d1a75be9abf01db764457c2aa61",
+      "09_retention.sql": "faa8fb8a0228196a45766c973acf2d576fc578e2500184bdb2db2213e3bdb395",
+      "10_analytics.sql": "04f49055c1cda81c3807aee850f90ae07422e45a300249e25b612b8eeda99c98",
+      "11_durations.sql": "7234c66e6cf6b1b9bdc21c9639b5b1cc95bb5e01fdd4d5e58c7baee78827946b",
+      "12_economics.sql": "4fa020fa32050b0f1c3902f9fdbccb8ca72161dd83e0eacef25dd623e9014086",
+      "13_pipeline_control.sql": "d99cfb197c71a39bd1a55a5ceed3209892adab2ddb090561a9b00136c8eeee8e",
+      "90_roles_and_grants.sql": "e27a0a126c5de12c6b74520d6ca1c2148a3e5b85379639c23c99e7cb824d89a1"
+    },
+    "seed": {
+      "01_airline_economic_proxy.sql": "ea197cb7a30d8cf0dea1925c28873c0adda9fbfff04ff6f23a48636aa5239ed0"
+    },
+    "test": {
+      "01_source_runs_test.sql": "dcc26e6725f49829252a3887d8825ed4b8e94ae1115ce2850e8dee85ec3f8925",
+      "02_publication_test.sql": "83ddae9aafd8873518a2bb441831e69ac8d65d7a71d12e847a1147533efc5988",
+      "03_commitments_outbox_test.sql": "97b67d587de54836a60086a9522665347e0b9889f30eaa6c226c7dd4bc6e109c",
+      "04_grants_test.sql": "3b78a47465445bdf7f17e34d5b6a4af55c4737a68e1e49d9fde4c5fb980b19d7",
+      "05_snapshot_work_test.sql": "c55dab3e74e63a12126c1371b7ca668b5477ebee9d61417e6f4fe2e0fbf88116",
+      "06_snapshot_work_milestones_test.sql": "d161eeacebe219f7fbdce5f159cda2e2ac2a36dbf46c68931f45ad9df1bf8e55",
+      "07_eligibility_test.sql": "b4fba7dfde0dcb06c6bcca70e1a60df5b40ac2119be51d35afc768e79aa9b072",
+      "08_landing_economics_test.sql": "b3c7522415277e12d19a48fa5495e346f3af909bfe768fcc691cb577060fd745",
+      "09_observations_scoring_test.sql": "58899597ab2ead5b336626d8cabf744ba31fc3a275508db713bf39b8af841a73",
+      "10_gridiron_test.sql": "3c3d76b948147acfcc78c8f2252ae9196c158e1f210944c399e215f43326e595",
+      "11_duration_parity_test.sql": "969919e1c183c06105fd7a8d3697542f4ae83cc720edea5872c8a0d531c54795",
+      "12_economics_rate_table_test.sql": "71ccffc3696828fe4c97c3c124a25db83cb179e2c96d710ad8a48ec2d94a66b3",
+      "13_retention_test.sql": "8e383c32955c24bd814651bab8801a8a6f7d72295c58e57ea882676521d31238",
+      "20_snapshot_projection_test.sql": "da8c9ad6764887b585c44ee0c83de69816836fd0202c580f44c778b0875ca4a7"
+    }
+  },
+  "inventory": [
+    "focus: 105 tables, 19 views, 36 procedures, 50 triggers",
+    "focus_stage: 24 tables, 0 views, 0 procedures, 0 triggers",
+    "gridiron: 26 tables, 12 views, 9 procedures, 22 triggers",
+    "IE787: 3 tables, 0 views, 0 procedures, 0 triggers",
+    "WEB_APP: 28 tables, 0 views, 0 procedures, 0 triggers"
+  ]
+}

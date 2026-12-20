@@ -9798,6 +9798,13 @@
           "observed": "[The full smoke attempt](../../evidence/30/scoring_lab/README.md#full-ten-aircraft-smoke-study-december-20) at clean 7b5823b took 7,947.999 s, peak RSS 1,793 MiB. All 18 plans in nine shifts had zero violations and zero required skips. Twelve repairs finished. Six full plans reached DEADLINE. The lab exited 2 and retained the rejection. The 53 selected checks passed, including negative admission tests and both failure census records. The long-guard tiny trial is a separate diagnostic and remains in progress. No scoring change or fleet-speed claim. The combined public evidence cannot qualify the complete lab.",
           "evidence": "evidence/30/scoring_lab/smoke-7b5823b.rejection.json",
           "pass": false
+        },
+        {
+          "case": "Stage 30 brief 04 · SQL reconstruction and template observers",
+          "expected": "Recheck six clean restores, both authenticated displays, full coverage and reuse. Reject a timing conclusion for different work or decisions.",
+          "observed": "[Six SQL trials](../../evidence/30/resident_cut/README.md#six-sql-trials-on-december-20) on 45e0c5c authenticated all 46 feeds on five reads in every arm. Rebuilds fell from three to one. All 12 plans had zero violations and zero required skips across four checks each. Lead times 343.773–397.270 s and management 516.525–585.817 s apply to 2,897 jobs. All 12 searches hit deadlines and the forecast digest changed. All six clock warnings remain. No default or promotion change. The saved verification hashes matched and 21 observer tests passed. The separate FOCUS role trial reached 632 visits with its two checks passing. Review the other roles and states before recording wider coverage.",
+          "evidence": "evidence/30/resident_cut/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11608,6 +11615,18 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/scoring_lab/test_deadlines.py tests/scoring_lab/test_work_guard.py tests/scoring_lab/test_experiment_admission.py",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 bash evidence/30/resident_cut/run.sh /workspace/receipts/resident (clean 45e0c5c)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.resident_cut.audit | cmp - evidence/30/resident_cut/summary.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/resident_cut/",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11909,7 +11928,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Review the running browser expansion in /workspace/roles/focus-app with `tail /workspace/roles-first.log` and inspect /workspace/receipts/roles-first.xml. The changes are confined to the test worktree until reviewed. Run `tail /workspace/holdout-v1.log` then `PYTHONHASHSEED=31337 python -m evidence.30.algorithm_discovery.evaluate /workspace/receipts/algorithm/registered-v1 --holdout` to revalidate all holdouts. Complete the SQL observer review with `tail /workspace/resident.log` and compare evidence/30/resident_cut/audit.py with the six /workspace/receipts/resident/*/verified.json files before adding them. Monitor `tail /workspace/{activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Verify the 14-day demonstration pair under /workspace/receipts/floor14-{1,2136}. Compare validated per-shift decisions, protected jobs, exact late cost and scoring on both histories. Review /workspace/receipts/resident with the matched observer before drawing conclusions. The 200,000 stress case is running under session 76194. Inspect `tail -c 350 /workspace/bounds.log` and `find /workspace/receipts/released-200000 -type f`. If its evidence is incomplete, preserve it and use a clean 258fffd checkout, fresh output and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000`. Finish 06 before 07–12. Keep Stage 31 gated."
+      "resume": "Review `tail /workspace/roles-state.log` and `/workspace/receipts/roles-state.xml` on /workspace/roles. The algorithm holdout noise, pairs and replay exited 0. Compare `/workspace/hold-audit.json` from the fresh interpreter against `PYTHONHASHSEED=31337 python -m evidence.30.algorithm_discovery.evaluate /workspace/receipts/algorithm/registered-v1 --holdout`. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
