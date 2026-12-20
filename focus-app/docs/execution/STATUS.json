@@ -8019,7 +8019,9 @@
         "tests/integration/test_simulation_rejections.py",
         "evidence/30/ci_recovery/README.md",
         "evidence/30/ci_recovery/failed_jobs.json",
-        "evidence/30/algorithm_discovery/"
+        "evidence/30/algorithm_discovery/",
+        "evidence/30/scoring_lab/smoke-7b5823b.rejection.json",
+        "evidence/30/scoring_lab/test_deadlines.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9788,6 +9790,13 @@
           "expected": "All replay, protection, exact cost and per-purpose speed requirements must pass independently to recommend an alternative.",
           "observed": "[Twenty alternating pairs](../../evidence/30/algorithm_discovery/README.md#paired-verdict) completed under the frozen settings at a86bf39. A separate interpreter reopened and independently validated every one of 88 candidates with zero violations and skips. The same priority rule reproduced its decisions, accepted moves and proposal trace. The alternative changed priorities but the four final decisions were identical, with no dollars saved. Both executable timing screens passed. Both forecast screens failed, one on a slower median and one inside measured noise. No promotion. The dated 135,000-job baseline and both display clocks remain unqualified. All 29 evidence checks passed.",
           "evidence": "evidence/30/algorithm_discovery/pairs-a86bf39.json",
+          "pass": false
+        },
+        {
+          "case": "Scoring lab phases 0–3 full smoke admission",
+          "expected": "A complete reproducible study with independent validation of all 18 plans and no deadline stop. Any deadline disqualifies the run.",
+          "observed": "[The full smoke attempt](../../evidence/30/scoring_lab/README.md#full-ten-aircraft-smoke-study-december-20) at clean 7b5823b took 7,947.999 s, peak RSS 1,793 MiB. All 18 plans in nine shifts had zero violations and zero required skips. Twelve repairs finished. Six full plans reached DEADLINE. The lab exited 2 and retained the rejection. The 53 selected checks passed, including negative admission tests and both failure census records. The long-guard tiny trial is a separate diagnostic and remains in progress. No scoring change or fleet-speed claim. The combined public evidence cannot qualify the complete lab.",
+          "evidence": "evidence/30/scoring_lab/smoke-7b5823b.rejection.json",
           "pass": false
         }
       ],
@@ -11591,6 +11600,14 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/algorithm_discovery",
           "exit": 0
+        },
+        {
+          "cmd": "python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/smoke.yaml --workers 2 --out \"$out/lab/retry\"",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/scoring_lab/test_deadlines.py tests/scoring_lab/test_work_guard.py tests/scoring_lab/test_experiment_admission.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11879,7 +11896,8 @@
         "evidence/30/floor_admission/README.md",
         "evidence/30/algorithm_discovery/PROTOCOL.md",
         "evidence/30/algorithm_discovery/README.md",
-        "evidence/30/algorithm_discovery/pairs-a86bf39.json"
+        "evidence/30/algorithm_discovery/pairs-a86bf39.json",
+        "evidence/30/scoring_lab/smoke-7b5823b.rejection.json"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11891,7 +11909,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "From clean /workspace/register/focus-app at a86bf39 run `PYTHONHASHSEED=1 taskset -c 3 python -m evidence.30.algorithm_discovery.study /workspace/receipts/algorithm/registered-v1 noise --holdout` then the same with `pairs` and `replay` before `PYTHONHASHSEED=31337 python -m evidence.30.algorithm_discovery.evaluate /workspace/receipts/algorithm/registered-v1 --holdout` from the working checkout. Preserve any unavailable cell. Recheck the six SQL raw receipts when /workspace/resident.log completes using evidence/30/resident_cut/audit.py in progress. Monitor `tail /workspace/{activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Verify the 14-day demonstration pair under /workspace/receipts/floor14-{1,2136}. Compare validated per-shift decisions, protected jobs, exact late cost and scoring on both histories. Review /workspace/receipts/resident with the matched observer before drawing conclusions. The 200,000 stress case is running under session 76194. Inspect `tail -c 350 /workspace/bounds.log` and `find /workspace/receipts/released-200000 -type f`. If its evidence is incomplete, preserve it and use a clean 258fffd checkout, fresh output and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000`. Finish 06 before 07–12. Keep Stage 31 gated."
+      "resume": "Review the running browser expansion in /workspace/roles/focus-app with `tail /workspace/roles-first.log` and inspect /workspace/receipts/roles-first.xml. The changes are confined to the test worktree until reviewed. Run `tail /workspace/holdout-v1.log` then `PYTHONHASHSEED=31337 python -m evidence.30.algorithm_discovery.evaluate /workspace/receipts/algorithm/registered-v1 --holdout` to revalidate all holdouts. Complete the SQL observer review with `tail /workspace/resident.log` and compare evidence/30/resident_cut/audit.py with the six /workspace/receipts/resident/*/verified.json files before adding them. Monitor `tail /workspace/{activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Verify the 14-day demonstration pair under /workspace/receipts/floor14-{1,2136}. Compare validated per-shift decisions, protected jobs, exact late cost and scoring on both histories. Review /workspace/receipts/resident with the matched observer before drawing conclusions. The 200,000 stress case is running under session 76194. Inspect `tail -c 350 /workspace/bounds.log` and `find /workspace/receipts/released-200000 -type f`. If its evidence is incomplete, preserve it and use a clean 258fffd checkout, fresh output and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000`. Finish 06 before 07–12. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

@@ -93,3 +93,21 @@ PYTHONHASHSEED=2136 python -m tools.scoring_lab simulate --spec tools/scoring_la
 ```
 
 53 tests passed including a small mechanical check. Initial testing exposed the distinction between a zero neighborhood in repair mode and the configured full solve. The corrected test exercised two 400-move solves, each with 402 validations, plus four repairs. It makes no claims about the registered study outcomes.
+
+## Full ten-aircraft smoke study, December 20
+
+The [clean 7b5823b attempt](smoke-7b5823b.rejection.json) used the unmodified three-day smoke design, nominal floor, ten aircraft, 12 production teams and QA. It ran for 7,947.999 s, with peak worker RSS of 1,793 MiB on the shared four-CPU host. The CLI returned 2 and preserved the rejection. The independent validators found zero violations and zero required skips on all 18 plans. The three executable and three forecast full solves reached DEADLINE with repeatability false. The twelve second- and third-shift repairs finished in REPAIR mode. No row in this attempt is eligible for calibration, comparisons or parameter selection. Retain v1 for historical controls, keeping the active v2 demonstration separate.
+
+The [check](test_deadlines.py) compares the experiment and grading hashes, every purpose in order, decision identities and stop reasons with the tiny and smoke rejections. The 53-test combined selection also exercises incomplete inputs, policy admission and the separate fixed-work guard. From the indicated clean synthetic checkout, using a fresh private output directory, reproduce the design with
+
+```sh
+python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/smoke.yaml --workers 2 --out "$out/lab/retry"
+```
+
+Run the verification from the current working revision with
+
+```sh
+python -m pytest -q --tb=short evidence/30/scoring_lab/test_deadlines.py tests/scoring_lab/test_work_guard.py tests/scoring_lab/test_experiment_admission.py
+```
+
+A deadline can vary by host. Every incomplete attempt stays outside the registered evidence set. These counts demonstrate a failed timing condition and successful rejection, with no threshold or policy change.
