@@ -10030,6 +10030,13 @@
           "observed": "[Clean SQL proof](../../evidence/30/access_recheck/README.md) recorded 18 passes with no skips on 3ba0b1e. All 18 non-signer attempts were denied with 229. One SQL reader login received the expected three 230 denials and one 229, then served all 54 permitted GETs with authenticated demo identities. Both delivery stores rejected corrupt evidence. SQL replay was a no-op. Updated A98 and A161. All 14 audit and index checks passed. Release and private gates stay open.",
           "evidence": "evidence/30/access_recheck/README.md",
           "pass": true
+        },
+        {
+          "case": "Brief 07 bounded encodings and matched observations",
+          "expected": "A fresh original worker must complete all decisions and validation checks. Keep interrupted pairs and the preflight out of comparisons.",
+          "observed": "[First control](../../evidence/30/final_capture/README.md) on 484f2a6 completed 400 moves and 402 PATH validations. One FINAL candidate and three retained paths matched on durable readback. The winner occupied 58,730 bytes. 21 checks passed for the measurement protocol and pair records. No speed claim. Added SQL grant and production shape links to the root README. Pilot 4 produced the initial partial lead frame with 23 actions and no unchecked rows. Its forecast is pending.",
+          "evidence": "evidence/30/final_capture/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -12228,6 +12235,14 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/access_recheck evidence/30/test_synthetic_index.py evidence/30/recheck",
           "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/capture-07/focus-app && PYTHONHASHSEED=42 nice -n 12 taskset -c 4 python -m evidence.30.final_capture.sample /workspace/receipts/capture-07/first.json reference EXECUTABLE ordinary",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/final_capture/test_study.py tests/bench/test_compare_decodes.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12529,7 +12544,8 @@
         "evidence/30/shift_refresh/README.md",
         "evidence/30/sql_recheck/README.md",
         "docs/execution/GITLAB_DATA_PIPELINE.md",
-        "evidence/30/access_recheck/README.md"
+        "evidence/30/access_recheck/README.md",
+        "evidence/30/final_capture/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -12541,7 +12557,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Run `git worktree add -q --detach /workspace/shift-pilot4 HEAD`, then `cd /workspace/shift-pilot4/focus-app; bash evidence/30/shift_refresh/run.sh /workspace/receipts/shift-pilot4 389`. Check all `cycles/*/{failed_step,failure,verified}.json` in that output directory. Preserve and remedy failures before the clean 135000-order run in a new output directory. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
+      "resume": "Run `git worktree add -q --detach /workspace/capture-pairs HEAD`, then `cd /workspace/capture-pairs/focus-app && nice -n 12 taskset -c 4 python -m evidence.30.final_capture.study /workspace/receipts/capture-pairs`. Keep entire linked groups only. Inspect `tail -4 /workspace/shift-pilot4.log` and `/workspace/receipts/shift-pilot4/cycles/*/{progress,failed_step,failure,verified}.json`. Preserve any failure with clocks and fix the cause. Recheck all six comparisons before `bash evidence/30/shift_refresh/run.sh /path/to/new-primary-folder 135000`. Review `tail -c 220 /workspace/{production,trial7pairs,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

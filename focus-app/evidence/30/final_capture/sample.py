@@ -1,5 +1,6 @@
 """One clean-process worker observation. All timing probes are outside the receipt."""
 
+import os
 import sys
 from collections import Counter
 from contextlib import ExitStack, contextmanager
@@ -229,6 +230,7 @@ def sample(folder, arm, purpose, wire):
     require(not origin["dirty"])
     record = {
         "synthetic": True,
+        "hash_seed": os.environ.get("PYTHONHASHSEED"),
         "origin": origin,
         "arm": arm,
         "wire": wire,
