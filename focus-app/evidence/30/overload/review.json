@@ -1,0 +1,89 @@
+{
+  "arms": {
+    "overload": {
+      "cuts": [
+        {
+          "added": 6200,
+          "blocked": {},
+          "census": 6200,
+          "id": "DEMO:2026-10-26:S1",
+          "jobs_sha": "b990bff486fe763d1ba89700121087fc5be909e37d3c9597166c89b944f5eae0"
+        },
+        {
+          "added": 0,
+          "blocked": {
+            "EXECUTABLE/PART_RELEASE_UNKNOWN": 1,
+            "EXECUTABLE/PREDECESSOR_NOT_SCHEDULABLE": 3,
+            "FORECAST/PART_RELEASE_UNKNOWN": 1,
+            "FORECAST/PREDECESSOR_NOT_SCHEDULABLE": 3
+          },
+          "census": 6200,
+          "id": "DEMO:2026-10-26:S2",
+          "jobs_sha": "b990bff486fe763d1ba89700121087fc5be909e37d3c9597166c89b944f5eae0"
+        },
+        {
+          "added": 0,
+          "blocked": {
+            "EXECUTABLE/PART_NOT_RECEIVED": 1,
+            "EXECUTABLE/PREDECESSOR_NOT_EXECUTABLE": 3
+          },
+          "census": 6200,
+          "id": "DEMO:2026-10-26:S3",
+          "jobs_sha": "b990bff486fe763d1ba89700121087fc5be909e37d3c9597166c89b944f5eae0"
+        }
+      ],
+      "database_sha256": "9631b2101166a6bd8e4719ff49d64801f4cf1d6ef15af8989ba361f9a2c81430",
+      "execution": {
+        "EARNED": 59,
+        "MISSED": 39
+      },
+      "unsafe": {
+        "FLOOR_AFTER_COMMITTED_START": 48,
+        "SAFETY_OVERRIDE: PREDECESSOR_UNPLACED": 4
+      }
+    },
+    "reference": {
+      "cuts": [
+        {
+          "added": 6200,
+          "blocked": {},
+          "census": 6200,
+          "id": "DEMO:2026-10-26:S1",
+          "jobs_sha": "b990bff486fe763d1ba89700121087fc5be909e37d3c9597166c89b944f5eae0"
+        },
+        {
+          "added": 0,
+          "blocked": {
+            "EXECUTABLE/PART_RELEASE_UNKNOWN": 1,
+            "EXECUTABLE/PREDECESSOR_NOT_SCHEDULABLE": 3,
+            "FORECAST/PART_RELEASE_UNKNOWN": 1,
+            "FORECAST/PREDECESSOR_NOT_SCHEDULABLE": 3
+          },
+          "census": 6200,
+          "id": "DEMO:2026-10-26:S2",
+          "jobs_sha": "b990bff486fe763d1ba89700121087fc5be909e37d3c9597166c89b944f5eae0"
+        },
+        {
+          "added": 1,
+          "blocked": {
+            "EXECUTABLE/PART_NOT_RECEIVED": 1,
+            "EXECUTABLE/PREDECESSOR_NOT_EXECUTABLE": 3
+          },
+          "census": 6201,
+          "id": "DEMO:2026-10-26:S3",
+          "jobs_sha": "bd569ce1d9b3764045bf348d0bb43876eabbad7753a13c1c679d3c190690109a"
+        }
+      ],
+      "database_sha256": "148f16e3deabfa4a772c4de024ce54c03bd7340656beb513a27b31ca4215f6f9",
+      "execution": {
+        "EARNED": 166,
+        "MISSED": 132
+      },
+      "unsafe": {
+        "FLOOR_AFTER_COMMITTED_START": 158,
+        "SAFETY_OVERRIDE: PREDECESSOR_UNPLACED": 204
+      }
+    }
+  },
+  "synthetic": true
+}

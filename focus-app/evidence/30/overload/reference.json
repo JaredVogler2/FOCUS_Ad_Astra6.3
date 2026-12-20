@@ -1,0 +1,1110 @@
+{
+  "case": "reference",
+  "database_sha256": "148f16e3deabfa4a772c4de024ce54c03bd7340656beb513a27b31ca4215f6f9",
+  "elapsed_ms": 234150,
+  "hash_seed": "42",
+  "input": {
+    "all_open": 6200,
+    "crew": {
+      "PROD-01": 30,
+      "QA": 4
+    },
+    "day_range": [
+      "2026-10-26",
+      "2026-11-22"
+    ],
+    "open_rework": 5400,
+    "planning_policy": "POL-437ee4aab6459a985d31c929e8c87943efee90a2827ad8931b4e8e8d26ee79cb",
+    "planning_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+    "production_spm": {
+      "baseline": 32500,
+      "rework": 561600
+    },
+    "production_upper_bound": 1159200,
+    "sources": {
+      "actual_labor": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "attendance_shift": {
+        "rows": 102,
+        "sha256": "84be92e3b881561c0ca6e331b96e9fbd24748343b07e2e020773e2027cbf2b36"
+      },
+      "availability_exceptions": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "buyoff_plan": {
+        "rows": 6200,
+        "sha256": "62bf6dea18c9853f7225089dadedda8742b263d84656dc9d554cc3ab7b6d53e3"
+      },
+      "carry_in": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cday_op_plan": {
+        "rows": 1400,
+        "sha256": "2b05f5ccc10989845ac9ca0257166bc045e14ba4f9d69e8cfee07f53d953b493"
+      },
+      "cert_course_map": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cert_eligibility_matrix": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "clock_observations": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cs_windows": {
+        "rows": 250,
+        "sha256": "3779b76d9823bae2de1d787b60a7103bd917ec09063765e58f4b145fbc6e331d"
+      },
+      "dept_team_skill_ref": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "duration_episodes": {
+        "rows": 60,
+        "sha256": "49f93fe3198b3f2b901424a8b36b0e51304e3df541a2ee13f2e665940cb35ba3"
+      },
+      "econ_aircraft_mapping": {
+        "rows": 50,
+        "sha256": "37da532f91e8072c648631c5b9a0fa9d5163c460c507e8f88be4baff5e32d8c0"
+      },
+      "econ_contract_assignment": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "econ_customer_operator": {
+        "rows": 12,
+        "sha256": "8d993bc85c0ed48b26c87aa0d2c3d1b2e579812936f96dc03f2a9c8ec1a0cff5"
+      },
+      "econ_liability_checkpoint": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "econ_mapping_revision": {
+        "rows": 1,
+        "sha256": "0107566e8477befd8b07836ef152e1668cabd587e125c8db83994ded09b28fef"
+      },
+      "econ_original_sale_basis": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "econ_rate_table": {
+        "rows": 94,
+        "sha256": "e9553f8c7b552c002262ee2916084b61c7d05215a14b180a53927234748b00ad"
+      },
+      "econ_scenario": {
+        "rows": 1,
+        "sha256": "77f6bcefc04df0588c18eb7d3e53b2beba3e4937e67d6fe8410c1481d4dfba69"
+      },
+      "econ_term": {
+        "rows": 26,
+        "sha256": "044cf6c98226fc82a46f2d1d8bd29546e2e845036ecead0abebb8546a647bfc3"
+      },
+      "etracs_active": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "etracs_history": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "flow_budget": {
+        "rows": 6200,
+        "sha256": "573bcc4cfc3b8b171a967ddea2370612e2448a49e8bfb2562ce7c0a089ce655d"
+      },
+      "holding_events": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inspection_counts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inspection_holds": {
+        "rows": 100,
+        "sha256": "8b4f5206e547749f6485162e871508203de0469750e5ea71be555d81bb1a4658"
+      },
+      "inspection_standards": {
+        "rows": 1,
+        "sha256": "f7c8047f17b9344b5bb2eb115fe83d2e7e56109a6b97c7c1658bc734bf2e3434"
+      },
+      "labor_shift": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "master_task_list": {
+        "rows": 6200,
+        "sha256": "ca4146e82143247345d64147db98bb2ec37f0b0cb42306a6235fd51ed91df129"
+      },
+      "mech_team_inferred": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "mechanic_certs": {
+        "rows": 210,
+        "sha256": "06262cea9cb0af1ba336b0c6c2f002459f610576986aaea83c7b90fb77891f93"
+      },
+      "neo_graph_rework": {
+        "rows": 5400,
+        "sha256": "ec2ab096199b14defcaac1753190d1c70c6d31542f0ed4759e591442e20744ea"
+      },
+      "ot_authorizations": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "part_events": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "people_directory": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "person_team_map": {
+        "rows": 102,
+        "sha256": "d531788f3bf4037efda3d49c24a71703952806ea61701f24b13060bf4a67546c"
+      },
+      "pnet_dag": {
+        "rows": 79,
+        "sha256": "b1b2c09fe0d6813e599d3931759eb2385005c1429c8b2f9b3d6ea4ccf982ff9c"
+      },
+      "requirement_alternatives": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "requirement_census": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "rework_classification": {
+        "rows": 5400,
+        "sha256": "6fc34ad7107adc5fb33b77dfc317c32233b6653ba3fecd1b5f8ff0ab452386f1"
+      },
+      "scope_receipt": {
+        "rows": 51,
+        "sha256": "0bd90c8a8cd909b5632d89fa56199ede100fcb6e6ec21d13c7286afd41ca1727"
+      },
+      "shift_roster": {
+        "rows": 102,
+        "sha256": "5ebcc831d57a05ece5e08c09ae370ec8fd557a6f3f91af421cc18171a3a42ba2"
+      },
+      "soi_cert_requirements": {
+        "rows": 9550,
+        "sha256": "801fa0f93520d3494375d45b3b1f616d4392f2c3e426cd20bf018e54280d8e48"
+      },
+      "work_progress": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "peak_rss_mib": 288,
+  "plans": [
+    {
+      "assignments": 6129,
+      "commitments": {},
+      "controllable_late_cost_cents": null,
+      "coverage": {
+        "E_CAPABILITY": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_COMMITMENT": {
+          "items": 0,
+          "reason": "no accepted assignments to defend at this cut",
+          "required": true,
+          "status": "VACUOUS"
+        },
+        "E_CS": {
+          "items": 196,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_ECONOMICS": {
+          "items": 50,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_INVENTORY": {
+          "items": 6200,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_LINEAGE": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V1": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V2": {
+          "items": 14425,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V3": {
+          "items": 4927,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V4": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V5": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V6": {
+          "items": 16829,
+          "reason": "tool overlap VACUOUS (no tool source)",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V7": {
+          "items": 1537,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V8": {
+          "items": 420,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V9": {
+          "items": 0,
+          "reason": "no part releases or shortages",
+          "required": true,
+          "status": "VACUOUS"
+        }
+      },
+      "decision_digest": "7347937fd39ea9ffa10d6a9d708057c4b0bd7ed054694784f1eb5fa9e28f89a1",
+      "deferrals": {
+        "NO_ELIGIBLE_SHIFT": 2,
+        "NO_FEASIBLE_PLACEMENT": 1585,
+        "PREDECESSOR_UNPLACED": 421
+      },
+      "finalized_at": "2026-10-26T10:00:00Z",
+      "incumbent_id": null,
+      "jobs": {
+        "DEFERRED": 2008,
+        "SCHEDULED": 4192
+      },
+      "late_cost_cents": null,
+      "mode": "FULL_SOLVE",
+      "plan_id": "PLN-aa5a7d2751aa06bd313ec4ad936057cceb1ec74542d033fc00553f9c9501d615",
+      "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "purpose": "EXECUTABLE",
+      "repeatable": 0,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S1",
+      "snapshot_sha": "77ad279f72d8f06cd14dd10fbe39620898194c69f1e4f16037e8dfcad8213af7",
+      "stop_reason": "DEADLINE",
+      "unknown_finishes": 50,
+      "unplaced": 2008,
+      "valid": 1,
+      "validation_id": "SIM-FINAL-af485a6c29dc44119cb6a8666702ba1cb640c7c5e55a631458159597a12b3d38",
+      "validator_version": "focus-validator-2.0",
+      "violations": 0
+    },
+    {
+      "assignments": 6129,
+      "commitments": {},
+      "controllable_late_cost_cents": null,
+      "coverage": {
+        "E_CAPABILITY": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_COMMITMENT": {
+          "items": 0,
+          "reason": "no accepted assignments to defend at this cut",
+          "required": true,
+          "status": "VACUOUS"
+        },
+        "E_CS": {
+          "items": 196,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_ECONOMICS": {
+          "items": 50,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_INVENTORY": {
+          "items": 6200,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_LINEAGE": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V1": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V2": {
+          "items": 14425,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V3": {
+          "items": 4927,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V4": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V5": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V6": {
+          "items": 16829,
+          "reason": "tool overlap VACUOUS (no tool source)",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V7": {
+          "items": 1537,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V8": {
+          "items": 420,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V9": {
+          "items": 0,
+          "reason": "no part releases or shortages",
+          "required": true,
+          "status": "VACUOUS"
+        }
+      },
+      "decision_digest": "a91781fc7ac8023ce3560a8ea6e062f9cf2615d17670d31177f1dfdade6dff9e",
+      "deferrals": {
+        "NO_ELIGIBLE_SHIFT": 2,
+        "NO_FEASIBLE_PLACEMENT": 1585,
+        "PREDECESSOR_UNPLACED": 421
+      },
+      "finalized_at": "2026-10-26T10:00:00Z",
+      "incumbent_id": null,
+      "jobs": {
+        "CONDITIONAL": 4192,
+        "DEFERRED": 2008
+      },
+      "late_cost_cents": null,
+      "mode": "FULL_SOLVE",
+      "plan_id": "PLN-2449e2c8f037c9a3610eb3c239220c3ced4364f5f78204ea44ac96dfa8678446",
+      "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "purpose": "FORECAST",
+      "repeatable": 0,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S1",
+      "snapshot_sha": "77ad279f72d8f06cd14dd10fbe39620898194c69f1e4f16037e8dfcad8213af7",
+      "stop_reason": "DEADLINE",
+      "unknown_finishes": 50,
+      "unplaced": 2008,
+      "valid": 1,
+      "validation_id": "SIM-FINAL-7ad8f752fec516c2f46976b54be705297843c10db35ca0df225f0441dec0fa18",
+      "validator_version": "focus-validator-2.0",
+      "violations": 0
+    },
+    {
+      "assignments": 5920,
+      "commitments": {
+        "COMPLETED": 39,
+        "KEPT": 673,
+        "MERGED": 175,
+        "OUT_OF_HORIZON": 5125,
+        "UNSAFE": 117
+      },
+      "controllable_late_cost_cents": null,
+      "coverage": {
+        "E_CAPABILITY": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_COMMITMENT": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_CS": {
+          "items": 196,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_ECONOMICS": {
+          "items": 50,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_INVENTORY": {
+          "items": 6200,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_LINEAGE": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V1": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V2": {
+          "items": 14360,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V3": {
+          "items": 4745,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V4": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V5": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V6": {
+          "items": 16311,
+          "reason": "tool overlap VACUOUS (no tool source)",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V7": {
+          "items": 1505,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V8": {
+          "items": 420,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V9": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        }
+      },
+      "decision_digest": "061d22bdc68956d3a9b196cb5e3d83e3c4191386b0def7dd98e63837a97c45b8",
+      "deferrals": {
+        "FLOOR_AFTER_COMMITTED_START": 33,
+        "NO_ELIGIBLE_SHIFT": 2,
+        "NO_FEASIBLE_PLACEMENT": 1561,
+        "PREDECESSOR_UNPLACED": 491
+      },
+      "finalized_at": "2026-10-26T18:30:00Z",
+      "incumbent_id": "PLN-aa5a7d2751aa06bd313ec4ad936057cceb1ec74542d033fc00553f9c9501d615",
+      "jobs": {
+        "BLOCKED": 4,
+        "DEFERRED": 2087,
+        "SCHEDULED": 4077,
+        "VERIFIED_COMPLETE": 32
+      },
+      "late_cost_cents": null,
+      "mode": "REPAIR",
+      "plan_id": "PLN-9b9c5e9b420cae91486378dce805d1af9602f8da716e571b6205748fad64eabf",
+      "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "purpose": "EXECUTABLE",
+      "repeatable": 1,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S2",
+      "snapshot_sha": "00978814e0d5920dbb64660e1aa57469d751cbe802693a5be9dd74d78ff49949",
+      "stop_reason": "REPAIR",
+      "unknown_finishes": 50,
+      "unplaced": 2091,
+      "valid": 1,
+      "validation_id": "SIM-FINAL-305c3b33abd5cae52acd99ab652bfc36b6c3624776d9aa3d9045d811d80d87b9",
+      "validator_version": "focus-validator-2.0",
+      "violations": 0
+    },
+    {
+      "assignments": 5920,
+      "commitments": {
+        "COMPLETED": 39,
+        "KEPT": 673,
+        "MERGED": 175,
+        "OUT_OF_HORIZON": 5125,
+        "UNSAFE": 117
+      },
+      "controllable_late_cost_cents": null,
+      "coverage": {
+        "E_CAPABILITY": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_COMMITMENT": {
+          "items": 6129,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_CS": {
+          "items": 196,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_ECONOMICS": {
+          "items": 50,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_INVENTORY": {
+          "items": 6200,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_LINEAGE": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V1": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V2": {
+          "items": 14360,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V3": {
+          "items": 4745,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V4": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V5": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V6": {
+          "items": 16311,
+          "reason": "tool overlap VACUOUS (no tool source)",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V7": {
+          "items": 1505,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V8": {
+          "items": 420,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V9": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        }
+      },
+      "decision_digest": "d02c729a3032d4c511c8a6695e142a8d4f80860c9f4c7661658030ba752058f3",
+      "deferrals": {
+        "FLOOR_AFTER_COMMITTED_START": 33,
+        "NO_ELIGIBLE_SHIFT": 2,
+        "NO_FEASIBLE_PLACEMENT": 1561,
+        "PREDECESSOR_UNPLACED": 491
+      },
+      "finalized_at": "2026-10-26T18:30:00Z",
+      "incumbent_id": "PLN-2449e2c8f037c9a3610eb3c239220c3ced4364f5f78204ea44ac96dfa8678446",
+      "jobs": {
+        "BLOCKED": 4,
+        "CONDITIONAL": 4077,
+        "DEFERRED": 2087,
+        "VERIFIED_COMPLETE": 32
+      },
+      "late_cost_cents": null,
+      "mode": "REPAIR",
+      "plan_id": "PLN-1aa6f4b137a05c8b577daa127492b158b8a8b4741f54f51d8dcaae56d63e5691",
+      "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "purpose": "FORECAST",
+      "repeatable": 1,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S2",
+      "snapshot_sha": "00978814e0d5920dbb64660e1aa57469d751cbe802693a5be9dd74d78ff49949",
+      "stop_reason": "REPAIR",
+      "unknown_finishes": 50,
+      "unplaced": 2091,
+      "valid": 1,
+      "validation_id": "SIM-FINAL-2fddf4f2dad8be89884bf6403cbbb968af0c8d65a7cd683a95f9a018ca479e1c",
+      "validator_version": "focus-validator-2.0",
+      "violations": 0
+    },
+    {
+      "assignments": 5822,
+      "commitments": {
+        "COMPLETED": 44,
+        "KEPT": 574,
+        "MERGED": 146,
+        "OUT_OF_HORIZON": 5092,
+        "UNSAFE": 64
+      },
+      "controllable_late_cost_cents": null,
+      "coverage": {
+        "E_CAPABILITY": {
+          "items": 5822,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_COMMITMENT": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_CS": {
+          "items": 196,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_ECONOMICS": {
+          "items": 50,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_INVENTORY": {
+          "items": 6201,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_LINEAGE": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V1": {
+          "items": 5822,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V2": {
+          "items": 14294,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V3": {
+          "items": 4665,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V4": {
+          "items": 5822,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V5": {
+          "items": 5822,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V6": {
+          "items": 16022,
+          "reason": "tool overlap VACUOUS (no tool source)",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V7": {
+          "items": 1489,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V8": {
+          "items": 415,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V9": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        }
+      },
+      "decision_digest": "3603614ced1672c1f9788b6a8a7f02cfcf2e386682e5af0fb0abb9aa0c99d782",
+      "deferrals": {
+        "FLOOR_AFTER_COMMITTED_START": 46,
+        "NO_ELIGIBLE_SHIFT": 3,
+        "NO_FEASIBLE_PLACEMENT": 1584,
+        "PREDECESSOR_UNPLACED": 520
+      },
+      "finalized_at": "2026-10-27T03:00:00Z",
+      "incumbent_id": "PLN-9b9c5e9b420cae91486378dce805d1af9602f8da716e571b6205748fad64eabf",
+      "jobs": {
+        "BLOCKED": 4,
+        "DEFERRED": 2153,
+        "SCHEDULED": 3979,
+        "VERIFIED_COMPLETE": 65
+      },
+      "late_cost_cents": null,
+      "mode": "REPAIR",
+      "plan_id": "PLN-e9f47ec3c9fb2ba826c4015fd70d94851e427d5ded4a1eb4f3a23d70da77808e",
+      "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "purpose": "EXECUTABLE",
+      "repeatable": 1,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S3",
+      "snapshot_sha": "dab297dd04f283f352897eee44dc536983acc8606c42f22df9574a5e46aa91bf",
+      "stop_reason": "REPAIR",
+      "unknown_finishes": 50,
+      "unplaced": 2157,
+      "valid": 1,
+      "validation_id": "SIM-FINAL-45f84c7e3e8a62646a333debc0833cec47ed41da6422a725c7a63c298947b980",
+      "validator_version": "focus-validator-2.0",
+      "violations": 0
+    },
+    {
+      "assignments": 5822,
+      "commitments": {
+        "COMPLETED": 44,
+        "KEPT": 574,
+        "MERGED": 146,
+        "OUT_OF_HORIZON": 5092,
+        "UNSAFE": 64
+      },
+      "controllable_late_cost_cents": null,
+      "coverage": {
+        "E_CAPABILITY": {
+          "items": 5822,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_COMMITMENT": {
+          "items": 5920,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_CS": {
+          "items": 196,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_ECONOMICS": {
+          "items": 50,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_INVENTORY": {
+          "items": 6201,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "E_LINEAGE": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V1": {
+          "items": 5822,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V2": {
+          "items": 14294,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V3": {
+          "items": 4665,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V4": {
+          "items": 5822,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V5": {
+          "items": 5822,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V6": {
+          "items": 16022,
+          "reason": "tool overlap VACUOUS (no tool source)",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V7": {
+          "items": 1489,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V8": {
+          "items": 415,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        },
+        "V9": {
+          "items": 1,
+          "reason": "",
+          "required": true,
+          "status": "CHECKED"
+        }
+      },
+      "decision_digest": "d44ae02cd3eb5f8a8c89ae0c614f3f5da6ce4160003b62d5cd21e1b6ac4bd8b7",
+      "deferrals": {
+        "FLOOR_AFTER_COMMITTED_START": 46,
+        "NO_ELIGIBLE_SHIFT": 3,
+        "NO_FEASIBLE_PLACEMENT": 1584,
+        "PREDECESSOR_UNPLACED": 524
+      },
+      "finalized_at": "2026-10-27T03:00:00Z",
+      "incumbent_id": "PLN-1aa6f4b137a05c8b577daa127492b158b8a8b4741f54f51d8dcaae56d63e5691",
+      "jobs": {
+        "CONDITIONAL": 3979,
+        "DEFERRED": 2157,
+        "VERIFIED_COMPLETE": 65
+      },
+      "late_cost_cents": null,
+      "mode": "REPAIR",
+      "plan_id": "PLN-344f5d2b2d0a2a6ffe7c94e83e285f3f3bac50b1f93f54324731f8dc7719376b",
+      "policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+      "purpose": "FORECAST",
+      "repeatable": 1,
+      "required_skips": 0,
+      "shift_id": "DEMO:2026-10-26:S3",
+      "snapshot_sha": "dab297dd04f283f352897eee44dc536983acc8606c42f22df9574a5e46aa91bf",
+      "stop_reason": "REPAIR",
+      "unknown_finishes": 50,
+      "unplaced": 2157,
+      "valid": 1,
+      "validation_id": "SIM-FINAL-db804199b6dd26191225c40127ec3e89b73e8e5edcf819073635dbbc3a21ee74",
+      "validator_version": "focus-validator-2.0",
+      "violations": 0
+    }
+  ],
+  "purpose": "Capacity stress, excluded from speed and scoring comparisons",
+  "receipt": {
+    "aircraft": 50,
+    "controllable_late_cost_cents": null,
+    "days": 1,
+    "decision_digests": [
+      "7347937fd39ea9ffa10d6a9d708057c4b0bd7ed054694784f1eb5fa9e28f89a1",
+      "a91781fc7ac8023ce3560a8ea6e062f9cf2615d17670d31177f1dfdade6dff9e",
+      "061d22bdc68956d3a9b196cb5e3d83e3c4191386b0def7dd98e63837a97c45b8",
+      "d02c729a3032d4c511c8a6695e142a8d4f80860c9f4c7661658030ba752058f3",
+      "3603614ced1672c1f9788b6a8a7f02cfcf2e386682e5af0fb0abb9aa0c99d782",
+      "d44ae02cd3eb5f8a8c89ae0c614f3f5da6ce4160003b62d5cd21e1b6ac4bd8b7"
+    ],
+    "disruptions": {},
+    "fleet_seed": 2601027,
+    "invalid_plans": 0,
+    "optimizer_clock": "MONOTONIC",
+    "planning": "auto",
+    "planning_policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+    "policy_sha": "e7de7d4a2186c76fcb38fa4e4e5ba2ddb7d39f5eadf83178a82f966671af00a3",
+    "profile": {
+      "fleet": {
+        "aircraft": 50,
+        "baseline_tasks": 16,
+        "cs722_profile": true,
+        "first_line": 1201,
+        "horizon_days": 28,
+        "late_part_percent": 0,
+        "mode": "owner",
+        "open_rework_percent": 100,
+        "rework_tasks": 108,
+        "seed": 2601027,
+        "staffing": "demand",
+        "team_count": 1,
+        "utilization": "9/10"
+      },
+      "floor": {
+        "dating": 0.4,
+        "defect_found": 0.0,
+        "deviation": 0.05,
+        "duration_sigma": 0.15,
+        "idle_threshold_minutes": 120,
+        "kit_shortage": 0.003,
+        "late_absence": 0.01,
+        "new_undated": 0.02,
+        "oos_discretionary_share": 0.6,
+        "oos_work": 0.15,
+        "part_slip": 0.15,
+        "planned_absence": 0.03,
+        "pull_ahead": 0.35,
+        "pull_horizon_minutes": 600,
+        "qa_reject": 0.04,
+        "unannounced_slip": 0.5,
+        "upstream_defect": 0.35
+      },
+      "max_moves": null,
+      "max_repairs": null,
+      "traits_enabled": false
+    },
+    "purposes": [
+      "EXECUTABLE",
+      "FORECAST"
+    ],
+    "repeatable": false,
+    "run_id": "708bd170a582134a322e980ff193bb370d328614fe9e087a37a0017954a5cf1c",
+    "seed": 2601027,
+    "shift_times": "SIMULATED",
+    "shifts": 3,
+    "status": "NONREPEATABLE",
+    "status_label": "DEMONSTRATION",
+    "synthetic": true,
+    "traits": {},
+    "twin_pair_id": "SYNTHETIC-CAPACITY-PAIR"
+  },
+  "source": {
+    "commit": "6708edec065d67702b67e1fef50b21b6aefd5484",
+    "dirty": false,
+    "hardware": {
+      "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "packages": {
+        "Flask": "3.1.3",
+        "Jinja2": "3.1.6",
+        "MarkupSafe": "3.0.4",
+        "PyYAML": "6.0.4",
+        "Pygments": "2.21.0",
+        "Werkzeug": "3.1.9",
+        "blinker": "1.9.0",
+        "click": "8.5.1",
+        "greenlet": "3.5.6",
+        "hypothesis": "6.173.2",
+        "iniconfig": "2.3.1",
+        "itsdangerous": "2.2.0",
+        "ortools": null,
+        "packaging": "26.4",
+        "playwright": "1.66.0",
+        "pluggy": "1.7.0",
+        "pycryptodome": null,
+        "pymssql": "2.4.7",
+        "pytest": "9.2.0",
+        "ruff": "0.17.7",
+        "sortedcontainers": "2.4.0",
+        "teradatasql": null,
+        "tzdata": "2026.6",
+        "waitress": "3.0.2"
+      },
+      "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+      "python": "3.12.14",
+      "ram_bytes": 17179869184,
+      "ram_gb": 16,
+      "vcpu": 4
+    },
+    "source_sha": "204cab0a5f75779a76f9d2a2b420af798b71827ae206dc56daf476b40d98ce62"
+  },
+  "synthetic": true
+}

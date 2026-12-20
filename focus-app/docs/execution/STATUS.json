@@ -9898,6 +9898,13 @@
           "observed": "The [six crew profiles](../../evidence/30/partial_activation/README.md#decision-for-brief-06) from clean ea5e98b upper-bounded savings at 0.647% and 1.093% of primary slot-search CPU. No candidate was justified. The 135,000-job run matched both earlier decision digests, coverage and exact deliveries. All six searches expired and cannot serve as speed controls. The combined test command first found duplicate pytest module names. After renaming the new module, 82 tests and lint passed. Both overload arms exited successfully with nonrepeatable full solves. The SQL workflow started on clean 91c975c.",
           "evidence": "evidence/30/partial_activation/README.md",
           "pass": true
+        },
+        {
+          "case": "50-aircraft paired capacity stress, no price imputation or forecast execution",
+          "expected": "Each job, commitment, held successor, conditional disposition and unknown cost remains explicit. Reject incomplete FINAL or execution outside the authorized plan.",
+          "observed": "[Three shifts with each roster](../../evidence/30/overload/README.md#observed-capacity-stress) on 6708ede yielded 12 validated plans, four expired full solves and eight repairs. First-cut deferrals were 2,008 versus 4,871. Reopened both databases read-only and reconciled all 32,592 commitment outcomes and 396 floor results. All 600 delivery observations retained unknowns. One new reference job on shift three prevents treating the later cuts as identical demand. Four receipt tests passed. Neither arm is a speed or quality baseline. On clean fa23387 all 132 control tests for brief 07 passed in /workspace/publication.",
+          "evidence": "evidence/30/overload/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11888,6 +11895,22 @@
         {
           "cmd": "python -m pytest -q --tb=short tests/unit/test_slot_masks.py tests/unit/test_slot_empty_sweep.py tests/unit/test_saturated_slots.py tests/unit/test_slot_reuse.py tests/unit/test_crew_selection.py tests/integration/test_slot_optimizer_parity.py evidence/30/partial_activation evidence/30/readiness_only evidence/30/ci_recovery",
           "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/overload-proof/focus-app;set -e;test -z \"$(git status --porcelain)\";out=/workspace/receipts/overload;mkdir \"$out\";export PYTHONHASHSEED=42;nice -n 8 python -m evidence.30.overload.study \"$out\" reference;nice -n 8 python -m evidence.30.overload.study \"$out\" overload",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.overload.review /workspace/receipts/overload",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check evidence/30/overload && python -m pytest -q --tb=short evidence/30/overload",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_candidate_seal.py tests/unit/test_plan_batches.py tests/unit/test_validation_coverage.py tests/integration/test_candidate_decode.py tests/integration/test_plan_wire.py tests/integration/test_pipeline_schedule.py tests/integration/test_validation_artifact.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12184,7 +12207,8 @@
         "evidence/30/budget_recovery/README.md",
         "evidence/30/floor_integrity/README.md",
         "evidence/30/floor_replay/README.md",
-        "evidence/30/partial_activation/README.md"
+        "evidence/30/partial_activation/README.md",
+        "evidence/30/overload/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -12196,7 +12220,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "At repository root run `git worktree add -q --detach /workspace/publication HEAD`, then `cat starter-kit/performance-10x/{07-validation,implementation/07-validation}.md`. Verify the worker contract, baseline, immutable fields and controls before any 07 change. Continue through 08–12 in order. Check /workspace/receipts/overload/{reference,overload}/checked.json and bind all deferrals, unsafe commitments and unknown prices to the read-only databases. Review `tail -c 280 /workspace/{sql-proof,overload,production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. Continue full default-policy SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent and Stage 31 gated."
+      "resume": "Prepare the primary extended observation using the same tools.benchmark_cycle.execute on a disposable restored SQL Server, unchanged budgets and a longer outer guard. Retain partial timings on failure. Checkpoint before running and wait until the SQL recheck releases port 16393. In /workspace/publication/focus-app inspect `sed -n '472,495p' focus/codec.py` and test deep immutability before reusing FINAL bytes under brief 07. Control command `python -m pytest -q --tb=short tests/unit/test_candidate_seal.py tests/unit/test_plan_batches.py tests/unit/test_validation_coverage.py tests/integration/test_candidate_decode.py tests/integration/test_plan_wire.py tests/integration/test_pipeline_schedule.py tests/integration/test_validation_artifact.py`. Continue 08–12 in order. Review `tail -c 280 /workspace/{sql-proof,overload,production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. Continue full default-policy SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent and Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
