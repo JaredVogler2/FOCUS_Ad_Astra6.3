@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Index all synthetic requirements and catalog cases · 2026-12-20
+
+[Verification index](SYNTHETIC_INDEX.md) covers all 70 requirements and 182 cases. 66 evidence and index checks passed. This checks structure only. Behavioral coverage stays partial until verified against each expectation. Owner questions and source lines are cross-referenced. GitHub reported draft #1 mergeable at 258fffd. The clean double SQL trials, full tiny replay and broad non-browser suite are in progress.
+
+Check /workspace/{controls,units,lab}.log and /workspace/receipts before rerunning anything. From focus-app use `python -m evidence.30.pull_to_display.timeline "$out/fresh/receipt.json" --pair fresh-01` and repeat for recovery. Run `python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --rerun --out "$out/lab/studies"` then smoke with `--workers 2` and no reduction. Use `python -m pytest -q -rs tests --ignore=tests/ui --ignore=tests/sql` to repeat the broad suite. Next run `python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --runtime-limit 3600 --out "$out/primary-file"` and the separate SQL procedure in evidence/30/pull_to_display/README.md. Retain all failures. Keep defaults unchanged and Stage 31 gated.
+
 ## Reconcile both signed-in clocks and expose the lead observer · 2026-12-20
 
 Brief 01 partial. Clean a50a079, disposable SQL Server 2022, 11,588 jobs and 50 lines. The lead saw 44 checked actions in 229.424616 s and management saw the fleet in 366.665733 s. All eight proofs passed. Zero extra moves, seeded replica and separate SQL clock make this diagnostic only. The offline reader reproduced the 23,176-job archive and recovery, and rejects missing or altered observations. The combined run passed 150 with two SQL skips. The archived A81 receipt test passed separately and 16 importer tests passed. The README note moved outside the common main-branch insertion.

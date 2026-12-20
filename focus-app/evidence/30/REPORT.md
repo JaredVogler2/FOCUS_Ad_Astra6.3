@@ -6,6 +6,8 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+[The verification index](../../docs/execution/SYNTHETIC_INDEX.md) connects 70 requirements and 182 catalog cases to source, test files, reports and remaining checks. This is a structural check, with no automatic promotion of fixture claims.
+
 [Pull-to-display verification](pull_to_display/README.md) adds a clean SQL Server 2022 and Chromium control, an offline interval audit and the optional lead observer for pipeline workloads. The 135,000-job policy baseline remains unverified.
 
 **December 20, 2026 · A69 browser regression.** Draft PR #1 and the clean remote branch agreed at 2f87078. GitHub UI job 155905896592 failed, its paired job passed and the failing log download was denied. The parity readers could capture different loading states. Chromium passed 20 checks including the four-width matrix, delayed rows, stale data, denial and retry. Three delayed or cancelled reads passed separately. No scoring or scheduling changes. Run `python -m pytest -xq tests/ui/test_layout_parity.py tests/ui/test_views.py tests/ui/test_pooled.py` with locked Playwright Chromium. [Regression test](../../tests/ui/test_layout_parity.py) and [matrix](../../tests/ui/check_workflows.py). Scope is the closed fixture. Full role and scale coverage remains open.

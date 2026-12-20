@@ -7977,7 +7977,9 @@
         "../starter-kit/guides/FOCUS-Kiro-GovCloud.md",
         "../starter-kit/guides/FOCUS-Kiro-GovCloud.pdf",
         "tests/ui/test_layout_parity.py",
-        "evidence/30/pull_to_display"
+        "evidence/30/pull_to_display",
+        "docs/execution/SYNTHETIC_INDEX.md",
+        "evidence/30/test_synthetic_index.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9558,6 +9560,13 @@
           "observed": "Brief 01 partial. Clean a50a079, disposable SQL Server 2022, 11,588 jobs and 50 lines. The lead saw 44 checked actions in 229.424616 s and management saw the fleet in 366.665733 s. All eight proofs passed. Zero extra moves, seeded replica and separate SQL clock make this diagnostic only. The offline reader reproduced the 23,176-job archive and recovery, and rejects missing or altered observations. The combined run passed 150 with two SQL skips. The archived A81 receipt test passed separately and 16 importer tests passed. The README note moved outside the common main-branch insertion.",
           "evidence": "evidence/30/pull_to_display/README.md",
           "pass": true
+        },
+        {
+          "case": "CATALOG-LINKS",
+          "expected": "All 70 C rows and every A row, including the additions, have working implementation, test, evidence and gap links.",
+          "observed": "[Verification index](SYNTHETIC_INDEX.md) covers all 70 requirements and 182 cases. 66 evidence and index checks passed. This checks structure only. Behavioral coverage stays partial until verified against each expectation. Owner questions and source lines are cross-referenced. GitHub reported draft #1 mergeable at 258fffd. The clean double SQL trials, full tiny replay and broad non-browser suite are in progress.",
+          "evidence": "docs/execution/SYNTHETIC_INDEX.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11068,6 +11077,10 @@
         {
           "cmd": "python -m pytest -q evidence/30/pull_to_display",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/test_synthetic_index.py evidence/30/pull_to_display evidence/30/released_fleet evidence/30/double_sql",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11339,7 +11352,8 @@
         "evidence/30/released_fleet/input_profile.json",
         "evidence/30/released_fleet/profile_input.py",
         "evidence/30/released_fleet/test_results.py",
-        "evidence/30/pull_to_display/README.md"
+        "evidence/30/pull_to_display/README.md",
+        "docs/execution/SYNTHETIC_INDEX.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11351,7 +11365,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Continue Stage 30. From focus-app use `PYTHONHASHSEED=42 python -B -m evidence.30.double_sql.reference > \"$out/reference.json\"`, `bash evidence/30/double_sql/run.sh \"$out/fresh\"`, `bash evidence/30/double_sql/recover.sh \"$out/recovery\"` and `python -m evidence.30.pull_to_display.timeline \"$out/fresh/receipt.json\" --pair fresh-01` (repeat for recovery). Check /workspace/receipts and /workspace/controls.log before repeating any run. Run the primary SQL command in evidence/30/pull_to_display/README.md on its own disposable instance. Map all catalog cases, recheck CI and pursue matched controls before enabling any trial. Stage 31 gated."
+      "resume": "Check /workspace/{controls,units,lab}.log and /workspace/receipts before rerunning anything. From focus-app use `python -m evidence.30.pull_to_display.timeline \"$out/fresh/receipt.json\" --pair fresh-01` and repeat for recovery. Run `python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --rerun --out \"$out/lab/studies\"` then smoke with `--workers 2` and no reduction. Use `python -m pytest -q -rs tests --ignore=tests/ui --ignore=tests/sql` to repeat the broad suite. Next run `python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --runtime-limit 3600 --out \"$out/primary-file\"` and the separate SQL procedure in evidence/30/pull_to_display/README.md. Retain all failures. Keep defaults unchanged and Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
