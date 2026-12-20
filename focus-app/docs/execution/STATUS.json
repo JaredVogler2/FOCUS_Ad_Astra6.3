@@ -7979,7 +7979,8 @@
         "tests/ui/test_layout_parity.py",
         "evidence/30/pull_to_display",
         "docs/execution/SYNTHETIC_INDEX.md",
-        "evidence/30/test_synthetic_index.py"
+        "evidence/30/test_synthetic_index.py",
+        "evidence/30/scoring_lab/attempt-258fffd.jsonl"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9567,6 +9568,13 @@
           "observed": "[Verification index](SYNTHETIC_INDEX.md) covers all 70 requirements and 182 cases. 66 evidence and index checks passed. This checks structure only. Behavioral coverage stays partial until verified against each expectation. Owner questions and source lines are cross-referenced. GitHub reported draft #1 mergeable at 258fffd. The clean double SQL trials, full tiny replay and broad non-browser suite are in progress.",
           "evidence": "docs/execution/SYNTHETIC_INDEX.md",
           "pass": true
+        },
+        {
+          "case": "Brief 01 fresh audit and A132–A138 full tiny attempt",
+          "expected": "Reproduce archived restricted decisions and both endpoints, audit all plans before accepting a scoring study",
+          "observed": "Fresh disposable SQL Server 2022 at clean a50a079, 23,176 jobs, 50 aircraft. The independent reference matched, eight proofs passed, lead 337.872531 seconds and manager 596.961664 seconds. Both decision hashes matched the archive. Zero moves and the clock mismatch keep this diagnostic. All 17 timeline tests passed. Clean 258fffd matched SC0 in the 20-variation axiom screen. Full tiny exited 2 with UNVALIDATED_SIMULATION before replay and smoke. No study admitted. The original temporary DB was deleted on failure. The primary 135k file run, broad suite and interrupted signer control continue. Stage 31 gated.",
+          "evidence": "evidence/30/pull_to_display/README.md",
+          "pass": false
         }
       ],
       "commands": [
@@ -11081,6 +11089,18 @@
         {
           "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/test_synthetic_index.py evidence/30/pull_to_display evidence/30/released_fleet evidence/30/double_sql",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.double_sql.audit \"$out/fresh/receipt.json\" --reference \"$out/reference.json\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/30/pull_to_display",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out \"$out/lab/studies\"",
+          "exit": 2
         }
       ],
       "evidence": [
@@ -11365,7 +11385,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check /workspace/{controls,units,lab}.log and /workspace/receipts before rerunning anything. From focus-app use `python -m evidence.30.pull_to_display.timeline \"$out/fresh/receipt.json\" --pair fresh-01` and repeat for recovery. Run `python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --rerun --out \"$out/lab/studies\"` then smoke with `--workers 2` and no reduction. Use `python -m pytest -q -rs tests --ignore=tests/ui --ignore=tests/sql` to repeat the broad suite. Next run `python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --runtime-limit 3600 --out \"$out/primary-file\"` and the separate SQL procedure in evidence/30/pull_to_display/README.md. Retain all failures. Keep defaults unchanged and Stage 31 gated."
+      "resume": "Check /workspace/receipts and /workspace/{controls,primary,units}.log first. Run `python -m evidence.30.double_sql.audit \"$out/recovery/receipt.json\" --reference \"$out/reference.json\"` and the timeline reader. Apply the isolated 02 changes from /workspace/input after verifying its diff. Add failure profiles, retry `python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out \"$out/lab/retry\"` and separately run smoke. Keep both required search and independent checks. Next run the SQL primary in evidence/30/pull_to_display/README.md."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

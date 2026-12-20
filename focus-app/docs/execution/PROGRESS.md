@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Verify the fresh two-display control and preserve the rejected lab attempt · 2026-12-20
+
+Fresh disposable SQL Server 2022 at clean a50a079, 23,176 jobs, 50 aircraft. The independent reference matched, eight proofs passed, lead 337.872531 seconds and manager 596.961664 seconds. Both decision hashes matched the archive. Zero moves and the clock mismatch keep this diagnostic. All 17 timeline tests passed. Clean 258fffd matched SC0 in the 20-variation axiom screen. Full tiny exited 2 with UNVALIDATED_SIMULATION before replay and smoke. No study admitted. The original temporary DB was deleted on failure. The primary 135k file run, broad suite and interrupted signer control continue. Stage 31 gated.
+
+Check /workspace/receipts and /workspace/{controls,primary,units}.log first. Run `python -m evidence.30.double_sql.audit "$out/recovery/receipt.json" --reference "$out/reference.json"` and the timeline reader. Apply the isolated 02 changes from /workspace/input after verifying its diff. Add failure profiles, retry `python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out "$out/lab/retry"` and separately run smoke. Keep both required search and independent checks. Next run the SQL primary in evidence/30/pull_to_display/README.md.
+
 ## Index all synthetic requirements and catalog cases · 2026-12-20
 
 [Verification index](SYNTHETIC_INDEX.md) covers all 70 requirements and 182 cases. 66 evidence and index checks passed. This checks structure only. Behavioral coverage stays partial until verified against each expectation. Owner questions and source lines are cross-referenced. GitHub reported draft #1 mergeable at 258fffd. The clean double SQL trials, full tiny replay and broad non-browser suite are in progress.

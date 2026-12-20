@@ -71,3 +71,7 @@ python -m tools.scoring_lab decide --prereg tools/scoring_lab/preregistration.ya
 ```
 
 Synthetic evidence only. The private retrospective and pilot entry points require company-only sources. They refuse output paths in the repository and return data unavailable until those sources are connected.
+
+## Full-density attempt on 258fffd
+
+[Console receipt](attempt-258fffd.jsonl) from a clean synthetic checkout, 20 December 2026. The axiom run covered 20 variations and matched the control. The full tiny run from the checked-in spec with one worker and `--rerun` exited 2 at the simulation admission gate. No study result was admitted. The original temporary database was automatically discarded, so the specific failed assertion cannot be inferred from the exit code. Smoke was downstream of that command and did not start. Preserve failed proof details on retry. No experiment, replay or policy change follows from this attempt.

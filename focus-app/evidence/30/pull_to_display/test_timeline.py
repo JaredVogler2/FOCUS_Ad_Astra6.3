@@ -137,3 +137,15 @@ def test_clean_sql_browser_control():
     assert trial["manager"]["elapsed_us"] == 366665733
     assert trial["decision_sha"] == observe(read("board_time/receipt"))["samples"][0]["decision_sha"]
     assert trial["operational_window"] and not trial["default_control"]
+
+
+def test_clean_rerun_matches_archived_diagnostic_decisions():
+    sample = read("pull_to_display/fresh-a50a079")
+    assert not sample["dirty"] and sample["commit"].startswith("a50a079")
+    observed = observe(sample)["samples"][0]
+    old = observe(read())["samples"][0]
+    for key in ("input_profile_sha", "decision_sha", "decision_digest", "fleet_counts"):
+        assert observed[key] == old[key]
+    assert not observed["default_control"]
+    assert observed["lead"]["elapsed_us"] == 337872531
+    assert observed["manager"]["elapsed_us"] == 596961664

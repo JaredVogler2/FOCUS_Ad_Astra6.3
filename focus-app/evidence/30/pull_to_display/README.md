@@ -29,3 +29,18 @@ On clean `a50a079`, run `PYTHONHASHSEED=42 bash evidence/30/board_time/run.sh "$
 The database lease clock differs from the synthetic cut clock. Keep `ACQUISITION_CLOCK_MISMATCH` visible. Wall times here cannot certify an external producer, approval latency or a live SLA. An unrecognized harness, missing pull or unmatched proof cannot enter a comparison. The importer retains the original file digest and does not rewrite failed observations. Input profile hashes bind generator seed, cut, counts, gaps and dataset inventory. They do not prove row content equivalence. Snapshot hashes include run-specific identities. Exact input comparisons, prior commitments, resource limits, repeated matched arms, concurrent clients and the two 10× tests remain open. The incumbent stays active.
 
 For the primary SQL trial use `--observe-board` with the pipeline only. Inside the [isolated harness](../board_next/README.md#reproduce) replace the last command with `python tools/benchmark.py --suite pipeline --workload released-135000 --sizes 50 --observe-board --engine native --runtime-limit 900 --out "$out"`. This keeps the configured search. A safety timeout is evidence of incomplete work. A longer matched trial must use a separate directory. Omit the flag to revert to the original manager-only measurement.
+
+## 23,176-job rerun
+
+[Clean a50a079 receipt](fresh-a50a079.json) matches the archived fresh decision hashes and the independently regenerated reference. The source worker spent 50.777 seconds storing the snapshot and 13.943 verifying it. The lead took **337.872531 seconds** from cutoff and the manager **596.961664 seconds**, including all intervening waits. The first pull was 0.684528 seconds after cutoff. All eight proofs passed. The executable placed 14,452 jobs and left 40 unknown finishes. The separate conditional forecast placed 23,176. There were 93 frozen goals and 4,139 units. The isolated SQL clock mismatch persists.
+
+These are observed endpoint times on a shared machine with other synthetic trials active. Zero extra moves, the seeded SQL source and the smaller inventory exclude this run from default-policy and 10× qualification. Reproduce on fresh Docker using the board prerequisites above.
+
+```sh
+out=$(mktemp -d)
+export PYTHONHASHSEED=42
+python -B -m evidence.30.double_sql.reference > "$out/reference.json"
+bash evidence/30/double_sql/run.sh "$out/fresh"
+python -m evidence.30.double_sql.audit "$out/fresh/receipt.json" --reference "$out/reference.json"
+python -m evidence.30.pull_to_display.timeline "$out/fresh/receipt.json" --pair fresh-01
+```
