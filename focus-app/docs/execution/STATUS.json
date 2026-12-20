@@ -9618,6 +9618,13 @@
           "observed": "Clean default full tiny failed admission after 761.347 seconds, 718 MiB peak. Four full solves stopped on deadlines and eight repairs completed. Zero violations and zero required skips across 12 plans. The new offline guard retains 400 moves, 20 repairs, the monotonic safety stop and the incumbent. The initial audit expected a nonzero repair neighborhood in error. Corrected and verified 53 tests, including two 400-move solves on a small cut. Six real SQL projection and fixture tests passed at 50065a7. Source recovery, full smoke and 135k remain open.",
           "evidence": "evidence/30/scoring_lab/README.md",
           "pass": false
+        },
+        {
+          "case": "Brief 02 SQL Server 2022 Developer, synthetic source",
+          "expected": "Same sealed inventory, independent stored checks, atomic rollback and two-cut recovery",
+          "observed": "Clean 50065a7 passed six SQL and fixture projection checks, 10 complete 35-table reads of 78,956 rows and two receipt tests. Two forced readiness aborts left zero rows. Interrupted second cut retained version one, retried the 80,260 rows and replayed with zero extra writes. Median gains on the small comparisons were within the direct range. No trial enabled. Full file reached forecast after 1,106.484 seconds. The lead target and manager speedups remain open. Full tiny with extended offline guard and ordinary smoke are running.",
+          "evidence": "evidence/30/checked_jobs/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11176,6 +11183,14 @@
         {
           "cmd": "python -m pytest -q --tb=short tests/scoring_lab/test_work_guard.py tests/scoring_lab/full_work.py tests/scoring_lab/test_experiment_admission.py tests/integration/test_scoring_tools.py",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 bash evidence/30/checked_jobs/run.sh \"$out/jobs\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/checked_jobs",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11462,7 +11477,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check /workspace/{jobs,primary,smoke,units,worklong}.log and /workspace/receipts first. From a new clean worktree execute the two full tiny commands in evidence/30/scoring_lab/README.md using guard 36000 and separate hash seeds. Keep them diagnostic. Audit /workspace/receipts/jobs/{compare,recovery}.json. Run primary SQL with --observe-board per evidence/30/pull_to_display/README.md once Docker is free. Transfer the tested SQL capture changes from /workspace/input, verify the 45 feeds on disposable SQL, continue 03 then 04. Keep Stage 31 gated."
+      "resume": "Check /workspace/{primary,worklong,units,smoke,primary-sql}.log and /workspace/receipts first. Launch `PYTHONHASHSEED=42 python tools/benchmark.py --suite pipeline --workload released-135000 --sizes 50 --observe-board --engine native --runtime-limit 900 --out \"$out/primary-sql\"` on clean 258fffd in a new 4,096 MiB SQL Server 2022 Developer via tools/disposable_sql.sh, verify_sql_server.sh and restore procedure in evidence/30/board_time/run.sh. Preserve any failure. Audit full file. Transfer and test the 03 private sink from /workspace/input. Then perform 04. Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

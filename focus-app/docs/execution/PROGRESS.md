@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Reconcile all SQL reporting tables and verify interrupted source recovery · 2026-12-20
+
+Clean 50065a7 passed six SQL and fixture projection checks, 10 complete 35-table reads of 78,956 rows and two receipt tests. Two forced readiness aborts left zero rows. Interrupted second cut retained version one, retried the 80,260 rows and replayed with zero extra writes. Median gains on the small comparisons were within the direct range. No trial enabled. Full file reached forecast after 1,106.484 seconds. The lead target and manager speedups remain open. Full tiny with extended offline guard and ordinary smoke are running.
+
+Check /workspace/{primary,worklong,units,smoke,primary-sql}.log and /workspace/receipts first. Launch `PYTHONHASHSEED=42 python tools/benchmark.py --suite pipeline --workload released-135000 --sizes 50 --observe-board --engine native --runtime-limit 900 --out "$out/primary-sql"` on clean 258fffd in a new 4,096 MiB SQL Server 2022 Developer via tools/disposable_sql.sh, verify_sql_server.sh and restore procedure in evidence/30/board_time/run.sh. Preserve any failure. Audit full file. Transfer and test the 03 private sink from /workspace/input. Then perform 04. Stage 31 gated.
+
 ## Separate fixed-work scoring replay from deadline controls · 2026-12-20
 
 Clean default full tiny failed admission after 761.347 seconds, 718 MiB peak. Four full solves stopped on deadlines and eight repairs completed. Zero violations and zero required skips across 12 plans. The new offline guard retains 400 moves, 20 repairs, the monotonic safety stop and the incumbent. The initial audit expected a nonzero repair neighborhood in error. Corrected and verified 53 tests, including two 400-move solves on a small cut. Six real SQL projection and fixture tests passed at 50065a7. Source recovery, full smoke and 135k remain open.
