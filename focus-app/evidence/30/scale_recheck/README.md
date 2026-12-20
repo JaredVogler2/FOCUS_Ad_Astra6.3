@@ -25,9 +25,11 @@ The [150,000 upper bound](released/150000.json) on the same revision places 138,
 
 The executable plan scheduled 46,402, held 21,958 for parts and 81,640 behind predecessors. Forty aircraft still had unknown finishes. The forecast accounted for all 150,000 jobs conditionally. It priced 29 late lines and 208,940 minutes at 3,160,308,659,477 / 3,168 cents. The independent FINAL receipts show zero violations and zero required skips for both purposes. The audit recomputes each deadline from local CS744 unload, each delay and each rational amount. These volumes have different synthetic inputs. Their costs do not measure the quality of one algorithm against another.
 
+The [200,000-job stress case](released/200000.json) took 4,276.137 s on the pinned CPU and peaked at 5,560 MiB in the scheduler. Of 184,727 baseline jobs and 15,273 written repairs, 58,688 were scheduled, 29,407 held for parts and 111,905 held behind predecessors. Forty executable finishes were unknown. All 200,000 forecast placements were conditional. Thirty lines were forecast late by 256,545 minutes in aggregate, costing exactly 1,290,793,123,435 / 1,056 cents. The executable and forecast first passes took 420.886 and 1,410.897 seconds. Both exhausted the search time with zero moves, zero FINAL violations and zero required skips. This stress result is ineligible for the performance baseline.
+
 ## Production shape
 
-The configured file suite on `9f28503` is separate from the released-order study. Each aircraft here has 7,500 jobs, including 2,100 previously completed jobs. The [four complete receipts](production/) came from one sequential Python and native invocation on the same shared four-vCPU, 16 GiB host. Both purposes reached FINAL for each run. All 15 groups were accounted for with zero violations and zero required skips. The two implementations selected the same decision digest per purpose and size. Neither the first-pass nor total time is a fixed-work comparison. Every search reached its deadline. All file runs exclude signing, acceptance and display.
+The configured file suite on `9f28503` is separate from the released-order study. Each aircraft here has 7,500 jobs, including 2,100 previously completed jobs. The [five complete receipts](production/) came from one sequential Python and native invocation on the same shared four-vCPU, 16 GiB host. Both purposes reached FINAL for each run. All 15 groups were accounted for with zero violations and zero required skips. For one and five aircraft the two implementations selected the same decision digest per purpose. Neither the first-pass nor total time is a fixed-work comparison. Every search reached its deadline. All file runs exclude signing, acceptance and display.
 
 | Aircraft | Engine | Open jobs | File elapsed s | Scheduler MiB | Executable first pass s | Forecast first pass s | Moves, executable / forecast |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -35,10 +37,13 @@ The configured file suite on `9f28503` is separate from the released-order study
 | 1 | Native | 5,400 | 323.007 | 690 | 12.605 | 44.567 | 4 / 0 |
 | 5 | Python | 27,000 | 2,532.197 | 987 | 285.984 | 716.389 | 0 / 0 |
 | 5 | Native | 27,000 | 2,018.898 | 979 | 231.383 | 616.360 | 0 / 0 |
+| 10 | Python | 54,000 | 2,975.335 | 1,728 | 306.529 | 629.798 | 0 / 0 |
 
 On one aircraft, 974 jobs were scheduled and 4,426 remained blocked. The conditional forecast priced 9,935 late minutes at 70,413,468,025 / 1,584 cents. On five aircraft, 9,055 jobs were scheduled and 17,945 remained blocked. Four executable delivery dates were unknown. One undated part and its 3,054 dependent jobs left forecast line 1201 unknown. The 23,945 conditional jobs and priced deliveries yielded 36,545 known late minutes and 16,280,501,669 / 96 cents. The unpriced line remains outside the total.
 
-Sizes 10, 25 and 50 require separate receipts. No extrapolation or speed claim.
+[Ten aircraft](production/10/python.json) had 18,136 scheduled orders and 35,864 blocked in the executable plan. Eight executable deliveries were unknown. The forecast left two parts without a date and 3,122 downstream orders blocked. Lines 1201 and 1206 had no finish. Known lines incurred 61,480 late minutes and 447,007,797,161 / 1,584 cents.
+
+The native run for 10 aircraft and both runs for 25 and 50 require separate receipts. No extrapolation or speed claim.
 
 ## Reproduction
 
@@ -53,6 +58,7 @@ nice -n 9 python -m focus.cli benchmark --suite production --sizes 1,5,10,25,50 
 # 258fffd
 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 120000 --runtime-limit 7200 --out "$out/released-120000"
 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 150000 --runtime-limit 7200 --out "$out/released-150000"
+taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out "$out/released-200000"
 # Review the committed copies on the working branch
 python -m evidence.30.scale_recheck.audit > "$out/recomputed.json"
 cmp "$out/recomputed.json" evidence/30/scale_recheck/summary.json

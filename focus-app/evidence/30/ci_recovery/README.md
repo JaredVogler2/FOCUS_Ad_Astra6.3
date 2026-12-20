@@ -52,3 +52,15 @@ python -m pytest -q --tb=short -p no:cacheprovider -o junit_family=legacy \
     tests/integration/test_dispatch_replay.py::test_scoped_sql_rereads_digest_and_rejects_wire_change \
     tests/unit/test_policy_registry.py::test_every_key_has_one_consumer_module_that_reads_it
 ```
+
+## Hash seed and the environment boundary
+
+Both hosted unit and integration jobs on `995cec8` (156300907685 and 156300888239) and `47926ff` (156302083878 and 156302068627) failed. The reviewed logs for the first pair and 156302083878 show a single failure after 5,800 passes and 171 skips. `test_settings_allowlist_is_the_only_env_reader` found a direct read of the interpreter's startup seed in the offline journal. Reproduced that failure on `6708ede` before editing. The [config reader](../../../focus/config.py) now supplies this provenance separately from deployment settings. The [journal](../../../focus/simulation/budget_checkpoint.py) still binds the declaration on creation and resume, rejects changed seeds and fails closed on invalid declarations. A missing or random declaration provides no proof of a fixed interpreter seed. The serial matrix already running on clean `995cec8` uses an explicit seed. Keep its inputs and all results tied to that checkout.
+
+Run the boundary check with the study, restart and malformed input tests from `focus-app/`. No exemption was added to the boundary test. Hosted reruns must be checked on the new SHA.
+
+```sh
+ruff check .
+python tools/check_imports.py
+python -m pytest -q --tb=short tests/unit/test_settings.py tests/integration/test_budget_checkpoint.py tests/integration/test_search_budget.py tests/unit/test_budget_study.py
+```

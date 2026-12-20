@@ -17,6 +17,8 @@ Use **135,000 released jobs on 50 aircraft** as the primary trial. Count written
 
 Reaching a station load date leaves other constraints in force. A shortage estimate can support a conditional forecast. Only appropriate receipt evidence can clear an executable material hold. Unknown dates, missing rates and unplaced jobs must stay visible. None of the job totals is a query limit.
 
+The [lower and upper bounds and stress run](../scale_recheck/README.md#released-volumes) account for every job. Each configured search hit its deadline. The 200,000-job stress case took 4,276.137 seconds through file validation, excluding SQL, signing and displays. Keep all these diagnostic times out of matched speed claims.
+
 ## First primary SQL trial
 
 [The clean 258fffd pipeline attempt](sql-258fffd.failure.json) missed the lead gate before the acquisition step finished. The first sample stopped at 900.109 seconds. The outer command took 936.180 seconds including 34.302 seconds of replica setup. Neither duration is a display observation. There was no scheduler dispatch, validation, signing or browser result. The 20-minute window and both speed ratios remain unmeasured.

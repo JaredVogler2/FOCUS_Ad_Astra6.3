@@ -8034,7 +8034,9 @@
         "evidence/30/floor_integrity",
         "evidence/30/floor_replay",
         "evidence/30/overload",
-        "evidence/30/ci_recovery/recheck-1580252.json"
+        "evidence/30/ci_recovery/recheck-1580252.json",
+        "evidence/30/sql_recheck",
+        "evidence/30/scale_recheck"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9880,6 +9882,13 @@
           "expected": "Identical full histories under different hash seeds, zero FINAL violations or required skips, exact known line amounts and no false fleet total",
           "observed": "The [42-shift replay](../../evidence/30/floor_replay/README.md) on clean 6d7d71b reproduced all 207,625 rows across 68 tables and the entire SQLite digest. Clean 1580252 checked all 84 FINAL records, 48,459 commitment outcomes, 1,645 execution results and 1,302 team scores. Each cut retained unknown prices. This is reduced inventory with no neighborhood or delay moves. [All 14 damaged copies](../../evidence/30/floor_integrity/README.md#clean-recheck) were rejected. 264 clean tests passed with one JUnit property warning. All four [earlier local failures](../../evidence/30/ci_recovery/README.md#local-historical-suite-and-corrected-rerun) passed in a corrected loopback rerun. The [overload design](../../evidence/30/overload/README.md) preserves common expiries after finding the ordinary smaller roster regenerated them. Lint, actionlint and 17 receipt checks passed. The 200,000 stress and production-10 Python receipts arrived with deadlines and need review.",
           "evidence": "evidence/30/floor_replay/README.md",
+          "pass": true
+        },
+        {
+          "case": "CI regression on the DEC-34 seed, 200k released stress and production 10 Python",
+          "expected": "No direct reader outside config, preserve replay binding, complete inventory with zero FINAL violations or required skips and keep expired controls out of speed claims.",
+          "observed": "Reproduced the [hosted boundary failure](../../evidence/30/ci_recovery/README.md#hash-seed-and-the-environment-boundary) on clean 6708ede. The checked seed now comes from config. Lint, imports and 102 targeted tests passed. The [stress and production receipts](../../evidence/30/scale_recheck/README.md) passed 32 audit checks with the released suite. The 200,000 released jobs took 4,276.137 seconds, including 58,688 scheduled and 141,312 blocked. The 10-aircraft production file run took 2,975.335 seconds with 54,000 open jobs. Both purposes on both workloads hit DEADLINE without a move. These runs supply coverage, no matched speed result. SQL rehearsal collection passed a local syntax and JUnit preflight. The clean primary crew profile finished and requires review.",
+          "evidence": "evidence/30/ci_recovery/README.md",
           "pass": true
         }
       ],
@@ -11839,6 +11848,26 @@
         {
           "cmd": "/workspace/actionlint/actionlint ../.github/workflows/focus-app-ci.yml && python -m pytest -q -p no:cacheprovider evidence/30/floor_integrity evidence/30/floor_replay evidence/30/role_matrix evidence/30/overload",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/unit/test_settings.py::test_settings_allowlist_is_the_only_env_reader on 6708ede",
+          "exit": 1
+        },
+        {
+          "cmd": "ruff check . && python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_settings.py tests/integration/test_budget_checkpoint.py tests/integration/test_search_budget.py tests/unit/test_budget_study.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.scale_recheck.audit && python -m pytest -q --tb=short evidence/30/scale_recheck evidence/30/released_fleet",
+          "exit": 0
+        },
+        {
+          "cmd": "bash -n evidence/30/sql_recheck/run.sh && ruff check evidence/30/sql_recheck",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12146,7 +12175,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "At repository root run `git worktree add -q --detach /workspace/overload-proof HEAD`, then `cd /workspace/overload-proof/focus-app;set -e;test -z \"$(git status --porcelain)\";out=/workspace/receipts/overload;mkdir \"$out\";export PYTHONHASHSEED=42;nice -n 8 python -m evidence.30.overload.study \"$out\" reference;nice -n 8 python -m evidence.30.overload.study \"$out\" overload`. Keep input and failures if either arm stops. Review /workspace/receipts/released-200000/released_200000/50/python.json and /workspace/receipts/production/10/python.json against evidence/30/scale_recheck/audit.py. Recheck `tail -c 260 /workspace/{overload,activation,production,readiness,worklong,ci-fixed,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. The serial 2,160-cell DEC-34 journal started in /workspace/budget-proof at 995cec8. Run the exact command in SEARCH_BUDGET.md#resuming-the-serial-study with out=/workspace/receipts/budgets only after the current writer exits. Keep all default-policy deadlines out of speed comparisons. Finish 06 after the primary forecast profile then continue briefs 07–12 in order. Review larger SQL, multi-shift, score, role, traceability and Kiro gates. Stage 31 stays gated."
+      "resume": "At repository root run `git worktree add -q --detach /workspace/sql-proof HEAD` and, in the locked environment, `cd /workspace/sql-proof/focus-app; bash evidence/30/sql_recheck/run.sh /workspace/receipts/sql-proof`. Keep raw logs private and audit all XML, skipped paths, phase exits and the offline comparison. Review the nine files under /workspace/receipts/activation, including eligible_sweep_ns / find_ns, then finish brief 06 and proceed through 07–12 in order. Audit both overload arms against the registration. Review `tail -c 280 /workspace/{sql-proof,overload,production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. Continue full default-policy SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent and Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

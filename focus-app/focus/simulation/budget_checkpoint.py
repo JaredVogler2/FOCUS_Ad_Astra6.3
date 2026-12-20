@@ -9,6 +9,7 @@ from contextlib import closing, contextmanager
 from time import perf_counter_ns
 
 from focus.codec import canonical_bytes, content_sha256, decode_canonical, require_hashes, strict_loads
+from focus.config import benchmark_hash_seed
 from focus.contracts.planning import ValidationReceipt
 from focus.ids import digest_id
 from focus.simulation.benchmark_failures import error_code
@@ -190,7 +191,7 @@ def checkpoint(path, source, config, keys):
         "source": source,
         "config": config,
         "keys": keys,
-        "pythonhashseed": os.environ.get("PYTHONHASHSEED"),
+        "pythonhashseed": benchmark_hash_seed(),
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     try:

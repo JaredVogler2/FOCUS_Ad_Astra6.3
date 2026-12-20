@@ -191,3 +191,26 @@ def test_private_report_and_journal_are_distinct_and_cli_never_overwrites(args, 
     with pytest.raises(SystemExit):
         main(cmd + ["--out", str(out)])
     assert original == out.read_bytes()
+
+
+@pytest.mark.parametrize(
+    "value", ["unrelated-text", "4294967296", "-1", pytest.param("9" * 5000, id="overlong")]
+)
+def test_malformed_runtime_seed_cannot_enter_a_journal(args, monkeypatch, value):
+    monkeypatch.setenv("PYTHONHASHSEED", value)
+    with pytest.raises(ValueError, match="^INVALID_BENCHMARK_HASH_SEED$"):
+        study.study(**args)
+    assert not args["checkpoint_path"].exists()
+
+
+@pytest.mark.parametrize("seed", [None, "random", "0", "42", "4294967295"])
+def test_declared_seed_is_provenance_only(seed, monkeypatch):
+    from focus.config import benchmark_hash_seed, load_settings
+
+    before = load_settings({})
+    if seed is None:
+        monkeypatch.delenv("PYTHONHASHSEED", raising=False)
+    else:
+        monkeypatch.setenv("PYTHONHASHSEED", seed)
+    assert benchmark_hash_seed() == seed
+    assert load_settings({}) == before

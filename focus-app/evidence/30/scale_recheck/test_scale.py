@@ -52,6 +52,7 @@ def test_observed_decision_differences_are_preserved():
     [
         (120000, 39131, 17525, 63344, 32, 235210, "1792815680155/1584"),
         (150000, 46402, 21958, 81640, 29, 208940, "3160308659477/3168"),
+        (200000, 58688, 29407, 111905, 30, 256545, "1290793123435/1056"),
     ],
 )
 def test_released_work(jobs, scheduled, parts, predecessor, late, minutes, cents):
@@ -123,3 +124,25 @@ def test_production_pair_preserves_pricing_gaps_and_deadlines(
             }
         pair.append(tuple(p[name]["decision_digest"] for name in PURPOSES))
     assert pair[0] == pair[1]
+
+
+def test_production_ten_preserves_both_undated_roots():
+    key = "production/10/python.json"
+    doc = read_receipt(ROOT / key)
+    assert doc["commit"].startswith("9f28503") and doc["suite"] == "production"
+    assert doc["fleet_counts"]["open_jobs"] == 54000
+    assert doc["fleet_counts"]["all_jobs"] == 75000
+    for plan in doc["purposes"].values():
+        assert not plan["repeatable"] and plan["stop_reason"] == "DEADLINE" and plan["moves"] == 0
+        assert plan["disposition_counts"]["VERIFIED_COMPLETE"] == 21000
+    e = SUMMARY[key]["purposes"]["EXECUTABLE"]
+    assert e["disposition_counts"]["SCHEDULED"] == 18136 and e["unknown_finishes"] == 8
+    f = SUMMARY[key]["purposes"]["FORECAST"]
+    assert f["disposition_counts"]["CONDITIONAL"] == 50876 and f["unknown_finishes"] == 2
+    assert f["late_minutes"] == 61480 and f["known_penalty_cents"] == "447007797161/1584"
+    forecast = doc["purposes"]["FORECAST"]["objective"]
+    assert forecast["aircraft_without_finish"] == [1201, 1206]
+    assert forecast["unplanned_open_jobs_by_reason"] == {
+        "PART_RELEASE_UNKNOWN": 2,
+        "PREDECESSOR_NOT_SCHEDULABLE": 3122,
+    }
