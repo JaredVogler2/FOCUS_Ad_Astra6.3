@@ -8,6 +8,11 @@ INDEX = APP / "docs/execution/SYNTHETIC_INDEX.md"
 CATALOG = APP.parent / "docs/reference/13_ACCEPTANCE_CATALOG.md"
 
 
+CORRECTIONS = (
+    APP / "docs/execution/spec_conflicts/corrections/docs_reference_13_ACCEPTANCE_CATALOG_md.md"
+)
+
+
 def test_all_requirements_and_cases_resolve():
     source = CATALOG.read_text().splitlines()
     requirements = {}
@@ -23,15 +28,35 @@ def test_all_requirements_and_cases_resolve():
             cases[key] = (line, stages.split(" (")[0])
     assert set(requirements) == {f"C{i:02}" for i in range(1, 71)}
     assert len(cases) >= 182
+    changes = CORRECTIONS.read_text().splitlines()
+    additions = set(re.findall(r"\*\*(A\d+) · ", "\n".join(changes))) - cases.keys()
+    assert additions == {"A148"}
+    assert "A148 · 31" in changes[15] and "R13a-05" in changes[15]
+    cases["A148"] = (16, "31")
+    for key, (n, ruling, links) in {
+        "C31": (13, "R13a-01", "A60, A62, A63"),
+        "C39": (13, "R13a-01", "A56, A60"),
+        "C52": (13, "R13a-01", "A57, A58, A59, A60, A84, A131"),
+        "C56": (14, "P29-12", "A87, A167, A168"),
+        "C57": (16, "R13a-05", "A87, A148"),
+    }.items():
+        assert ruling in changes[n - 1] and links in changes[n - 1]
+        requirements[key] = (*requirements[key][:2], links.split(", "))
+    for key, n, stages in (("A136", 44, "30"), ("A212", 52, "06, 14")):
+        assert f"{key} · {stages}" in changes[n - 1]
+        cases[key] = (cases[key][0], stages)
     seen = set()
     for row in INDEX.read_text().splitlines():
         match = re.search(
-            r"\[([AC]\d+)\]\(../../../docs/reference/13_ACCEPTANCE_CATALOG.md#L(\d+)\)", row
+            r"\[([AC]\d+)\]\((?:../../../docs/reference/13_ACCEPTANCE_CATALOG.md"
+            r"|spec_conflicts/corrections/docs_reference_13_ACCEPTANCE_CATALOG_md.md)#L(\d+)\)",
+            row,
         )
         if not match:
             continue
         key, line = match.groups()
         assert key not in seen
+        assert ("spec_conflicts/" in match[0]) == (key in additions)
         seen.add(key)
         cells = [x.strip() for x in row.strip("|").split("|")]
         if key.startswith("C"):
@@ -55,5 +80,9 @@ def test_all_requirements_and_cases_resolve():
                 paths = re.findall(r"\]\(\.\./\.\./([^)]+)\)", cell)
                 assert paths, key
                 for path in paths:
-                    assert path.startswith(prefixes) and (APP / path).is_file(), (key, path)
+                    filename, mark, anchor = path.partition("#")
+                    assert path.startswith(prefixes) and (APP / filename).is_file(), (key, path)
+                    if mark:
+                        assert anchor == key.lower()
+                        assert f'<a name="{anchor}"></a>' in (APP / filename).read_text()
     assert seen == requirements.keys() | cases.keys()

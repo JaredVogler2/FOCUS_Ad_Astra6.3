@@ -33,11 +33,11 @@ def test_counts_join_and_omissions():
     matrix = (audit.HERE / "CASES.md").read_text()
     assert audit.matrix(index, data) == matrix
     rows = list(audit.linked(index, data))
-    assert len(rows) == len({r[0] for r in rows}) == 182
+    assert len(rows) == len({r[0] for r in rows}) == 183
     assert sum(not missing and not t["skipped"] for _, _, t, missing in rows) == 130
-    assert sum(not t["passed"] for _, _, t, _ in rows) == 11
-    assert sum(bool(t["skipped"]) for _, _, t, _ in rows) == 34
-    assert sum(bool(missing) for _, _, _, missing in rows) == 26
+    assert sum(not t["passed"] for _, _, t, _ in rows) == 9
+    assert sum(bool(t["skipped"]) for _, _, t, _ in rows) == 37
+    assert sum(bool(missing) for _, _, _, missing in rows) == 27
 
 
 @pytest.mark.parametrize("error", ["ambiguous", "mismatch", "bad_name"])

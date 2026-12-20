@@ -18,7 +18,7 @@ The [150,000-job upper bound](scale_recheck/README.md#released-volumes) finished
 
 The [released 135,000-job trial](released_fleet/README.md) missed the lead target during SQL admission. Storing the snapshot alone took 517.562 s. A separate configured file worker completed in 1,882.604 s with both searches out of time. The independently checked scheduling results have no violations or required skips. Neither run qualifies for speed comparison. The [35-table trial](checked_jobs/README.md) and [verified refresh](verified_refresh/README.md) remain disabled.
 
-[The verification index](../../docs/execution/SYNTHETIC_INDEX.md) connects 70 requirements and 182 catalog cases to source, test files, reports and remaining checks. This is a structural check, with no automatic promotion of fixture claims.
+[The verification index](../../docs/execution/SYNTHETIC_INDEX.md) connects 70 requirements and 183 cases (182 in the source plus approved A148) to source, test files, reports and remaining checks. This is a structural check, with no automatic promotion of fixture claims.
 
 [Pull-to-display verification](pull_to_display/README.md) adds a clean SQL Server 2022 and Chromium control, an offline interval audit and the optional lead observer for pipeline workloads. The 135,000-job policy baseline remains unverified.
 

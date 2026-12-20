@@ -114,11 +114,11 @@ Partial synthetic recheck on [clean 258fffd](results.json). Every row counts all
 | <a name="a108"></a>[A108](../../../docs/execution/SYNTHETIC_INDEX.md#a108) | 0 / 2 | 0 | 0 | 0 | [gridiron_league_cases.py](../../../tests/ui/gridiron_league_cases.py), [test_gridiron_views.py](../../../tests/ui/test_gridiron_views.py) |
 | <a name="a109"></a>[A109](../../../docs/execution/SYNTHETIC_INDEX.md#a109) | 3 / 3 | 54 | 0 | 1 | — |
 | <a name="a110"></a>[A110](../../../docs/execution/SYNTHETIC_INDEX.md#a110) | 1 / 2 | 0 | 0 | 1 | [13_retention_test.sql](../../../sql/tests/13_retention_test.sql) |
-| <a name="a121"></a>[A121](../../../docs/execution/SYNTHETIC_INDEX.md#a121) | 0 / 2 | 0 | 0 | 0 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql), [test_observation_store.py](../../../tests/sql/test_observation_store.py) |
+| <a name="a121"></a>[A121](../../../docs/execution/SYNTHETIC_INDEX.md#a121) | 1 / 3 | 1 | 0 | 3 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql), [test_observation_store.py](../../../tests/sql/test_observation_store.py) |
 | <a name="a122"></a>[A122](../../../docs/execution/SYNTHETIC_INDEX.md#a122) | 1 / 2 | 1 | 0 | 3 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql) |
 | <a name="a123"></a>[A123](../../../docs/execution/SYNTHETIC_INDEX.md#a123) | 1 / 2 | 1 | 0 | 1 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql) |
 | <a name="a124"></a>[A124](../../../docs/execution/SYNTHETIC_INDEX.md#a124) | 1 / 2 | 1 | 0 | 3 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql) |
-| <a name="a125"></a>[A125](../../../docs/execution/SYNTHETIC_INDEX.md#a125) | 0 / 2 | 0 | 0 | 0 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql), [test_observation_store.py](../../../tests/sql/test_observation_store.py) |
+| <a name="a125"></a>[A125](../../../docs/execution/SYNTHETIC_INDEX.md#a125) | 1 / 3 | 1 | 0 | 3 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql), [test_observation_store.py](../../../tests/sql/test_observation_store.py) |
 | <a name="a126"></a>[A126](../../../docs/execution/SYNTHETIC_INDEX.md#a126) | 1 / 2 | 1 | 0 | 1 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql) |
 | <a name="a127"></a>[A127](../../../docs/execution/SYNTHETIC_INDEX.md#a127) | 1 / 2 | 2 | 0 | 1 | [09_observations_scoring_test.sql](../../../sql/tests/09_observations_scoring_test.sql) |
 | <a name="a128"></a>[A128](../../../docs/execution/SYNTHETIC_INDEX.md#a128) | 2 / 2 | 45 | 0 | 1 | — |
@@ -137,7 +137,8 @@ Partial synthetic recheck on [clean 258fffd](results.json). Every row counts all
 | <a name="a145"></a>[A145](../../../docs/execution/SYNTHETIC_INDEX.md#a145) | 1 / 2 | 40 | 0 | 0 | [test_sql_migration.py](../../../tests/sql/test_sql_migration.py) |
 | <a name="a146"></a>[A146](../../../docs/execution/SYNTHETIC_INDEX.md#a146) | 3 / 3 | 46 | 0 | 0 | — |
 | <a name="a147"></a>[A147](../../../docs/execution/SYNTHETIC_INDEX.md#a147) | 1 / 1 | 2 | 0 | 0 | — |
-| <a name="a161"></a>[A161](../../../docs/execution/SYNTHETIC_INDEX.md#a161) | 0 / 2 | 0 | 0 | 0 | [04_grants_test.sql](../../../sql/tests/04_grants_test.sql), [test_app_reader_denials.py](../../../tests/sql/test_app_reader_denials.py) |
+| <a name="a148"></a>[A148](../../../docs/execution/SYNTHETIC_INDEX.md#a148) | 2 / 3 | 12 | 0 | 0 | [13_retention_test.sql](../../../sql/tests/13_retention_test.sql) |
+| <a name="a161"></a>[A161](../../../docs/execution/SYNTHETIC_INDEX.md#a161) | 1 / 3 | 0 | 0 | 1 | [04_grants_test.sql](../../../sql/tests/04_grants_test.sql), [test_app_reader_denials.py](../../../tests/sql/test_app_reader_denials.py) |
 | <a name="a162"></a>[A162](../../../docs/execution/SYNTHETIC_INDEX.md#a162) | 1 / 1 | 9 | 0 | 0 | — |
 | <a name="a163"></a>[A163](../../../docs/execution/SYNTHETIC_INDEX.md#a163) | 2 / 2 | 48 | 0 | 0 | — |
 | <a name="a164"></a>[A164](../../../docs/execution/SYNTHETIC_INDEX.md#a164) | 2 / 2 | 87 | 0 | 0 | — |
