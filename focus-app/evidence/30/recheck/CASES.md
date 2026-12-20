@@ -101,7 +101,7 @@ Partial synthetic recheck on [clean 258fffd](results.json). Every row counts all
 | <a name="a95"></a>[A95](../../../docs/execution/SYNTHETIC_INDEX.md#a95) | 0 / 2 | 0 | 0 | 0 | [test_contrast.py](../../../tests/ui/test_contrast.py), [test_gridiron_contrast.py](../../../tests/ui/test_gridiron_contrast.py) |
 | <a name="a96"></a>[A96](../../../docs/execution/SYNTHETIC_INDEX.md#a96) | 2 / 2 | 19 | 0 | 0 | — |
 | <a name="a97"></a>[A97](../../../docs/execution/SYNTHETIC_INDEX.md#a97) | 2 / 2 | 19 | 0 | 0 | — |
-| <a name="a98"></a>[A98](../../../docs/execution/SYNTHETIC_INDEX.md#a98) | 0 / 2 | 0 | 0 | 0 | [04_grants_test.sql](../../../sql/tests/04_grants_test.sql), [test_pipeline_grants.py](../../../tests/sql/test_pipeline_grants.py) |
+| <a name="a98"></a>[A98](../../../docs/execution/SYNTHETIC_INDEX.md#a98) | 0 / 3 | 0 | 0 | 0 | [04_grants_test.sql](../../../sql/tests/04_grants_test.sql), [test_app_reader_denials.py](../../../tests/sql/test_app_reader_denials.py), [test_pipeline_grants.py](../../../tests/sql/test_pipeline_grants.py) |
 | <a name="a99"></a>[A99](../../../docs/execution/SYNTHETIC_INDEX.md#a99) | 2 / 2 | 4 | 0 | 3 | — |
 | <a name="a100"></a>[A100](../../../docs/execution/SYNTHETIC_INDEX.md#a100) | 1 / 2 | 30 | 0 | 0 | [test_repository_contract.py](../../../tests/sql/test_repository_contract.py) |
 | <a name="a101"></a>[A101](../../../docs/execution/SYNTHETIC_INDEX.md#a101) | 2 / 2 | 14 | 0 | 0 | — |
@@ -138,7 +138,7 @@ Partial synthetic recheck on [clean 258fffd](results.json). Every row counts all
 | <a name="a146"></a>[A146](../../../docs/execution/SYNTHETIC_INDEX.md#a146) | 3 / 3 | 46 | 0 | 0 | — |
 | <a name="a147"></a>[A147](../../../docs/execution/SYNTHETIC_INDEX.md#a147) | 1 / 1 | 2 | 0 | 0 | — |
 | <a name="a148"></a>[A148](../../../docs/execution/SYNTHETIC_INDEX.md#a148) | 2 / 3 | 12 | 0 | 0 | [13_retention_test.sql](../../../sql/tests/13_retention_test.sql) |
-| <a name="a161"></a>[A161](../../../docs/execution/SYNTHETIC_INDEX.md#a161) | 1 / 3 | 0 | 0 | 1 | [04_grants_test.sql](../../../sql/tests/04_grants_test.sql), [test_app_reader_denials.py](../../../tests/sql/test_app_reader_denials.py) |
+| <a name="a161"></a>[A161](../../../docs/execution/SYNTHETIC_INDEX.md#a161) | 2 / 4 | 0 | 0 | 2 | [04_grants_test.sql](../../../sql/tests/04_grants_test.sql), [test_app_reader_denials.py](../../../tests/sql/test_app_reader_denials.py) |
 | <a name="a162"></a>[A162](../../../docs/execution/SYNTHETIC_INDEX.md#a162) | 1 / 1 | 9 | 0 | 0 | — |
 | <a name="a163"></a>[A163](../../../docs/execution/SYNTHETIC_INDEX.md#a163) | 2 / 2 | 48 | 0 | 0 | — |
 | <a name="a164"></a>[A164](../../../docs/execution/SYNTHETIC_INDEX.md#a164) | 2 / 2 | 87 | 0 | 0 | — |
