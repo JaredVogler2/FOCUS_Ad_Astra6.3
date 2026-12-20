@@ -9601,6 +9601,13 @@
           "observed": "94 checks passed for the isolated exchange, full and delta paths, same-count replacement, observation-ordered correction, reopen, stale feed and commit interruption. The planning feed matrix covers 45 external inputs plus derived team inference. This tool cannot certify a stage. Producer and endpoint measurements are open. Both original policy and release gates remain unchanged.",
           "evidence": "evidence/30/verified_refresh/README.md",
           "pass": true
+        },
+        {
+          "case": "Brief 01 interrupted signer and same-key replay",
+          "expected": "Count the failed attempt and verify independent readback, eight proofs and decision identity",
+          "observed": "Fresh and interrupted signer controls on clean a50a079 have the same two decision hashes and match the independent reference. Recovery took 374.214294 seconds to the lead and 645.077187 to management. Same-key replay took a further 13.571 seconds. All 18 timeline checks passed. The SQL clock discrepancy and restricted work limits make the results diagnostic. The lab retry shows both initial solves stopped on DEADLINE. Subsequent repairs are repeatable so far. Stage 31 gated.",
+          "evidence": "evidence/30/pull_to_display/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11143,6 +11150,14 @@
         {
           "cmd": "python -m pytest -q --tb=short tests/unit/test_order_{refresh,history,delta}.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.double_sql.audit \"$out/recovery/receipt.json\" --reference \"$out/reference.json\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/pull_to_display",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11429,7 +11444,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check the concurrent results under /workspace/receipts for recovery, primary file, lab/retry and units before repeating. Run `PYTHONHASHSEED=42 bash evidence/30/checked_jobs/run.sh \"$out/jobs\"` from clean 50065a7 when the current SQL recovery is finished. Then launch the primary SQL trial using the procedure in evidence/30/pull_to_display/README.md. Continue 03 with the private SQL capture sink. Run `python -m pytest -q tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py tests/unit/test_capture.py tests/unit/test_verified_capture.py tests/unit/test_source_encoding.py` and disposable source readers."
+      "resume": "Check /workspace/jobs.log and /workspace/receipts/{jobs,lab/retry,primary-file} for completion first. Audit the two-cut SQL receipts and run primary SQL per evidence/30/pull_to_display/README.md. Preserve lab deadlines, add a distinct full work trial with a longer offline guard and the original 400 moves and 20 repairs. Continue brief 03 on /workspace/input with journal and clock parity. Rerun `python -m pytest -q evidence/30/pull_to_display`."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

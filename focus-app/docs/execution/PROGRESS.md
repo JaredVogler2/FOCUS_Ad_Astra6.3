@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Verify interrupted signing against fresh control decisions · 2026-12-20
+
+Fresh and interrupted signer controls on clean a50a079 have the same two decision hashes and match the independent reference. Recovery took 374.214294 seconds to the lead and 645.077187 to management. Same-key replay took a further 13.571 seconds. All 18 timeline checks passed. The SQL clock discrepancy and restricted work limits make the results diagnostic. The lab retry shows both initial solves stopped on DEADLINE. Subsequent repairs are repeatable so far. Stage 31 gated.
+
+Check /workspace/jobs.log and /workspace/receipts/{jobs,lab/retry,primary-file} for completion first. Audit the two-cut SQL receipts and run primary SQL per evidence/30/pull_to_display/README.md. Preserve lab deadlines, add a distinct full work trial with a longer offline guard and the original 400 moves and 20 repairs. Continue brief 03 on /workspace/input with journal and clock parity. Rerun `python -m pytest -q evidence/30/pull_to_display`.
+
 ## Bind synthetic order refresh to frozen revisions and an independent census · 2026-12-20
 
 94 checks passed for the isolated exchange, full and delta paths, same-count replacement, observation-ordered correction, reopen, stale feed and commit interruption. The planning feed matrix covers 45 external inputs plus derived team inference. This tool cannot certify a stage. Producer and endpoint measurements are open. Both original policy and release gates remain unchanged.

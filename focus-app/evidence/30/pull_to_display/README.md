@@ -44,3 +44,11 @@ bash evidence/30/double_sql/run.sh "$out/fresh"
 python -m evidence.30.double_sql.audit "$out/fresh/receipt.json" --reference "$out/reference.json"
 python -m evidence.30.pull_to_display.timeline "$out/fresh/receipt.json" --pair fresh-01
 ```
+
+[Interrupted signer on the same clean revision](recovery-a50a079.json) also matched both decision hashes and the independent reference with eight proofs. Lead **374.214294 seconds** and manager **645.077187 seconds** include the failed attempt. First pull was 0.464419 seconds after cutoff. An additional 13.571-second same-key replay followed the usable screens. The database lease-clock warning remains. Both synthetic windows passed on this restricted case. This one pair supplies no noise estimate or default-policy result.
+
+```sh
+bash evidence/30/double_sql/recover.sh "$out/recovery"
+python -m evidence.30.double_sql.audit "$out/recovery/receipt.json" --reference "$out/reference.json"
+python -m evidence.30.pull_to_display.timeline "$out/recovery/receipt.json" --pair recovery-01
+```

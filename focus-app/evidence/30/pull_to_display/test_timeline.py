@@ -149,3 +149,17 @@ def test_clean_rerun_matches_archived_diagnostic_decisions():
     assert not observed["default_control"]
     assert observed["lead"]["elapsed_us"] == 337872531
     assert observed["manager"]["elapsed_us"] == 596961664
+
+
+def test_clean_signer_recovery_preserves_decisions_and_charges_interruption():
+    fresh = observe(read("pull_to_display/fresh-a50a079"))["samples"][0]
+    receipt = read("pull_to_display/recovery-a50a079")
+    assert receipt["commit"].startswith("a50a079") and not receipt["dirty"]
+    retry = observe(receipt)["samples"][0]
+    assert retry["recovered"] and not retry["default_control"]
+    for key in ("input_profile_sha", "decision_sha", "decision_digest", "fleet_counts"):
+        assert retry[key] == fresh[key]
+    assert retry["lead"]["elapsed_us"] == 374214294
+    assert retry["manager"]["elapsed_us"] == 645077187
+    assert any("interrupted_signer" in span["name"] for span in retry["lead"]["spans"])
+    assert all("replay" not in span["name"] for span in retry["manager"]["spans"])
