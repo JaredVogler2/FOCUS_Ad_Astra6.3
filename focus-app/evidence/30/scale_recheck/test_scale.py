@@ -127,28 +127,37 @@ def test_production_pair_preserves_pricing_gaps_and_deadlines(
 
 
 @pytest.mark.parametrize("engine", ["python", "native"])
-def test_production_ten_preserves_both_undated_roots(engine):
-    key = f"production/10/{engine}.json"
+@pytest.mark.parametrize(
+    "size, scheduled, conditional, missing, undated, dependents, minutes, cents",
+    [
+        (10, 18136, 50876, 8, 2, 3122, 61480, "447007797161/1584"),
+        (25, 45106, 127461, 20, 6, 7533, 161475, "2406541237381/3168"),
+    ],
+)
+def test_production_preserves_undated_roots(
+    engine, size, scheduled, conditional, missing, undated, dependents, minutes, cents
+):
+    key = f"production/{size}/{engine}.json"
     doc = read_receipt(ROOT / key)
     assert doc["commit"].startswith("9f28503") and doc["suite"] == "production"
-    assert doc["fleet_counts"]["open_jobs"] == 54000
-    assert doc["fleet_counts"]["all_jobs"] == 75000
+    assert doc["fleet_counts"]["open_jobs"] == 5400 * size
+    assert doc["fleet_counts"]["all_jobs"] == 7500 * size
     for plan in doc["purposes"].values():
         assert not plan["repeatable"] and plan["stop_reason"] == "DEADLINE" and plan["moves"] == 0
-        assert plan["disposition_counts"]["VERIFIED_COMPLETE"] == 21000
+        assert plan["disposition_counts"]["VERIFIED_COMPLETE"] == 2100 * size
     e = SUMMARY[key]["purposes"]["EXECUTABLE"]
-    assert e["disposition_counts"]["SCHEDULED"] == 18136 and e["unknown_finishes"] == 8
+    assert e["disposition_counts"]["SCHEDULED"] == scheduled and e["unknown_finishes"] == missing
     f = SUMMARY[key]["purposes"]["FORECAST"]
-    assert f["disposition_counts"]["CONDITIONAL"] == 50876 and f["unknown_finishes"] == 2
-    assert f["late_minutes"] == 61480 and f["known_penalty_cents"] == "447007797161/1584"
+    assert f["disposition_counts"]["CONDITIONAL"] == conditional and f["unknown_finishes"] == size // 5
+    assert f["late_minutes"] == minutes and f["known_penalty_cents"] == cents
     forecast = doc["purposes"]["FORECAST"]["objective"]
-    assert forecast["aircraft_without_finish"] == [1201, 1206]
+    assert forecast["aircraft_without_finish"] == list(range(1201, 1201 + size, 5))
     assert forecast["unplanned_open_jobs_by_reason"] == {
-        "PART_RELEASE_UNKNOWN": 2,
-        "PREDECESSOR_NOT_SCHEDULABLE": 3122,
+        "PART_RELEASE_UNKNOWN": undated,
+        "PREDECESSOR_NOT_SCHEDULABLE": dependents,
     }
 
-    ref = read_receipt(ROOT / "production/10/python.json")
+    ref = read_receipt(ROOT / f"production/{size}/python.json")
     assert doc["snapshot_id"] == ref["snapshot_id"]
     assert doc["engine"]["used"] == doc["engine"]["requested"] == engine
     assert doc["peak_rss_mb"]["scheduler"] < 8192

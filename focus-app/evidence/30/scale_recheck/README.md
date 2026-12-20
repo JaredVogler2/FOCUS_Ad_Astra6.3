@@ -29,7 +29,7 @@ The [200,000-job stress case](released/200000.json) took 4,276.137 s on the pinn
 
 ## Production shape
 
-The configured file suite on `9f28503` is separate from the released-order study. Each aircraft here has 7,500 jobs, including 2,100 previously completed jobs. The [six complete receipts](production/) came from one sequential Python and native invocation on the same shared four-vCPU, 16 GiB host. Both purposes reached FINAL for each run. All 15 groups were accounted for with zero violations and zero required skips. For one, five and ten aircraft the two implementations selected the same decision digest per purpose. Neither the first-pass nor total time is a fixed-work comparison. Every search reached its deadline. All file runs exclude signing, acceptance and display.
+The configured file suite on `9f28503` is separate from the released-order study. Each aircraft here has 7,500 jobs, including 2,100 previously completed jobs. The [eight complete receipts](production/) came from one sequential Python and native invocation on the same shared four-vCPU, 16 GiB host. Both purposes reached FINAL for each run. All 15 groups were accounted for with zero violations and zero required skips. For one, five, ten and 25 aircraft the two implementations selected the same decision digest per purpose. Neither the first-pass nor total time is a fixed-work comparison. Every search reached its deadline. All file runs exclude signing, acceptance and display.
 
 | Aircraft | Engine | Open jobs | File elapsed s | Scheduler MiB | Executable first pass s | Forecast first pass s | Moves, executable / forecast |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -39,12 +39,16 @@ The configured file suite on `9f28503` is separate from the released-order study
 | 5 | Native | 27,000 | 2,018.898 | 979 | 231.383 | 616.360 | 0 / 0 |
 | 10 | Python | 54,000 | 2,975.335 | 1,728 | 306.529 | 629.798 | 0 / 0 |
 | 10 | Native | 54,000 | 1,146.746 | 1,728 | 106.695 | 276.469 | 0 / 0 |
+| 25 | Python | 135,000 | 2,488.869 | 4,015 | 261.634 | 702.643 | 0 / 0 |
+| 25 | Native | 135,000 | 2,600.305 | 4,023 | 302.716 | 724.013 | 0 / 0 |
 
 On one aircraft, 974 jobs were scheduled and 4,426 remained blocked. The conditional forecast priced 9,935 late minutes at 70,413,468,025 / 1,584 cents. On five aircraft, 9,055 jobs were scheduled and 17,945 remained blocked. Four executable delivery dates were unknown. One undated part and its 3,054 dependent jobs left forecast line 1201 unknown. The 23,945 conditional jobs and priced deliveries yielded 36,545 known late minutes and 16,280,501,669 / 96 cents. The unpriced line remains outside the total.
 
 [Ten aircraft](production/10/python.json) had 18,136 scheduled orders and 35,864 blocked in the executable plan. Eight executable deliveries were unknown. The forecast left two parts without a date and 3,122 downstream orders blocked. Lines 1201 and 1206 had no finish. Known lines incurred 61,480 late minutes and 447,007,797,161 / 1,584 cents.
 
-The [native ten-aircraft run](production/10/native.json) matched the Python snapshot, decision digests, validation counts, deliveries and objective for each purpose. The wall times reflect different host contention. Both runs for 25 and 50 require separate receipts. No extrapolation or speed claim.
+The [native ten-aircraft run](production/10/native.json) matched the Python snapshot, decision digests, validation counts, deliveries and objective for each purpose. The wall times reflect different host contention. The [25-aircraft Python](production/25/python.json) and [native](production/25/native.json) receipts also agree on those fields. Of 187,500 jobs, 52,500 had verified completion, 45,106 were scheduled and 89,894 remained blocked. Executable delivery was unknown on 20 aircraft. The forecast placed 127,461 conditionally. Six undated parts and their 7,533 dependents left lines 1201, 1206, 1211, 1216 and 1221 unknown. Fifteen other aircraft incurred 161,475 known late minutes at 2,406,541,237,381 / 3,168 cents.
+
+This 25-aircraft shape differs from the primary 135,000 released jobs on 50 aircraft. Both engines still need separate 50-aircraft results here. No extrapolation or speed claim.
 
 ## Reproduction
 
