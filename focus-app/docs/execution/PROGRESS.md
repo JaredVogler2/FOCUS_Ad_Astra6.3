@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Attach the clean 5,772-test inventory to every catalog case · 2026-12-20
+
+Clean 258fffd returned 5,707 passes, 64 SQL integration skips and one SQL benchmark skip. The dedicated SQL and UI folders were outside this invocation. JUnit produced a policy-property warning. Verified SHA-256 for all 426 files and retained counts by 2,914 distinct module and function pairs. Five receipt and index tests passed. All 182 cases now have a file-level recheck row. Eleven have no passing invocation here. Preserve partial coverage. Started the separate full template suite with the optional solver and the native wheel on clean 9f28503.
+
+Inspect /workspace/{admretry,verifiedrefresh,bounds,template,smoke,worklong}.log and /workspace/receipts before restarting. Current SQL script runs at f9c9a32. Check 04 fixture worker with `python -m pytest -q --tb=short tests/unit/test_snapshot_replay.py tests/unit/test_admission_readback.py tests/unit/test_template_reuse.py tests/integration/test_paired_replay.py tests/integration/test_cycle_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_resident_binding.py tests/bench/test_benchmark_session.py`. Add the versioned direct PNET trial, cold and resident SQL arms. After template runs, use `python -m focus.cli benchmark --suite production --sizes 1,5,10,25,50 --engine both --runtime-limit 10800 --out "$out/production"` on clean 9f28503. Continue mapping missing SQL and browser checks. No stage 31 work until prerequisite verification.
+
 ## Preserve primary SQL timeout and reconcile 35 projection acknowledgments · 2026-12-20
 
 Clean 258fffd, SQL Server 2022 Developer, first sample stopped during acquire_admit at 900.109 s. Recorded 1,702,212 rows across 35 acknowledged projection writes. Snapshot storage took 517.562 s including 434.249 s for projections. Scheduler, signer and browsers were not reached. Five release evidence checks passed. Retain the missed target as a defect. No comparison, acceptance or dispatch. Local disk pressure eased when the disposable server exited. Restored all parked synthetic scratch and toolchain. All 18 earlier CI checks passed on e46a71e. Newer draft checks pending.
