@@ -1,5 +1,7 @@
 # FOCUS with Gridiron
 
+[Prepare the Kiro GovCloud handoff](../starter-kit/kiro/05-govcloud-handoff.md) with a blank registry worksheet, proposed mapping owners, private replay steps and the live approval checklist. All workplace checks are pending.
+
 **Normal pre-shift timing** runs from the earlier of first pull or cutoff through the first verified lead board. The target is 900 seconds. [Initial construction, exceptional recovery and the delivery forecast](evidence/30/shift_refresh/README.md) are timed separately. The 20-minute operating window remains a separate check. The full-size normal cycle is unverified.
 
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.

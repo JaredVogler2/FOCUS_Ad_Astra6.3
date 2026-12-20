@@ -8053,7 +8053,10 @@
         "evidence/24/grading-demo-v1",
         "evidence/25/verify_sql.sh",
         "tools/rehearse_sql.sh",
-        "tests/unit/test_gridiron_archive.py"
+        "tests/unit/test_gridiron_archive.py",
+        "../starter-kit/kiro/05-govcloud-handoff.md",
+        "tools/govcloud_mapping.py",
+        "tests/unit/test_govcloud_mapping.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9962,6 +9965,13 @@
           "expected": "Preserve the signed prior state, verified coverage, decisions and exact costs under changes and full recovery. Count work through both usable displays separately.",
           "observed": "[The initial pilot](../../evidence/30/shift_refresh/README.md#retried-observations) retained an observation gap on d6fcc97 after 51.285 seconds in acquisition. The observer now covers both ordinary mappings and shared projection iterators. The regression caught an incorrect mock census key. 181 checks passed after the correction. The 135,000-order independent source replay is registered separately from the endpoint trial. No timing claim.",
           "evidence": "evidence/30/shift_refresh/README.md",
+          "pass": true
+        },
+        {
+          "case": "A-100 and private readiness handoff, synthetic worksheet only",
+          "expected": "Cover every registry projection with an unassigned origin and unverified status, identify owners and preserve each live gate.",
+          "observed": "[Kiro GovCloud handoff](../../../starter-kit/kiro/05-govcloud-handoff.md) identifies proposed owners for Oracle and Teradata mapping, replay, cutover, rollback and every live gate. The offline worksheet covers 54 contracts and 521 fields. 136 tests passed, including exclusive creation and detection of missing or duplicate ownership. All private results remain unverified. The e492c13 initial 389-job pilot passed both displays and the separate seven source checks finished. No normal pre-shift timing conclusion yet.",
+          "evidence": "docs/execution/GITLAB_DATA_PIPELINE.md",
           "pass": true
         }
       ],
@@ -12069,6 +12079,18 @@
         {
           "cmd": "ruff check evidence/30/shift_refresh",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_govcloud_mapping.py tests/unit/test_registry.py tests/unit/test_import_safety.py tests/unit/test_execution.py tests/unit/test_settings.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m tools.govcloud_mapping /workspace/blank-shift.json",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check tools/govcloud_mapping.py tests/unit/test_govcloud_mapping.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12368,7 +12390,8 @@
         "evidence/30/partial_activation/README.md",
         "evidence/30/overload/README.md",
         "evidence/30/shift_refresh/README.md",
-        "evidence/30/sql_recheck/README.md"
+        "evidence/30/sql_recheck/README.md",
+        "docs/execution/GITLAB_DATA_PIPELINE.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -12380,7 +12403,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Run `git worktree add -q --detach /workspace/shift-pilot2 HEAD` from root. For the source-only check use `cd /workspace/shift-pilot2/focus-app; PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=42 nice -n 15 taskset -c 4 python -m evidence.30.shift_refresh.scale /workspace/receipts/shift-orders`. From that checkout run `bash evidence/30/shift_refresh/run.sh /workspace/receipts/shift-pilot2 389`. Review cycle evidence in `/workspace/receipts/shift-pilot2/cycles`, preserve failures and repeat after remedies. Then run the primary 135000 comparison from a clean checkout with a new output folder. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent, production settings and Stage 31 gate unchanged."
+      "resume": "Verify the 135,000-order source receipts in `/workspace/receipts/shift-orders`. Check `tail /workspace/shift-pilot2.log` and `/workspace/receipts/shift-pilot2/cycles` for the consecutive pre-shift arms. Preserve failures. After remediation run `bash evidence/30/shift_refresh/run.sh /path/to/new-primary-folder 135000` in a clean checkout. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

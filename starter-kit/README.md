@@ -7,6 +7,8 @@
 | AWS GovCloud (US) | [GovCloud guide](guides/FOCUS-Kiro-GovCloud.md) | [PDF](guides/FOCUS-Kiro-GovCloud.pdf) |
 | General Kiro installation | [Kiro and Codex guide](guides/FOCUS-Kiro-Codex.md) | [PDF](guides/FOCUS-Kiro-Codex.pdf) |
 
+Use the [Kiro GovCloud handoff](kiro/05-govcloud-handoff.md) for Oracle and Teradata mapping, the private replay and the owners of live approvals.
+
 Start with a read-only Crew review of the dashboard. The guides then cover Kiro IDE specifications, CLI verification, internal discovery and a separate Codex performance experiment. In GovCloud, use your approved work profile and choose a supported model explicitly.
 
 [First engineering cycle](START.md) · [Download the complete starter kit](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/raw/refs/heads/main/starter-kit/FOCUS-starter-kit.zip)

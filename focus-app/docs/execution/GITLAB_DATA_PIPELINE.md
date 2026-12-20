@@ -1,5 +1,7 @@
 # GitLab data pipelines using Python and JSON
 
+Use the [GovCloud handoff](../../../starter-kit/kiro/05-govcloud-handoff.md) for the field worksheet, Oracle and Teradata review, private replay gates and proposed owners.
+
 > Stage 00 review. For implementation and current evidence see [progress](PROGRESS.md) and [application setup](../../README.md).
 
 **Preferred path for the workplace trial.** Run Python on an approved internal GitLab runner. Use `teradatasql` where the company loader reads Teradata. Use `pymssql` for SQL Server, sending bounded JSON batches to typed `OPENJSON` statements. This path needs no ODBC installation. JSON carries the records. The Python packages provide the database connections. The target SQL Server must support `OPENJSON` with database compatibility level 130 or higher.

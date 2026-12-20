@@ -18,6 +18,8 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 ## Codex and Kiro handoff
 
+The [private handoff](starter-kit/kiro/05-govcloud-handoff.md) assigns proposed owners for Oracle and Teradata discovery, shadow replay and each live gate. Generate a blank worksheet for all 54 registered datasets and 521 projected fields without a database connection.
+
 **Using Kiro Crew in GovCloud?** Start with the [GovCloud setup and copyable prompts](starter-kit/guides/FOCUS-Kiro-GovCloud.md) or the [four-page PDF](starter-kit/guides/FOCUS-Kiro-GovCloud.pdf). The first exercise reviews dashboard speed and usability on synthetic data without database access.
 
 [General Kiro and Codex guide](starter-kit/guides/FOCUS-Kiro-Codex.md) · [General PDF](starter-kit/guides/FOCUS-Kiro-Codex.pdf) · [Download the complete starter kit](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/raw/refs/heads/main/starter-kit/FOCUS-starter-kit.zip)
