@@ -8012,7 +8012,8 @@
         "evidence/30/readiness_only/",
         "tools/trial_records.py",
         "tests/unit/test_initial_readiness.py",
-        "evidence/30/ci_recovery/"
+        "evidence/30/ci_recovery/",
+        "evidence/30/partial_activation/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9726,6 +9727,13 @@
           "observed": "The last green historical push and PR inspected were 93731f3. Earlier hosted logs identified two genuine regressions. The 50065a7 edge comparison failed after the stream layout became mandatory. The 736ceb8 work guard read a budget directly. Local retries also exposed duplicate rule, cutoff and repair readers. Repaired dependencies without changing registry tests, policy, evidence or validation thresholds. All 199 affected checks and a second overlapping 74-check set passed. The additional CI step passed 43 evidence tests. Ruff, imports and actionlint passed. Hosted jobs at ae327df were refused at startup for account billing or spending limits.",
           "evidence": "evidence/30/ci_recovery/README.md",
           "pass": true
+        },
+        {
+          "case": "05 two mandatory decodes and 06 reference sweep instrumentation",
+          "expected": "Preserve ordered readiness and every control minute, compare complete groups and require improvement beyond noise on both purposes before considering reuse.",
+          "observed": "On clean ae327df the two-pass probes saved 1,699 incoming edge visits per purpose with the same ordered pops, outgoing visits, validated outcomes and decisions. The five zero-move pairs won 2/5 executable and 3/5 forecast. Neither purpose beat control noise, and forecast median increased. No promotion. See [paired evidence](../../evidence/30/readiness_only/README.md) and [crew counting method](../../evidence/30/partial_activation/README.md). The first joint collection failed on duplicate module names. Renaming the new observer test restored collection. 75 targeted checks passed, then 20 evidence checks after lint. Local 45e0c5c browser replay passed 135 tests. Configured 05 search, remaining 03 SQL control, scale, lab and hosted CI are still open.",
+          "evidence": "evidence/30/readiness_only/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11420,6 +11428,14 @@
         {
           "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/recheck evidence/30/verified_refresh evidence/30/resident_cut evidence/30/scale_recheck evidence/30/readiness_only evidence/30/ci_recovery",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_slot_masks.py tests/unit/test_slot_empty_sweep.py tests/unit/test_saturated_slots.py tests/unit/test_slot_reuse.py tests/unit/test_crew_selection.py tests/integration/test_slot_optimizer_parity.py evidence/30/partial_activation evidence/30/readiness_only evidence/30/ci_recovery",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/readiness_only evidence/30/partial_activation",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11714,7 +11730,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check PR #1, actions and the remaining jobs in /workspace/{localci,ui45,matched,readiness,bounds,production,smoke,worklong}.log and /workspace/receipts. From a new clean checkout run `python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql` and the remaining synthetic checks in .github/workflows/focus-app-ci.yml. Keep all results from ci45 separate. After matched 03, run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` on clean 45e0c5c, then fresh SQL CI. Measure actual partial activation opportunities for 06 before adding a branch. Continue 07–12 and all Stage 30 gaps. Keep Stage 31 gated."
+      "resume": "Run the brief 06 observer in a new clean checkout from this commit at focus-app with `set -e; export PYTHONHASHSEED=42; out=/workspace/receipts/activation; mkdir \"$out\"; for case in template production-1 released-135000; do nice -n 7 python -m evidence.30.partial_activation.profile \"$case\" \"$out/$case\"; done`. Check 03 with `python -m evidence.30.verified_refresh.packet /workspace/receipts/verified-matched evidence/30/verified_refresh/matched.json`. Then run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` from clean 45e0c5c after SQL is free. Check `gh pr checks 1` and /workspace/{readiness,production,bounds,localci,ci-fixed,worklong,smoke}.log. Retain the incumbent, resolve 06 by its observed share before 07–12 and finish all Stage 30 gaps. Stage 31 remains gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

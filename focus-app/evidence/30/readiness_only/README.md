@@ -41,3 +41,17 @@ python -m tools.compare_decodes --template --trial readiness --pairs 5 --budget-
 ```
 
 [Pair records](../../../tools/trial_records.py) preserve whole groups with linked digests. Three controls measure noise before five alternating pairs. An interrupted group needs a fresh pair. If a failure report exists, retain it and use a fresh output name with the same records directory to continue. Hardware, code, settings and previous measurements must match. These private records detect accidental changes and confer no authority. The two purpose measurements include engine construction, selection and independent FINAL validation. Whole-process measurements additionally cover startup, capture, reconstruction, verification of the selected digest and shutdown. No SQL or display path runs here. Keep the incumbent pending review. To roll back, leave the context and use ordinary scheduling.
+
+## Initial observations at ae327df
+
+The [reference](reference-ae327df.json) and [reuse](reuse-ae327df.json) probes agreed on the input, ordered pops, decisions, typed outcomes, validation and stage order. They each visited 3,386 outgoing edges per purpose. Initial reuse saved 1,699 incoming visits per purpose, from 6,302 to 4,603 for executable and 6,534 to 4,835 for forecast. The memory charge was 285,008 bytes. Remembering and restoring consumed 0.208 and 0.476 ms of CPU for executable, then 0.412 and 0.114 ms for forecast.
+
+[Five alternating pairs](zero-ae327df.json) followed three noise controls on one pinned CPU on a shared machine. Each fresh worker performed the two mandatory decodes per purpose with zero search moves and repairs. [Independent checks](test_observations.py) reconstruct every sample from [the linked records](zero-records), including hash seeds, shared validation evidence, purpose times and whole-worker times.
+
+| Measured interval | Control median s | Reuse median s | Control range s | Wins out of 5 | Faster beyond noise |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Executable | 5.258 | 4.869 | 0.565 | 2 | No |
+| Forecast | 4.699 | 5.436 | 1.446 | 3 | No |
+| Entire worker | 37.622 | 34.839 | 0.245 | 3 | Yes |
+
+The worker result includes capture and reconstruction work unaffected by this change. The forecast median increased. This small diagnostic gives no evidence for a configured-search or display improvement. Keep the incumbent. Configured move and repair limits, primary scale, SQL, publication and displays each require separate evidence.
