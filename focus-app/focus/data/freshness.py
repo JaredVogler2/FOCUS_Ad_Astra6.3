@@ -60,7 +60,11 @@ def _hundredths(delta: timedelta, unit: timedelta) -> Decimal:
 
 def _clock_policy(capture: CaptureResult, tz: TimezonePolicy) -> TimezonePolicy:
     """The settings map outranks a per-file zone, then the scenario default."""
-    name = capture.receipt.get("source_timezone")
+    return _zone_policy(capture.receipt, tz)
+
+
+def _zone_policy(receipt, tz):
+    name = receipt.get("source_timezone")
     if name is None:
         return tz
     local = TimezonePolicy.from_settings(None, tz.site_zone.key, name)
@@ -77,27 +81,40 @@ def row_clock(spec: DatasetSpec, capture: CaptureResult, tz: TimezonePolicy) -> 
     """Newest readable source clock, or a landing producer's certified watermark."""
     if capture.status != "ROWS" or not capture.rows:
         return None
-    if spec.layer in ("LANDING", "FEED"):
-        value = capture.receipt.get("covered_through_utc")
+    clock = _RowClock(spec, capture.receipt, tz)
+    if not clock.watermark and spec.row_clock_column:
+        for row in capture.rows:
+            clock.add(row)
+    return clock.latest
+
+
+class _RowClock:
+    """A landing watermark and a source row maximum are different evidence."""
+
+    def __init__(self, spec, receipt, tz):
+        self.spec = spec
+        self.latest = None
+        self.watermark = spec.layer in ("LANDING", "FEED")
+        if self.watermark:
+            try:
+                self.latest = tz.instant(
+                    spec.name, "CoveredThroughUtc", receipt.get("covered_through_utc")
+                )
+            except SourceTimeError:
+                pass
+        elif spec.row_clock_column:
+            self.tz = _zone_policy(receipt, tz)
+
+    def add(self, row):
+        column = self.spec.row_clock_column
+        if self.watermark or not column or (value := row.get(column)) is None:
+            return
         try:
-            return tz.instant(spec.name, "CoveredThroughUtc", value)
+            instant = self.tz.instant(self.spec.name, column, value)
         except SourceTimeError:
-            return None
-    if not spec.row_clock_column:
-        return None
-    tz = _clock_policy(capture, tz)
-    latest = None
-    for row in capture.rows:
-        value = row.get(spec.row_clock_column)
-        if value is None:
-            continue
-        try:
-            clock = tz.instant(spec.name, spec.row_clock_column, value)
-        except SourceTimeError:
-            continue
-        if latest is None or clock > latest:
-            latest = clock
-    return latest
+            return
+        if self.latest is None or instant > self.latest:
+            self.latest = instant
 
 
 def pnet_max_age_hours(policy: Policy):
@@ -109,10 +126,19 @@ def dataset_freshness(
     spec: DatasetSpec, capture: CaptureResult, cutoff: datetime, policy: Policy, tz: TimezonePolicy
 ) -> Freshness:
     """Freshness applies only to nonempty datasets with a configured age limit."""
+    return _freshness(
+        spec,
+        cutoff,
+        policy,
+        row_clock(spec, capture, tz),
+        capture.status == "ROWS" and bool(capture.rows),
+    )
+
+
+def _freshness(spec, cutoff, policy, newest, has_rows):
     cut = as_utc(cutoff)
-    newest = row_clock(spec, capture, tz)
     limits = policy.map("admission.max_source_age_hours")
-    checked = capture.status == "ROWS" and bool(capture.rows) and spec.name in limits
+    checked = has_rows and spec.name in limits
     if newest is None:
         gap = None
         if checked:

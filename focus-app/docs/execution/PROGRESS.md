@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Stream fixture SQL rows once through a private checked gzip spool · 2026-12-20
+
+167 capture, freshness, refresh and evidence checks passed, plus Ruff, import boundaries and runner syntax. Verified 4,688 orders with matching byte exports. In this fixture all prior row timestamps change. Edits cost 2,711,344 bytes versus 2,099,120 for the full file. Kept both options disabled. SQL parity and end-to-end benefit remain open. The configured 135,000 file run has returned and needs reconciliation. Primary SQL, unit and two laboratory runs continue.
+
+Reconcile /workspace/receipts/primary-file/released_135000/50/python.json with python -m pytest -q evidence/30/released_fleet. Check /workspace/primary-sql.log and /workspace/receipts/primary-sql. Once port 16393 is free, run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-refresh` in a clean detached worktree. Start the released bounds, stress and 04 resident fixture study. Retain full search failures. See /workspace/{units,smoke,worklong}.log. Stage 31 gated.
+
 ## Reconcile all SQL reporting tables and verify interrupted source recovery · 2026-12-20
 
 Clean 50065a7 passed six SQL and fixture projection checks, 10 complete 35-table reads of 78,956 rows and two receipt tests. Two forced readiness aborts left zero rows. Interrupted second cut retained version one, retried the 80,260 rows and replayed with zero extra writes. Median gains on the small comparisons were within the direct range. No trial enabled. Full file reached forecast after 1,106.484 seconds. The lead target and manager speedups remain open. Full tiny with extended offline guard and ordinary smoke are running.

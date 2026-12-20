@@ -1,6 +1,7 @@
 """Real source capture and post-crash promotion on the synthetic SQL Server replica."""
 
 import os
+from contextlib import nullcontext
 from dataclasses import replace
 from decimal import Decimal
 from uuid import uuid4
@@ -10,6 +11,7 @@ import pytest
 from focus.clock import FIXTURE_CLOCK
 from focus.codec import strict_loads
 from focus.config import load_settings
+from focus.data import sql_capture
 from focus.data.acquisition import (
     AcquireRequest,
     Dependencies,
@@ -47,10 +49,14 @@ def test_completion_requires_cs_windows_in_run_sql(_disposable):
     assert repo.head(req.scope) is None
 
 
-def test_readback_and_resume_complete_sql(_disposable, monkeypatch):
+@pytest.mark.parametrize("streamed", [False, True])
+def test_readback_and_resume_complete_sql(_disposable, monkeypatch, streamed):
     req, deps = setup(_disposable)
     repo = deps.repo
-    with monkeypatch.context() as m:
+    with (
+        monkeypatch.context() as m,
+        sql_capture.trial(spool_bytes=1) if streamed else nullcontext() as probe,
+    ):
 
         def crash(*args):
             raise RuntimeError("power loss")
@@ -59,6 +65,9 @@ def test_readback_and_resume_complete_sql(_disposable, monkeypatch):
         with pytest.raises(RuntimeError, match="power loss"):
             acquire_admit(req, deps)
     assert repo.head(req.scope) is None
+    if streamed:
+        assert probe.datasets == probe.spills > 0 and probe.rows >= 19
+        assert sql_capture.current.get() is None
     result = acquire_admit(req, deps)
     assert result.outcome == "PROMOTED" and result.head_version == 1 and result.replayed
     assert acquire_admit(req, deps).outcome == "ALREADY_ADMITTED"

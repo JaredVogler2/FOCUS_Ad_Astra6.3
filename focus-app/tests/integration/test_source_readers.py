@@ -199,3 +199,37 @@ def test_unkeyed_certificates_are_stable_in_reverse_order(_disposable, tmp_path)
             assert memberships(actual) == memberships(expected)
         finally:
             conn.rollback()
+
+
+def test_streamed_sql_input_bytes_and_clocks_for_every_external_feed(_disposable):
+    """Both traversals use one pinned landing transaction and identical clocks."""
+    from dataclasses import replace
+
+    from focus.data import capture_journal, freshness, sql_capture
+    from focus.data.sourcetime import TimezonePolicy
+
+    sql = SqlDatasetReader(catalog=_disposable.catalog, clock=FIXTURE_CLOCK)
+    tz = TimezonePolicy.from_settings(None, "America/New_York", "America/New_York")
+    checked = nonempty = rows = 0
+    with (
+        closing(_disposable.factory.connect_reader()) as conn,
+        landing_snapshot_transaction(conn),
+        sql_capture.trial(spool_bytes=1) as probe,
+    ):
+        for spec in planning_datasets():
+            if spec.layer == "DERIVED":
+                continue
+            control = sql.capture(spec, conn, CUT)
+            meta, prepared = probe.capture(sql, spec, conn, CUT, None, tz)
+            assert meta == replace(control, rows=()), spec.name
+            assert control.status != "FAILED", spec.name
+            checked += 1
+            if control.rows:
+                nonempty += 1
+                rows += len(control.rows)
+                assert prepared.count == len(control.rows)
+                assert prepared.compressed == capture_journal._encode(control), spec.name
+                assert prepared.latest == freshness.row_clock(spec, control, tz), spec.name
+            else:
+                assert prepared is None
+    assert checked == 45 and nonempty == probe.datasets == probe.spills > 0 and rows == probe.rows

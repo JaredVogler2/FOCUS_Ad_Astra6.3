@@ -13,6 +13,21 @@ The master query joins every row on a line with unfinished work. Its binary stat
 
 Run `python -m pytest -q tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py`. All 94 checks passed. The [historical study](../refresh_next/README.md) predates authentication. Its component gains exclude full-source work and do not establish an endpoint speedup. Current verdict remains unverified.
 
+## Private SQL capture
+
+With a fixture SQL source, use [sql_capture.trial](../../../focus/data/sql_capture.py) around acquisition to write each checked canonical row once to a private gzip spool. The row clock and landing watermark retain separate meanings. Each sink closes on success, empty input, or failure. Spilling limits the in-memory spool, while the final database parameter, errors and readback still consume memory. Retained-row consumers and unsupported readers keep the original path. Independent journal authentication and all downstream checks still apply. Exit the context to return to ordinary capture.
+
+From `focus-app/` with the locked dependencies, run
+
+```sh
+python -m pytest -q tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py tests/unit/test_capture.py tests/unit/test_verified_capture.py tests/unit/test_source_encoding.py tests/unit/test_capture_once.py tests/unit/test_freshness.py tests/unit/test_sql_capture.py evidence/30/verified_refresh
+bash evidence/30/verified_refresh/run.sh "$out/verified-refresh"
+```
+
+The 167 local checks passed. In the [exchange test](test_study.py), the dated fixture changes every prior timestamp. Authenticating 4,688 orders took 2,711,344 change bytes versus 2,099,120 full bytes. The two verified exports match byte for byte. This high-change case offers no transport saving. Rerun against an approved change distribution before making a transport choice.
+
+The [study](study.py) verifies a complete synthetic producer exchange and then checks its census against an independently seeded disposable SQL source. It charges both operations. It measures neither an Oracle or Teradata transfer nor a published endpoint. The [runner](run.sh) runs the replica checks then restores between four arms in forward and reverse order. The private output directory includes restricted test logs. Share only reviewed measurements. Compare all feed summaries, inventory, stage times and process high-water memory. Keep both trials disabled pending SQL, decision and display comparisons.
+
 ## Planning feeds
 
 | Dataset | Source grain or key columns | Clock | Read strategy |

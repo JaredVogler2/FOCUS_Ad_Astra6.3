@@ -14,7 +14,7 @@ from focus.data import capture_once
 from focus.data.datasets import REGISTRY, CaptureResult, planning_datasets
 from focus.data.discovery_store import ObservedColumn
 from focus.data.fixture_store import FixtureStore
-from focus.data.freshness import dataset_freshness, source_zone
+from focus.data.freshness import _freshness, dataset_freshness, source_zone
 from focus.data.source_store import Sources, StoredDataset
 from focus.data.source_values import RowPacker, row_bytes
 from focus.data.sql import SqlError
@@ -31,9 +31,25 @@ def _encode(capture):
     return data.getvalue()
 
 
-def persist(repo, run, capture, policy, tz):
+def persist(repo, run, capture, policy, tz, *, streamed=None):
     spec = REGISTRY[capture.dataset]
-    fresh = dataset_freshness(spec, capture, run.cutoff, policy, tz)
+    if streamed is None:
+        count = len(capture.rows)
+        fresh = dataset_freshness(spec, capture, run.cutoff, policy, tz)
+    else:
+        if (
+            capture is not streamed.capture
+            or capture.rows
+            or capture.status != "ROWS"
+            or type(streamed.count) is not int
+            or streamed.count <= 0
+            or not streamed.compressed
+            or isinstance(repo.store, FixtureStore)
+            or run.mode != "FIXTURE"
+        ):
+            raise SqlError("DATASET_READBACK_INVALID")
+        count = streamed.count
+        fresh = _freshness(spec, run.cutoff, policy, streamed.latest, True)
     zone = source_zone(capture, tz)
     ds = SourceDataset(
         digest_id("DS", (run.id, spec.name)),
@@ -42,7 +58,7 @@ def persist(repo, run, capture, policy, tz):
         spec.source_object,
         spec.required,
         capture.status,
-        len(capture.rows),
+        count,
         capture.query_sha,
         capture.schema_sha,
         capture.content_sha,
@@ -63,7 +79,7 @@ def persist(repo, run, capture, policy, tz):
         "error_detail": capture.error_detail,
     }
     trial = capture_once.current.get()
-    prepared = None
+    prepared = streamed.compressed if streamed is not None else None
     if trial is not None and run.mode == "FIXTURE" and isinstance(repo.store, FixtureStore):
         prepared = trial.take(capture)
     repo.put_dataset(

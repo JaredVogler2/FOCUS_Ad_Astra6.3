@@ -7988,7 +7988,14 @@
         "evidence/30/verified_refresh",
         "tests/scoring_lab/test_work_guard.py",
         "tests/scoring_lab/full_work.py",
-        "evidence/30/scoring_lab/tiny-7b5823b.rejection.json"
+        "evidence/30/scoring_lab/tiny-7b5823b.rejection.json",
+        "focus/data/sql_capture.py",
+        "tests/integration/test_source_readers.py",
+        "tests/unit/test_sql_capture.py",
+        "evidence/30/verified_refresh/run.sh",
+        "evidence/30/verified_refresh/study.py",
+        "evidence/30/verified_refresh/test_study.py",
+        "evidence/30/verified_refresh/README.md"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9625,6 +9632,13 @@
           "observed": "Clean 50065a7 passed six SQL and fixture projection checks, 10 complete 35-table reads of 78,956 rows and two receipt tests. Two forced readiness aborts left zero rows. Interrupted second cut retained version one, retried the 80,260 rows and replayed with zero extra writes. Median gains on the small comparisons were within the direct range. No trial enabled. Full file reached forecast after 1,106.484 seconds. The lead target and manager speedups remain open. Full tiny with extended offline guard and ordinary smoke are running.",
           "evidence": "evidence/30/checked_jobs/README.md",
           "pass": true
+        },
+        {
+          "case": "C17 C66 • 03 synthetic capture and order exchange",
+          "expected": "Preserve loader metadata, separate clocks, row order and digests, failure categories, closed spools and full independent readback.",
+          "observed": "167 capture, freshness, refresh and evidence checks passed, plus Ruff, import boundaries and runner syntax. Verified 4,688 orders with matching byte exports. In this fixture all prior row timestamps change. Edits cost 2,711,344 bytes versus 2,099,120 for the full file. Kept both options disabled. SQL parity and end-to-end benefit remain open. The configured 135,000 file run has returned and needs reconciliation. Primary SQL, unit and two laboratory runs continue.",
+          "evidence": "evidence/30/verified_refresh/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11191,6 +11205,22 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/checked_jobs",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py tests/unit/test_capture.py tests/unit/test_verified_capture.py tests/unit/test_source_encoding.py tests/unit/test_capture_once.py tests/unit/test_freshness.py tests/unit/test_sql_capture.py evidence/30/verified_refresh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash -n evidence/30/verified_refresh/run.sh",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11477,7 +11507,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check /workspace/{primary,worklong,units,smoke,primary-sql}.log and /workspace/receipts first. Launch `PYTHONHASHSEED=42 python tools/benchmark.py --suite pipeline --workload released-135000 --sizes 50 --observe-board --engine native --runtime-limit 900 --out \"$out/primary-sql\"` on clean 258fffd in a new 4,096 MiB SQL Server 2022 Developer via tools/disposable_sql.sh, verify_sql_server.sh and restore procedure in evidence/30/board_time/run.sh. Preserve any failure. Audit full file. Transfer and test the 03 private sink from /workspace/input. Then perform 04. Stage 31 gated."
+      "resume": "Reconcile /workspace/receipts/primary-file/released_135000/50/python.json with python -m pytest -q evidence/30/released_fleet. Check /workspace/primary-sql.log and /workspace/receipts/primary-sql. Once port 16393 is free, run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-refresh` in a clean detached worktree. Start the released bounds, stress and 04 resident fixture study. Retain full search failures. See /workspace/{units,smoke,worklong}.log. Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
