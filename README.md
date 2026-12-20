@@ -2,7 +2,7 @@
 
 FOCUS plans aircraft final assembly across a shared workforce. It assigns qualified crews, shows which jobs are blocked and why, and estimates how delays affect delivery cost. After the shift, teams can compare verified work with the plan crews received.
 
-**December 20, 2026** · [Stage 30 verification](focus-app/evidence/30/REPORT.md) continues on draft PR #1. The browser checks now distinguish an early grade from the complete job list. [Pull-to-display checks](focus-app/evidence/30/pull_to_display/README.md) cover archived controls. Full-size signed-in timings and release acceptance remain open.
+**December 20, 2026** · [Stage 30 verification](focus-app/evidence/30/REPORT.md) continues on draft PR #1. The browser checks now distinguish an early grade from the complete job list. [Pull-to-display checks](focus-app/evidence/30/pull_to_display/README.md) cover fresh and interrupted synthetic controls. A [135,000-job file run](focus-app/evidence/30/released_fleet/README.md) finished in 31 min 23 s with the configured policy. Both searches hit their deadline before making a move. Full-size signed-in timings and release acceptance remain open.
 
 [Try the application](#try-it-on-synthetic-data) · [Explore the dashboard](#explore-the-dashboard) · [Technical optimization and performance](#technical-optimization-and-performance) · [Development status](focus-app/docs/execution/PROGRESS.md)
 

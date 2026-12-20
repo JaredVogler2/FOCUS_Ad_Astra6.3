@@ -1,6 +1,6 @@
 # FOCUS released fleet benchmarks
 
-**Synthetic only · December 19, 2026 · Stage 30 in progress**
+**Synthetic only · December 20, 2026 · Stage 30 in progress**
 
 Use **135,000 released jobs on 50 aircraft** as the primary trial. Count written rework and baseline jobs together. The profiles fix the first cut for repeatable tests. Production scope stays dynamic and includes every applicable aircraft. No live connection, rate, roster or user record is needed.
 
@@ -17,7 +17,26 @@ Use **135,000 released jobs on 50 aircraft** as the primary trial. Count written
 
 Reaching a station load date leaves other constraints in force. A shortage estimate can support a conditional forecast. Only appropriate receipt evidence can clear an executable material hold. Unknown dates, missing rates and unplaced jobs must stay visible. None of the job totals is a query limit.
 
-## Primary file run
+## Configured file run with a longer worker limit
+
+[Clean 258fffd](configured-258fffd.json) finished in **1,882.604 seconds** on one pinned logical CPU of the shared 4 vCPU host. Peak scheduler RSS was 3,671 MiB. Reproduce on that revision with `taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --runtime-limit 3600 --out "$out/primary-file"`. Only the external watchdog changed from the earlier 900-second attempt. The policy still allowed 400 moves and 20 repairs, with a 30-second search budget per purpose.
+
+| Measured interval | Seconds |
+| --- | ---: |
+| Acquire and admit including storage | 545.524 |
+| Of which, snapshot storage | 218.253 |
+| Independent reconstruction and verification | 271.345 |
+| Executable first pass | 208.693 |
+| Executable final validation | 24.718 |
+| Conditional forecast first pass | 629.806 |
+| Of which, neutral seed and economic redispatch | 309.315 and 320.490 |
+| Forecast final validation | 85.971 |
+
+**Both searches stopped at DEADLINE with zero moves.** This diagnoses where the time went. It cannot establish a repeatable matched baseline or a signed-in display time. The earlier timeout and reduced-search diagnostic remain excluded. No production or optimality claim follows from the receipt's validity flag.
+
+The [independent reconciliation](test_results.py) compares both purpose digests, coverage, deliveries, exact costs and disposition counts against the reduced diagnostic. Both plans passed final validation with zero violations and zero required skips. Of 135,000 jobs, 42,963 were scheduled, 19,867 held for missing parts and 72,170 behind non-executable predecessors. Forty aircraft lack an executable finish and price. All 50 forecast finishes are conditional, including 30 late aircraft totaling 232,380 minutes and 36,680,519,881/33 cents. No forecast can authorize dispatch. Run `python -m pytest -q evidence/30/released_fleet`.
+
+## Earlier primary file run
 
 The Python worker used 4 vCPU and 16 GiB on a shared host. The first cut passed source admission and independent reconstruction. FOCUS reconciled 50 aircraft, 135,000 open jobs, 294,254 phases, 606,559 edges, 1,887 named people and 90 virtual support resources.
 

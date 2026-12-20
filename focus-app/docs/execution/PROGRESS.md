@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Reconcile configured 135,000-job decisions and both deadline misses · 2026-12-20
+
+Clean 258fffd file worker, one pinned CPU, 1,882.604 s and 3,671 MiB. Both plans accounted for every job with zero violations and zero required skips. Executable scheduled 42,963, held 92,037 and kept 40 finishes unknown. All 50 forecast finishes conditional. Four independent evidence tests passed. Both first passes overran the 30 s policy budget. DEADLINE before any move makes this run ineligible. No SQL publication or signed-in timing in this receipt. Retain both prior exclusions. Stage 30 remains in progress.
+
+From clean 258fffd focus-app set out=/workspace/receipts. For jobs in 120000 150000 200000 run `taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs "$jobs" --runtime-limit 7200 --out "$out/released-$jobs"`. Monitor /workspace/{bounds,primary-sql,units,smoke,worklong}.log and receipts. After primary SQL, run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-refresh` in clean f9c9a32. Continue isolated 04 in /workspace/admission. Do not start Stage 31.
+
 ## Stream fixture SQL rows once through a private checked gzip spool · 2026-12-20
 
 167 capture, freshness, refresh and evidence checks passed, plus Ruff, import boundaries and runner syntax. Verified 4,688 orders with matching byte exports. In this fixture all prior row timestamps change. Edits cost 2,711,344 bytes versus 2,099,120 for the full file. Kept both options disabled. SQL parity and end-to-end benefit remain open. The configured 135,000 file run has returned and needs reconciliation. Primary SQL, unit and two laboratory runs continue.

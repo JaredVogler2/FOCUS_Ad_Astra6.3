@@ -7995,7 +7995,8 @@
         "evidence/30/verified_refresh/run.sh",
         "evidence/30/verified_refresh/study.py",
         "evidence/30/verified_refresh/test_study.py",
-        "evidence/30/verified_refresh/README.md"
+        "evidence/30/verified_refresh/README.md",
+        "evidence/30/released_fleet/configured-258fffd.json"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9639,6 +9640,13 @@
           "observed": "167 capture, freshness, refresh and evidence checks passed, plus Ruff, import boundaries and runner syntax. Verified 4,688 orders with matching byte exports. In this fixture all prior row timestamps change. Edits cost 2,711,344 bytes versus 2,099,120 for the full file. Kept both options disabled. SQL parity and end-to-end benefit remain open. The configured 135,000 file run has returned and needs reconciliation. Primary SQL, unit and two laboratory runs continue.",
           "evidence": "evidence/30/verified_refresh/README.md",
           "pass": true
+        },
+        {
+          "case": "C66 • 135,000 released jobs, full configured file policy",
+          "expected": "Account for every released job and independently validate both purposes. Require repeatable search and both signed-in displays for baseline eligibility.",
+          "observed": "Clean 258fffd file worker, one pinned CPU, 1,882.604 s and 3,671 MiB. Both plans accounted for every job with zero violations and zero required skips. Executable scheduled 42,963, held 92,037 and kept 40 finishes unknown. All 50 forecast finishes conditional. Four independent evidence tests passed. Both first passes overran the 30 s policy budget. DEADLINE before any move makes this run ineligible. No SQL publication or signed-in timing in this receipt. Retain both prior exclusions. Stage 30 remains in progress.",
+          "evidence": "evidence/30/released_fleet/configured-258fffd.json",
+          "pass": false
         }
       ],
       "commands": [
@@ -11221,6 +11229,14 @@
         {
           "cmd": "bash -n evidence/30/verified_refresh/run.sh",
           "exit": 0
+        },
+        {
+          "cmd": "taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 135000 --runtime-limit 3600 --out \"$out/primary-file\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/30/released_fleet",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11495,7 +11511,8 @@
         "evidence/30/pull_to_display/README.md",
         "docs/execution/SYNTHETIC_INDEX.md",
         "evidence/30/checked_jobs/README.md",
-        "evidence/30/verified_refresh/README.md"
+        "evidence/30/verified_refresh/README.md",
+        "evidence/30/released_fleet/configured-258fffd.json"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11507,7 +11524,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Reconcile /workspace/receipts/primary-file/released_135000/50/python.json with python -m pytest -q evidence/30/released_fleet. Check /workspace/primary-sql.log and /workspace/receipts/primary-sql. Once port 16393 is free, run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-refresh` in a clean detached worktree. Start the released bounds, stress and 04 resident fixture study. Retain full search failures. See /workspace/{units,smoke,worklong}.log. Stage 31 gated."
+      "resume": "From clean 258fffd focus-app set out=/workspace/receipts. For jobs in 120000 150000 200000 run `taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs \"$jobs\" --runtime-limit 7200 --out \"$out/released-$jobs\"`. Monitor /workspace/{bounds,primary-sql,units,smoke,worklong}.log and receipts. After primary SQL, run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-refresh` in clean f9c9a32. Continue isolated 04 in /workspace/admission. Do not start Stage 31."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
