@@ -6,6 +6,8 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+The [offline scheduling study](algorithm_discovery/README.md) rechecked 220 plans across 50 alternating pairs and their controls and replays. The candidate ranked work differently but selected the same decisions. Three of ten timing gates passed. Neither primary forecast qualified. The incumbent stays in place.
+
 [Six SQL display trials](resident_cut/README.md#six-sql-trials-on-december-20) reduced app reconstruction from three calls to one on a 2,897-job demonstration. All 12 deadline stops and two distinct forecast decisions remain visible. Lead displays took 343.773–397.270 s and management took 516.525–585.817 s. Both experiments remain disabled.
 
 The [150,000-job upper bound](scale_recheck/README.md#released-volumes) finished file scheduling after 3,445.284 s. It retained all 103,598 blocked jobs, 40 unknown executable deliveries and conditional forecasts for all 50 lines. Both searches ran out of time before a move. All required validation ran. Keep this result outside speed baselines. The [clean calibration check](floor_admission/README.md#clean-recheck) reproduced the original 42 team observations and rejected six corrupted copies.

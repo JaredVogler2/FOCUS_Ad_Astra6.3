@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Preserve six algorithm holdout verdicts and all 132 rechecked candidates · 2026-12-20
+
+[Six more screening cases](../../evidence/30/algorithm_discovery/README.md#three-additional-cuts) at a86bf39 completed 36 controls, 30 alternating pairs and 36 replay observations. All 132 independent proof rechecks passed with unchanged decisions, economic outcomes, unknown lines and commitments. Only the unmapped-customer forecast passed the holdout timing gate. Neither primary forecast passed. All 35 study tests passed. Retain the incumbent. The ten screening cells cannot qualify a large-fleet change.
+
+Inspect `tail /workspace/roles-state.log` and `/workspace/receipts/roles-state.xml`. Review the worktree with `git -C /workspace/roles diff -- focus-app/tests/ui`. Check `df -h /workspace` before SQL. Active test sandboxes use /tmp/pytest-of-agent and must remain intact. Check `ls /workspace/receipts/production/*` for completed size pairs. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated.
+
 ## Recheck six SQL publications and retain isolated pairs after deadline divergence · 2026-12-20
 
 [Six SQL trials](../../evidence/30/resident_cut/README.md#six-sql-trials-on-december-20) on 45e0c5c authenticated all 46 feeds on five reads in every arm. Rebuilds fell from three to one. All 12 plans had zero violations and zero required skips across four checks each. Lead times 343.773–397.270 s and management 516.525–585.817 s apply to 2,897 jobs. All 12 searches hit deadlines and the forecast digest changed. All six clock warnings remain. No default or promotion change. The saved verification hashes matched and 21 observer tests passed. The separate FOCUS role trial reached 632 visits with its two checks passing. Review the other roles and states before recording wider coverage.

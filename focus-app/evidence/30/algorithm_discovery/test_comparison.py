@@ -69,3 +69,37 @@ def test_no_signature_or_aggregate_can_hide_a_lost_individual_commitment():
     comparison = E.compare(prior, candidate, cutoff)
     assert not comparison["protected"] and not comparison["no_worse"]
     assert comparison["keep"] == "control"
+
+
+@pytest.mark.parametrize("case", ("slack", "unmapped", "absent"))
+@pytest.mark.parametrize("purpose", ("executable", "forecast"))
+def test_each_holdout_requires_all_rechecks_and_preserves_unpriced_lines(case, purpose):
+    report = strict_loads((ROOT / "holdout-a86bf39.json").read_bytes())
+    assert report["decision"] == "RETAIN_INCUMBENT"
+    assert report["profile"] == REPORT["profile"]
+    assert report["integrated"] == {"lead": None, "manager": None}
+    assert len(report["cells"]) == 6
+    cell = report["cells"][case + "-" + purpose]
+    assert len(cell["samples"]) == 22
+    assert cell["cut"]["case"] == case and cell["cut"]["purpose"] == purpose.upper()
+    result = E.verdict(cell)
+    assert result == cell["result"]
+    assert result["screen_pass"] == (case == "unmapped" and purpose == "forecast")
+    economics = result["economics"]
+    assert economics["protected"] and economics["unchanged_decision"]
+    assert economics["controllable_change_cents"] == "0" and economics["keep"] == "control"
+    assert cell["methods"]["control"]["priority_sha"] != cell["methods"]["ratio"]["priority_sha"]
+    if case == "absent":
+        lines = [1301, 1305, 1306] if purpose == "executable" else [1306]
+        unknown = {line: "COMPLETION_UNKNOWN" for line in lines}
+        protected = 21 if purpose == "executable" else 29
+    else:
+        unknown = {1302: "NO_EFFECTIVE_TERM"} if case == "unmapped" else {}
+        protected = 0
+    for method in cell["methods"].values():
+        assert len(method["key"]["commitment_outcomes"]) == protected
+        assert {
+            line["line"]: line["cost"]["reason"]
+            for line in method["aircraft"]
+            if line["cost"]["reason"] is not None
+        } == unknown
