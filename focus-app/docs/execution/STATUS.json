@@ -9973,6 +9973,13 @@
           "observed": "[Kiro GovCloud handoff](../../../starter-kit/kiro/05-govcloud-handoff.md) identifies proposed owners for Oracle and Teradata mapping, replay, cutover, rollback and every live gate. The offline worksheet covers 54 contracts and 521 fields. 136 tests passed, including exclusive creation and detection of missing or duplicate ownership. All private results remain unverified. The e492c13 initial 389-job pilot passed both displays and the separate seven source checks finished. No normal pre-shift timing conclusion yet.",
           "evidence": "docs/execution/GITLAB_DATA_PIPELINE.md",
           "pass": true
+        },
+        {
+          "case": "A-100 matched synthetic consecutive shift study",
+          "expected": "Preserve the signed prior state, verified coverage, decisions and exact costs under changes and full recovery. Count work through both usable displays separately.",
+          "observed": "[Seven source observations](../../evidence/30/shift_refresh/README.md#primary-source-verification) on clean e492c13 matched 135,000 released jobs across 50 lines. The 744 insertions and 744 removals include one withdrawn repair and line turnover. The quiet cut corrected two orders, the high cut 80,553. Each reconstructed digest matched a full scan, including after stream damage. 182 checks passed. Separate endpoint pilot 2 has failed BOARD_CREW_MISSING on quiet controls. Its version-two executable had only one S2 assignment across the fleet and none for the selected lead during the reuse attempt. No display or timing claim for S2.",
+          "evidence": "evidence/30/shift_refresh/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -12091,6 +12098,14 @@
         {
           "cmd": "ruff check tools/govcloud_mapping.py tests/unit/test_govcloud_mapping.py",
           "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/shift-pilot2/focus-app; PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=42 nice -n 15 taskset -c 4 python -m evidence.30.shift_refresh.scale /workspace/receipts/shift-orders",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=\"$PWD/evidence/30/dated/pipeline/1/python.json\" python -m pytest -q --tb=short evidence/30/shift_refresh evidence/30/reuse_sql tests/unit/test_order_{refresh,history,delta}.py tests/bench/test_pipeline_suite.py tests/bench/test_executable_board.py evidence/30/released_fleet evidence/30/pull_to_display",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12403,7 +12418,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Verify the 135,000-order source receipts in `/workspace/receipts/shift-orders`. Check `tail /workspace/shift-pilot2.log` and `/workspace/receipts/shift-pilot2/cycles` for the consecutive pre-shift arms. Preserve failures. After remediation run `bash evidence/30/shift_refresh/run.sh /path/to/new-primary-folder 135000` in a clean checkout. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
+      "resume": "Finish collecting `/workspace/receipts/shift-pilot2/cycles/*/failed_step.json` and diagnose the S2 repair and crew counts. Test with `python -m pytest -q evidence/30/shift_refresh tests/bench/test_executable_board.py`. Keep prior protection and positive dispatch requirements. Retry `bash evidence/30/shift_refresh/run.sh /path/to/new-pilot-folder 389` before starting 135000. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

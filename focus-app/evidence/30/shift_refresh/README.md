@@ -41,3 +41,14 @@ The preflight suite passed 177 checks including these new cases. The first attem
 The [first pilot](pilot-1.failure.json) on d6fcc97 reached source verification in 51.285 seconds on the initial cut. The trial rejected its own missing derived observation. The original hook only saw the ordered projection for shared snapshots at or above 100,000 jobs. The smaller fixture took the ordinary mapping path. The observer now covers both and tests identical values against the original provider. The new test initially modeled the census map with ID keys. It now uses the actual job key for the census and a separate ID index. The failed attempt produced no usable display.
 
 The [independent source check](scale.py) runs on the same 135,000-order fixtures using `python -m evidence.30.shift_refresh.scale /path/to/new-source-folder`. It checks order keys, baseline and written rework counts, all bytes in each reconstructed cut, rejection of a damaged exchange and recovery against the full export. This narrower check provides no scheduling, SQL or display result.
+
+## Primary source verification
+
+The [clean e492c13 replay](primary-input/checkout.json) used 124,706 released baseline orders and 10,294 written repairs across 50 aircraft per cut. The [independent reader](test_primary_input.py) checks the pinned order digests, interval counts and full fallback accounting. The `direct_sql` control label in this source-only replay identifies the direct bypass of exchange. Its input came from the synthetic generator in memory. These observations contain **no SQL, scheduling or display timings**.
+
+| Shift | Unchanged | Updated | Deleted | Inserted | Complete export bytes | Change payload bytes | Damaged attempt and full fallback bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Quiet](primary-input/quiet-changes.json) | 134,254 | 2 | 744 | 744 | 60,529,452 | 487,786 | [61,017,238](primary-input/quiet-bad-delta.json) |
+| [High change](primary-input/high-changes.json) | 53,703 | 80,553 | 744 | 744 | 61,339,442 | 48,102,495 | [109,441,937](primary-input/high-bad-delta.json) |
+
+The payload counter charges the entire encoded stream before the one-byte simulated loss. Each interval proof took another 1,724 bytes. Both reconstructions of each cut matched the full census, including the repair withdrawal, scope turnover, completion and backdated correction. The previous generation was reconciled after each attempt. A smaller transfer alone cannot establish a faster pre-shift cycle. The producer regenerates both populations and the consumer verifies a full independent census.

@@ -1,0 +1,78 @@
+"""Reconcile the independent source-only replay without attributing a display or SQL time."""
+
+from datetime import datetime
+from importlib import import_module
+from pathlib import Path
+
+from focus.codec import strict_loads
+from focus.simulation.released_fleet import expected_window
+
+s = import_module("evidence.30.shift_refresh.scenario")
+ROOT = Path(__file__).with_name("primary-input")
+CAPTURED = {
+    "prior": "ddcca2d0d6fac34444ba98650e3ac86f51df878017cbde2cfd8aa29e53b8951a",
+    "quiet": "2573c63b06ba165d1b2f005c19b46a62f744bf9d586c0837e595d6cc4c7fb1a5",
+    "high": "9add8bb3ccb4042d1c736afb290924e6f073343fa3110a8ddb2f8dc3814ae27a",
+}
+
+
+def read(scenario, arm, mode):
+    obs = strict_loads((ROOT / f"{scenario}-{arm}.json").read_bytes())
+    assert obs["scope"] == "master orders only"
+    assert obs["synthetic"] is True and obs["display_verified"] is False
+    assert (obs["scenario"], obs["arm"], obs["aircraft"]) == (scenario, arm, 50)
+    inventory = expected_window(s.PRIMARY)
+    assert obs["baseline"] == inventory["visible_baseline"] == 124706
+    assert obs["rework"] == inventory["visible_rework"] == 10294
+    r = obs["receipt"]
+    assert r["rows"] == obs["baseline"] + obs["rework"] == s.PRIMARY
+    assert r["content_sha"] == CAPTURED[scenario] and r["mode"] == mode
+    if arm != "full":
+        t = datetime.fromisoformat
+        cut = s.CUTOFF if scenario == "prior" else s.NEXT
+        assert t(r["cutoff_utc"]) == cut
+        assert t(r["start_utc"]) == min(cut, t(r["first_pull_utc"]))
+        assert t(r["captured_at_utc"]) >= max(cut, t(r["first_pull_utc"]))
+        assert r["approved_stage_receipt"] is False and r["other_full_reads"] == 44
+        assert r["revision"] == (1 if scenario == "prior" else 2)
+        assert r["generation"] == "synthetic-shift-v1"
+        assert (
+            min(r[k] for k in ("producer_us", "apply_and_check_us", "reconstruct_us", "proof_bytes"))
+            > 0
+        )
+    return r
+
+
+def test_three_order_populations_and_damaged_stream_recovery():
+    source = strict_loads((ROOT / "checkout.json").read_bytes())
+    assert source["commit"] == "e492c137989f8b6c62bb7d298e72f888d00fa366"
+    assert source["dirty"] is source["display_verified"] is False
+    assert source["jobs"] == s.PRIMARY and source["synthetic"] is True
+    prior = read("prior", "prior", "full")
+    assert prior["changes"] is None and prior["payload_bytes"] == prior["full_bytes"] == 60529409
+    for case, count, full, delta in (
+        ("quiet", 2, 60529452, 487786),
+        ("high", 80553, 61339442, 48102495),
+    ):
+        control = read(case, "full", "direct_sql")
+        valid = read(case, "changes", "changes")
+        recovered = read(case, "bad-delta", "full_recovery")
+        assert control["content_sha"] == valid["content_sha"] == recovered["content_sha"]
+        assert (
+            valid["changes"]
+            == recovered["changes"]
+            == {
+                "backdated": True,
+                "departed_line": 1251,
+                "new_line": 1250,
+                "inserted": 744,
+                "deleted": 744,
+                "updated": count,
+                "unchanged": s.PRIMARY - 744 - count,
+                "withdrawn": s.WITHDRAWN,
+            }
+        )
+        assert valid["full_bytes"] == recovered["full_bytes"] == full
+        assert valid["payload_bytes"] == delta
+        assert recovered["payload_bytes"] == full + delta
+        assert valid["proof_bytes"] == recovered["proof_bytes"] == 1724
