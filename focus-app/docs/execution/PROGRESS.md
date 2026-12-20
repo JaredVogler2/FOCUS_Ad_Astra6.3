@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Bind synthetic order refresh to frozen revisions and an independent census · 2026-12-20
+
+94 checks passed for the isolated exchange, full and delta paths, same-count replacement, observation-ordered correction, reopen, stale feed and commit interruption. The planning feed matrix covers 45 external inputs plus derived team inference. This tool cannot certify a stage. Producer and endpoint measurements are open. Both original policy and release gates remain unchanged.
+
+Check the concurrent results under /workspace/receipts for recovery, primary file, lab/retry and units before repeating. Run `PYTHONHASHSEED=42 bash evidence/30/checked_jobs/run.sh "$out/jobs"` from clean 50065a7 when the current SQL recovery is finished. Then launch the primary SQL trial using the procedure in evidence/30/pull_to_display/README.md. Continue 03 with the private SQL capture sink. Run `python -m pytest -q tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py tests/unit/test_capture.py tests/unit/test_verified_capture.py tests/unit/test_source_encoding.py` and disposable source readers.
+
 ## Preserve rejected scoring simulations without admitting partial data · 2026-12-20
 
 33 scoring study admission tests passed, including repeated failure, unreadable or missing DB and no loading rejected runs as facts. Draft PR #1 updated and verified open and draft at 50065a7. Both UI jobs passed at e46a71e. The previous full tiny attempt remains failed. The current release and lab gates remain open.

@@ -7982,7 +7982,10 @@
         "evidence/30/test_synthetic_index.py",
         "evidence/30/scoring_lab/attempt-258fffd.jsonl",
         "tests/integration/test_snapshot_projection_sql.py",
-        "evidence/30/checked_jobs"
+        "evidence/30/checked_jobs",
+        "tools/order_refresh.py",
+        "tests/unit/test_order_refresh.py",
+        "evidence/30/verified_refresh"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9591,6 +9594,13 @@
           "observed": "33 scoring study admission tests passed, including repeated failure, unreadable or missing DB and no loading rejected runs as facts. Draft PR #1 updated and verified open and draft at 50065a7. Both UI jobs passed at e46a71e. The previous full tiny attempt remains failed. The current release and lab gates remain open.",
           "evidence": "evidence/30/scoring_lab/README.md",
           "pass": true
+        },
+        {
+          "case": "Brief 03 authenticated order history",
+          "expected": "Detect wrong scope, generation or census, require a complete verified export when history is unusable, preserve prior cuts",
+          "observed": "94 checks passed for the isolated exchange, full and delta paths, same-count replacement, observation-ordered correction, reopen, stale feed and commit interruption. The planning feed matrix covers 45 external inputs plus derived team inference. This tool cannot certify a stage. Producer and endpoint measurements are open. Both original policy and release gates remain unchanged.",
+          "evidence": "evidence/30/verified_refresh/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11129,6 +11139,10 @@
         {
           "cmd": "python -m pytest -q --tb=short tests/scoring_lab/test_experiment_admission.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_order_{refresh,history,delta}.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11402,7 +11416,8 @@
         "evidence/30/released_fleet/test_results.py",
         "evidence/30/pull_to_display/README.md",
         "docs/execution/SYNTHETIC_INDEX.md",
-        "evidence/30/checked_jobs/README.md"
+        "evidence/30/checked_jobs/README.md",
+        "evidence/30/verified_refresh/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11414,7 +11429,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "In a fresh worktree run `PYTHONHASHSEED=42 python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out \"$out/lab/retry\"` and separately smoke with two workers. Inspect rejection files, keep policy intact and retain all attempts. Finish the 23,176 recovery and 135k file audit from /workspace/receipts. Start `bash evidence/30/checked_jobs/run.sh \"$out/jobs\"` in /workspace/jobs/focus-app after recovery, then the primary SQL procedure. Continue brief 03."
+      "resume": "Check the concurrent results under /workspace/receipts for recovery, primary file, lab/retry and units before repeating. Run `PYTHONHASHSEED=42 bash evidence/30/checked_jobs/run.sh \"$out/jobs\"` from clean 50065a7 when the current SQL recovery is finished. Then launch the primary SQL trial using the procedure in evidence/30/pull_to_display/README.md. Continue 03 with the private SQL capture sink. Run `python -m pytest -q tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py tests/unit/test_capture.py tests/unit/test_verified_capture.py tests/unit/test_source_encoding.py` and disposable source readers."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

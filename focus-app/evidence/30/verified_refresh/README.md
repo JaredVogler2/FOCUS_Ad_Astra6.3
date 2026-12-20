@@ -1,0 +1,65 @@
+# Authenticated synthetic order refresh
+
+Stage 30, brief 03. The experiment in [order_refresh.py](../../../tools/order_refresh.py) is limited to the fixture producer and local protected storage. No authority to issue stage receipts or change a live feed. Disable it by continuing the complete loader export.
+
+The producer signs a complete census derived independently from the change file. This synthetic HMAC uses a separate private random key of at least 32 bytes. The in-memory key is never a FOCUS publication key. The loader supplies the expected scope, generation, cutoff and revision vector from a separate frozen view. Replaying a marker for a different view fails. The first access for this cut starts the clock if earlier than the cutoff. Capture completion, ordered schema fingerprint, lower and upper revisions, prior proof digest, edit digest and expected count and content are bound. Keep the producer confirmation outside this writable cache. The workplace loader must protect confirmations and credentials independently.
+
+1. Use `confirm` with the current complete count and SHA-256. Do a full import with `refresh(..., full=...)` in a dedicated directory. Keep the returned base reference. A lookup by filename alone never authenticates an order list.
+2. Record observations in producer revision order regardless of business date. Collapse to one net edit per line and order between verified revisions. Each before-image must match. Send explicit removals, including for a line leaving scope, only when backed by the full census. Keep completed anchors on open lines and all released future loads. Preserve reopenings and backdated corrections.
+3. Use the next authenticated cut with `refresh(..., base=..., changes=..., full=...)`. A signed target for another frozen view or a regressing feed in the verified generation blocks use. If history, base, or edits fail verification, use a separate checked full import or fail closed when unavailable. Every accepted result receives a separate full readback. A retry after the database commit can recheck the target and finish linking the proof without reinserting edits. Prior cuts remain readable.
+4. Verify all other external feeds in full in the same cut, then recompute team inference from its verified dependencies. The individual feed plan below is generated from the planning registry. A full read still requires stage or landing evidence, freshness and admission. Missing mappings, true source plans, revision guarantees, correction and delete semantics, independent producer timings, transfer rates and update volumes all remain unknown pending Kiro.
+
+The master query joins every row on a line with unfinished work. Its binary status test, exact character ordering and the PNET query's null-aware binary sort are part of the comparison contract. Evaluate their physical plans on approved replicas before proposing indexes. No business-time watermark can replace observation order.
+
+Run `python -m pytest -q tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py`. All 94 checks passed. The [historical study](../refresh_next/README.md) predates authentication. Its component gains exclude full-source work and do not establish an endpoint speedup. Current verdict remains unverified.
+
+## Planning feeds
+
+| Dataset | Source grain or key columns | Clock | Read strategy |
+| --- | --- | --- | --- |
+| `master_task_list` | LINE_NUMBER, SHOP_ORDER_IDENTIFIER | LOAD_TIMESTAMP | Verified changes or full |
+| `scope_receipt` | RowOrdinal | Producer coverage | Full |
+| `pnet_dag` | PREDECESSOR_SOI, SUCCESSOR_SOI | LOAD_TIMESTAMP | Full |
+| `neo_graph_rework` | LINE_NUMBER, CHILD_SOI | SNAPSHOT_TS | Full |
+| `rework_classification` | LINE_NUMBER, CHILD_SOI | Producer coverage | Full |
+| `flow_budget` | JOB_NUMBER, LINE_NUMBER | LOAD_TIMESTAMP | Full |
+| `work_progress` | LINE_NUMBER, SOI | Producer coverage | Full |
+| `cday_op_plan` | LINE_NUMBER, CALENDAR_DATE, LOAD_ID | LOAD_TS | Full |
+| `cs_windows` | LINE_NUMBER, CONTROL_STATION, LOAD_ID | LOAD_TS | Full |
+| `buyoff_plan` | SHOP_ORDER_IDENTIFIER, LINE_NUMBER | LOAD_TIMESTAMP | Full |
+| `inspection_counts` | SHOP_ORDER_IDENTIFIER, LINE_NUMBER | LOAD_TIMESTAMP | Full |
+| `inspection_standards` | INSPECTION_TYPE | No row clock | Full |
+| `inspection_holds` | LINE_NUMBER, SOI, SEQUENCE | Producer coverage | Full |
+| `etracs_active` | RECORD_ID | LOAD_TIMESTAMP | Full |
+| `etracs_history` | RECORD_ID | LOAD_TIMESTAMP | Full |
+| `part_events` | PART_EVENT_KEY | Producer coverage | Full |
+| `clock_observations` | SOURCE_EVENT_KEY | Producer coverage | Full |
+| `duration_episodes` | EPISODE_KEY | Producer coverage | Full |
+| `actual_labor` | SHOP_ORDER_IDENTIFIER, LINE_NUMBER | LOAD_TIMESTAMP | Full |
+| `labor_shift` | PRODUCTION_DAY, SHIFT_NUMBER, LINE_NUMBER, SOI, BEMS_ID | LOAD_TIMESTAMP | Full |
+| `econ_mapping_revision` | MappingRevisionId | No row clock | Full |
+| `econ_aircraft_mapping` | MappingRevisionId, LineNumber | No row clock | Full |
+| `econ_scenario` | ScenarioRevisionId | No row clock | Full |
+| `econ_contract_assignment` | AssignmentId | No row clock | Full |
+| `econ_term` | TermId | No row clock | Full |
+| `econ_original_sale_basis` | OriginalBasisId | No row clock | Full |
+| `econ_liability_checkpoint` | CheckpointId | No row clock | Full |
+| `econ_rate_table` | OperatorName, MinorModel | No row clock | Full |
+| `econ_customer_operator` | CustomerCode | No row clock | Full |
+| `soi_cert_requirements` | SOI_ID, LINE_NUMBER, CERT_CODE | SNAPSHOT_TS | Full |
+| `cert_course_map` | CRITICAL_PROCESS_NAME, CERT_CODE | SNAPSHOT_TS | Full |
+| `mechanic_certs` | BEMS_ID | SNAPSHOT_TS | Full |
+| `cert_eligibility_matrix` | JOB_SOI, LINE_NUMBER, BEMS_ID | LOAD_TIMESTAMP | Full |
+| `mech_team_inferred` | BEMS_ID, INFERRED_TEAM | LOAD_TIMESTAMP | Full |
+| `dept_team_skill_ref` | ACCTG_DEPT_CD | LOAD_TIMESTAMP | Full |
+| `person_team_map` | BEMS_ID, EFFECTIVE_FROM | LOAD_TIMESTAMP | Full |
+| `attendance_shift` | PRODUCTION_DAY, SHIFT_NUMBER, BEMS_ID | LOAD_TIMESTAMP | Full |
+| `team_inference` | PersonKey | No row clock | Recompute |
+| `shift_roster` | PERSON_KEY, SHIFT_NUMBER, EFFECTIVE_FROM | Producer coverage | Full |
+| `availability_exceptions` | EXCEPTION_KEY | Producer coverage | Full |
+| `ot_authorizations` | TEAM, SHIFT_NUMBER, DATE_FROM | Producer coverage | Full |
+| `requirement_census` | LINE_NUMBER, SOI_ID | Producer coverage | Full |
+| `requirement_alternatives` | LINE_NUMBER, SOI_ID, GROUP_ID, CERT_CODE | Producer coverage | Full |
+| `holding_events` | HOLDING_EVENT_KEY | Producer coverage | Full |
+| `carry_in` | CARRY_IN_KEY | Producer coverage | Full |
+| `people_directory` | PERSON_KEY | Producer coverage | Full |
