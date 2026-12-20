@@ -8014,7 +8014,9 @@
         "tests/unit/test_initial_readiness.py",
         "evidence/30/ci_recovery/",
         "evidence/30/partial_activation/",
-        "evidence/30/floor_admission/"
+        "evidence/30/floor_admission/",
+        "tests/scoring_lab/test_measurements.py",
+        "tests/integration/test_simulation_rejections.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9749,6 +9751,13 @@
           "observed": "At clean 82bfd92 two runs of the small simulation agreed on their receipts. The standalone calibration reader accepted all six corrupted copies, even when all validation records were removed. [Reproduction](../../evidence/30/floor_admission/README.md). This affects standalone synthetic research. The registered lab has separate controls. Keep both outside operational scheduling. The ae926e0 local parity retry passed, and at the last hosted check 14 of 18 jobs had passed with four running.",
           "evidence": "evidence/30/floor_admission/before-82bfd92.txt",
           "pass": false
+        },
+        {
+          "case": "A97 A132–A136 simulation admission, immutable goals and failed cut recovery",
+          "expected": "Block incomplete validation, changed goals and forecasts used as commitments. Preserve prior accepted work without charging an unobserved shift and keep active calibration separate from historical registration.",
+          "observed": "[Calibration admission](../../evidence/30/floor_admission/README.md) now checks plan and grade history in one SQLite read transaction. Each expected shift, current purpose, linked FINAL digest, required check, inventory, incumbent, and frozen earning unit must reconcile. An invalid simulated plan no longer yields a complete study. Rejected shifts preserve existing obligations, withhold unobserved grades and avoid stale forecast amounts. The first fault test assumed the wrong shift held promises, and the first goal check used the draft instead of the frozen digest. Both were corrected against the recorded units. All 147 selected tests passed on the complete change set, including concurrent mutation, a zero-work interval, new arrivals and failed execution. Both undamaged copies kept 42 results, with exact aggregate parity against 82bfd92. Six failed inputs rejected. Full registrations, long simulation, complete scale and display receipts remain open. The prior local CI manager/fixture subset passed 34 on a targeted rerun. Investigate the earlier full-run failures when their traces finish.",
+          "evidence": "evidence/30/floor_admission/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11467,6 +11476,14 @@
         {
           "cmd": "PYTHONHASHSEED=42 python (simulation pair and six SQLite copies in evidence/30/floor_admission/README.md)",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/scoring_lab tests/integration/test_fleet_simulation.py tests/integration/test_staggered_simulation.py tests/integration/test_simulation_rejections.py tests/integration/test_sim_api.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/calibrate_scores.py sim /workspace/receipts/recheck-floor/a.db --lead 20 --out /workspace/receipts/recheck-floor/after",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11751,7 +11768,8 @@
         "evidence/30/readiness_only/README.md",
         "evidence/30/ci_recovery/README.md",
         "evidence/30/verified_refresh/matched.json",
-        "evidence/30/floor_admission/before-82bfd92.txt"
+        "evidence/30/floor_admission/before-82bfd92.txt",
+        "evidence/30/floor_admission/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11763,7 +11781,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "In /workspace/floor/focus-app, share plan, inventory and goal admission with `read_sim`, preserve v1 registration and v2 calibration separation, and add missing-record and forged-evidence tests. Run `python -m pytest -q --tb=short tests/scoring_lab tests/integration/test_fleet_simulation.py` and compare /workspace/receipts/recheck-floor unchanged vs altered copies. Monitor /workspace/{activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci}.log and /workspace/receipts. The 150k worker continues. Its launch shell alone is paused to queue 200k while the 135k observer uses RAM. Once there is headroom check `ps -p 36158 -o state,args` for the synthetic 120000 150000 200000 loop then `kill -CONT 36158` only for that matching process. If unavailable use a clean 258fffd checkout and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000` with fresh output. Check `gh pr checks 1`, finish 06–12 and Stage 30 before Stage 31."
+      "resume": "From a clean checkout at this commit run `PYTHONHASHSEED=42 python -m evidence.30.floor_admission.verify /workspace/receipts/verified-floor`. Check each receipt against control-82bfd92.json. For the separate 14-day dynamic demonstration use a new private directory per process, `python -m focus.sim.runner --aircraft 50 --days 14 --cs722 --release-lead-days 30 --baseline-tasks 16 --rework-tasks 8 --horizon-days 70 --max-moves 0 --max-repairs 0 --seed 2601027 --db \"$out/fleet.db\"` under hash seeds 1 and 2136, then `python tools/calibrate_scores.py sim \"$out/fleet.db\" --lead 20 --out \"$out/calibration\"`. This reduced diagnostic cannot count as a full-density or timing result. The default 50-aircraft case and 135,000-job primary remain separate. Keep the algorithm study offline in /workspace/discovery. Monitor /workspace/{activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci}.log and /workspace/receipts. The 150k worker continues. Its launch shell alone is paused to queue 200k while the 135k observer uses RAM. Once there is headroom check `ps -p 36158 -o state,args` for the synthetic 120000 150000 200000 loop then `kill -CONT 36158` only for that matching process. If unavailable use a clean 258fffd checkout and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000` with fresh output. Check `gh pr checks 1`, finish 06–12 and Stage 30 before Stage 31."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

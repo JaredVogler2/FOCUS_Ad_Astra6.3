@@ -1,6 +1,10 @@
 # Team-shift score calibration
 
-**Keep D-27 in demonstration use with the current weights and bands.** All evidence is synthetic. No grading policy changed. The samples have too little variation to select new thresholds or judge crews.
+**Use the owner-selected 60% throughput and 40% adherence split in the v2 demonstration.** [A-93](DECISIONS.md#L105) keeps the [historical v1 control](../../fixtures/policies/grading-demo-v1.json) separate from the [current method](PERFORMANCE_GRADING.md). The v2 formula applies its sequence charge once against the original obligation B. Verified relief reduces net required minutes. No official thresholds or rankings follow from these synthetic samples.
+
+## Admission to calibration
+
+[The simulation reader](../../tools/scoring_lab/facts.py) checks the planning source, simulation design, roster, shift calendar, plan history, independent FINAL records, inventories and goal membership in one read transaction. A standalone report accepts either recognized grading revision separately. Registered comparisons remain bound to v1. An invalid or nonrepeatable run cannot be used. The [admission regression](../../evidence/30/floor_admission/README.md) preserves the six failures found during review. Real shift observations, private retrospective pairings and supervisor ratings remain unavailable.
 
 ## Joint work choices across the fleet
 
@@ -14,9 +18,9 @@ The [interactive examples](https://focus-ad-astra.vercel.app/#points) use a fixe
 
 Separate the 3,010 simulated person-minutes waiting on other teams from the 14,225 verified standard minutes earned. An experimental weighting by aircraft exposure was measurable for only 48 scored team-shifts. Eight displayed results changed. There is no demonstrated effect on delivery or cost avoidance.
 
-## What the receipts show
+## Historical v1 observations
 
-The [scoring rule](../../focus/performance/score.py) compares verified work with the frozen executable goal, accounting for approved additions and relief. Attainment carries 80% and plan adherence 20%. The rule deducts the out-of-sequence charge once. Periods pool standard person-minutes before scoring and rounding. Neutral and unknown shifts receive no numeric grade.
+The [scoring rule](../../focus/performance/score.py) compares verified work with the frozen executable goal, accounting for approved additions and relief. In these two v1 samples, attainment carried 80% and plan adherence 20%. The rule deducts the out-of-sequence charge once. Periods pool standard person-minutes before scoring and rounding. Neutral and unknown shifts receive no numeric grade.
 
 | Measure | [Stored demonstration](../../evidence/30/scoring_lab/calibration/calibration.json) | [Two-day simulation](../../evidence/30/scoring_lab/calibration-sim/calibration.json) |
 |---|---|---|

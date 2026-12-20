@@ -82,6 +82,13 @@ def test_simulation_deterministic(tmp_path):
     first, second = simulate_pair(tmp_path, grading_policy_id=grading().policy_key)
     assert facts_sha(first) == facts_sha(second)
     assert len(list(read_sim(first))) == 42
+    before = first.read_bytes()
+    assert calibrate_scores.main(["sim", str(first), "--out", str(tmp_path)]) == 0
+    data = json.loads((tmp_path / "calibration.json").read_bytes())
+    assert data["grading_policy_id"] == grading().policy_id
+    assert data["team_shifts"] == 42 and data["synthetic"]
+    assert len(data["weight_grid"]) == 6
+    assert before == first.read_bytes()
 
 
 def test_current_simulation_calibrates_separately(simulation_pair, tmp_path):  # noqa: F811
@@ -123,17 +130,32 @@ def test_fixture_reader_calibration_is_exact_and_read_only(tmp_path):
     a, b = tmp_path / "a.db", tmp_path / "b.db"
     _synthetic_db(a)
     _synthetic_db(b)
-    assert facts_sha(a) == facts_sha(b)
-    (row,) = read_sim(a)
+    import sqlite3
+
+    from tools.scoring_lab.calibration import _aggregate
+    from tools.scoring_lab.facts import _team_rows
+
+    # This hand calculation has no FINAL, so only exercise its arithmetic in isolation.
+    before = a.read_bytes()
+    rows = []
+    for fixture in (a, b):
+        with closing(sqlite3.connect(fixture)) as db:
+            db.row_factory = sqlite3.Row
+            (row,) = _team_rows(db, "scope", grading())
+            rows.append(row)
+        with pytest.raises(ValueError, match="UNVALIDATED_SIMULATION"):
+            facts_sha(fixture)
+    assert rows[0] == rows[1]
     assert row.units[-1].evidence == ("NCR:1",)
     assert row.planned_cut_lead == 20 and row.late_plan is False
-    before = a.read_bytes()
-    out = tmp_path / "calibration"
-    assert calibrate_scores.main(["sim", str(a), "--out", str(out), "--lead", "20"]) == 0
-    data = json.loads((out / "calibration.json").read_bytes())
+    data = _aggregate([row], 20, None, False)
     assert data["grading_policy_id"] == grading().policy_id
     assert data["team_shifts"] == 1 and data["synthetic"]
-    assert len(data["weight_grid"]) == 6 and data["by_shift_number"]["1"]["value"] == "75.0"
+    assert len(data["weight_grid"]) == 6 and str(data["by_shift_number"]["1"]["value"]) == "75.0"
+    out = tmp_path / "calibration"
+    with pytest.raises(SystemExit) as blocked:
+        calibrate_scores.main(["sim", str(a), "--out", str(out), "--lead", "20"])
+    assert blocked.value.code == 2 and not out.exists()
     assert before == a.read_bytes()
 
 

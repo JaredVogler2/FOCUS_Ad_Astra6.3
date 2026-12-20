@@ -31,3 +31,18 @@ with TemporaryDirectory() as folder:
         except ValueError as error:
             print(query, "blocked", error)
 ```
+
+## Shared admission and recovery checks
+
+[Standalone calibration](../../../tools/scoring_lab/facts.py) and [the registered lab](../../../tools/scoring_lab/audit.py) now reconcile measurements before use. A read transaction keeps the validated SQLite view stable through the final row. Checks cover design identity, fleet and team census, each calendar shift, purpose-specific incumbents, decision and FINAL digests, required check coverage, job and assignment counts, active aircraft and the assignments behind the credited units. The publication digest follows the ordered frozen earning-unit IDs. The earlier draft digest uses phase keys and segments. A development probe comparing the two forms rejected a valid study. Checking the actual frozen membership fixed that error.
+
+The [standalone negative tests](../../../tests/scoring_lab/test_measurements.py) include deleted forecasts, altered finalization, changed assignments, rewritten goals and a concurrent database change. The [invalid-cut tests](../../../tests/integration/test_simulation_rejections.py) use the real simulator with injected rejection at the optimizer boundary. The synthetic shift keeps already frozen promises, records unobserved units as unknown, receives no execution score or recognition and can resume with the last accepted incumbent. A failed forecast has no current criticality or cost. The receipt identifies an invalid study and the CLI exits unsuccessfully. A first negative test expected promises on the second shift, where this fixture actually had an empty goal. The test now covers both the empty second shift and the promised work on the third.
+
+Historical v1 controls remain separate from the [active v2 demonstration](../../../docs/execution/PERFORMANCE_GRADING.md). On the [unaltered control](control-82bfd92.json) the current grading reader matched the original 42 results, including every aggregate, status and sensitivity row. This database has six shifts, 18 scored observations and 24 neutral ones. The synthetic identifiers detect consistency errors. They do not authenticate company evidence.
+
+Run the following at the root of a new clean `focus-app` checkout. The [verification program](verify.py) preserves the two SQLite files and all six copies locally. It requires two equal digests, exact control measurements, six rejections and byte-for-byte immutability after every read.
+
+```sh
+PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/scoring_lab tests/integration/test_fleet_simulation.py tests/integration/test_staggered_simulation.py tests/integration/test_simulation_rejections.py tests/integration/test_sim_api.py
+PYTHONHASHSEED=42 python -m evidence.30.floor_admission.verify /path/to/new/private/folder
+```

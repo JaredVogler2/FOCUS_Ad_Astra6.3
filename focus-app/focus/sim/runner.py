@@ -190,7 +190,6 @@ def simulate(
         release_window = []
         progress = Progress()
         completed_by_day = {}
-        forecast = {}
         start = cut.astimezone(replica.zone).date()
         shifts = shifts_between(
             start, start + timedelta(days=days - 1), ShiftPolicy.from_policy(policy), cfg.site
@@ -240,6 +239,8 @@ def simulate(
                     )
                 )
             execution = None
+            # A failed forecast cannot inherit criticality from the preceding cut.
+            forecast = {}
             for purpose in purposes:
                 output = schedule(
                     con,
@@ -320,16 +321,23 @@ def simulate(
             con.commit()
             cut = next_cut_utc(req, policy)
             del execution, output, snapshot, records
-        last = con.execute("""SELECT controllable_late_cost_cents FROM plan_run
-            WHERE purpose='FORECAST' AND valid=1 ORDER BY rowid DESC LIMIT 1""").fetchone()
-        repeatable = not con.execute(
-            "SELECT 1 FROM plan_validation WHERE repeatable=0 LIMIT 1"
-        ).fetchone()
+        last = con.execute("""SELECT CASE WHEN valid=1 THEN controllable_late_cost_cents END
+            FROM plan_run WHERE purpose='FORECAST' ORDER BY rowid DESC LIMIT 1""").fetchone()
+        invalid = con.execute("""SELECT count(*) FROM plan_run p
+            LEFT JOIN plan_validation v USING(plan_id,validation_id)
+            WHERE p.valid IS NOT 1 OR p.violations IS NOT 0 OR p.required_skips IS NOT 0
+               OR v.validation_id IS NULL""").fetchone()[0]
+        repeatable = (
+            not invalid
+            and not con.execute(
+                "SELECT 1 FROM plan_validation WHERE repeatable IS NOT 1 LIMIT 1"
+            ).fetchone()
+        )
         receipt = {
             "run_id": identity,
             "synthetic": True,
             "status_label": "DEMONSTRATION",
-            "status": "COMPLETE" if repeatable else "NONREPEATABLE",
+            "status": "INVALID" if invalid else "COMPLETE" if repeatable else "NONREPEATABLE",
             "repeatable": repeatable,
             "planning": planning,
             "purposes": list(purposes),
@@ -347,7 +355,7 @@ def simulate(
             "policy_sha": grading.semantic_sha,
             "planning_policy_sha": policy.semantic_sha,
             "controllable_late_cost_cents": last[0] if last else None,
-            "invalid_plans": con.execute("SELECT COUNT(*) FROM plan_run WHERE valid=0").fetchone()[0],
+            "invalid_plans": invalid,
             "decision_digests": [
                 r[0] for r in con.execute("SELECT decision_digest FROM plan_run ORDER BY rowid")
             ],

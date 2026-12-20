@@ -64,13 +64,17 @@ def _review(con, goal, unit, result, trait, policy):
     return (cause,), supported
 
 
-def _facts(con, policy, goal, results, trait):
+def _facts(con, policy, goal, results, trait, *, observed=True):
     facts, violations = [], []
     if goal is None:
         return facts, violations
     for unit in goal.units:
         key = unit.phase.id, unit.segment or 1
-        result = results.get(key, Outcome("MISSED", "NO_REASON_ON_RECORD"))
+        result = (
+            results.get(key, Outcome("MISSED", "NO_REASON_ON_RECORD"))
+            if observed
+            else Outcome("UNKNOWN", "EXECUTION_NOT_OBSERVED")
+        )
         causes, approved = _review(con, goal, unit, result, trait, policy)
         status = result.status
         reasons = (result.cause,) if result.cause else ()
@@ -197,11 +201,17 @@ def grade(con, shift, policy, team_sizes, by_team, traits, default, forecast, re
     for team, size in team_sizes.items():
         goal = by_team.get(team)
         trait = traits.get(team, default)
-        facts, violations = _facts(con, policy, goal, outcomes[team], trait)
+        facts, violations = _facts(
+            con, policy, goal, outcomes[team], trait, observed=record is not None
+        )
         c = components(facts, extras[team], violations, policy)
         if goal is not None and c.B0 != goal.b0:
             raise ValueError("SIMULATION_DENOMINATOR_MISMATCH")
-        status, score, _, _ = status_and_score(c, policy, () if goal else ("NO_OBLIGATION_PLAN",))
+        coverage = () if goal else ("NO_OBLIGATION_PLAN",)
+        if goal and record is None:
+            # Keep the frozen goal. The simulator could not execute this shift.
+            coverage = ("EXECUTION_NOT_OBSERVED",)
+        status, score, _, _ = status_and_score(c, policy, coverage)
         stored = {k: exact(getattr(c, k)) for k in ("B0", "B", "E", "D", "Cp", "U", "Uc", "O")}
         available, _absences = con.execute(
             """SELECT available_spm,absences FROM plan_capacity
