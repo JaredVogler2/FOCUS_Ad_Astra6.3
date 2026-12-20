@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from operator import attrgetter
 from typing import NamedTuple
@@ -12,6 +13,11 @@ from focus.data.graph_types import SIDES, Diagnostic, EdgeType, Evidence, JobEdg
 from focus.data.readiness import DispositionBook
 from focus.data.scope import Census
 from focus.policy import Policy
+
+# Only a fixture source may install an authenticated admission trial. The app,
+# independent replay and other workers never resolve through this variable.
+_source_trial = ContextVar("fixture_template_pair", default=None)
+_direct_lookup = ContextVar("fixture_template_lookup", default=None)
 
 _PRECEDENCE = frozenset(("FS", "SS", "FF", "SF"))
 _MODES = frozenset(("REQUIRED_OVERLAP", "NO_OVERLAP", "SAME_START"))
@@ -271,6 +277,7 @@ def instantiate_template(
     """Instantiate only carried successors. Duplicate groups are local to one successor."""
     rows = pnet_rows if isinstance(pnet_rows, Sequence) else tuple(pnet_rows)
     incoming = _index(rows, policy)
+    compile_direct = _direct_lookup.get() or _direct_template
     # Only successors participate in this outer scan. Predecessors and
     # optional paths always resolve against the complete line-specific index.
     carriers = defaultdict(list)
@@ -325,7 +332,7 @@ def instantiate_template(
                 and target.parent_soi is None
             ):
                 if model not in templates:
-                    templates[model] = _direct_template(soi, arcs, model, rows, mandatory)
+                    templates[model] = compile_direct(soi, arcs, model, rows, mandatory)
                 template = templates[model]
                 if template is not None and _instantiate_direct(
                     target, template, jobs, ids, output, counts, singleton

@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Verify a bounded source-only precedence template across two adjacent cuts · 2026-12-20
+
+123 checks passed after fixing policy loading in the two-cut fixture. The preparation probe compiled 102 rulesets for 2,774 prior orders and authenticated the 2,897-order target. The first probe accessed an incomplete fixture clock. Rechecking the generated timestamp fixed it. Forty admission, template and worker instrumentation checks then passed, along with Ruff, imports and shell syntax. The same business scope is now under test on clean c698d26 for 03. The 120,000-job lower bound completed with nonrepeatable search. Inspect the receipt before quoting economics. CI retries on 3d5a78c still refused at startup for account billing or spending limit. All experimental options remain off.
+
+From a clean checkout run `python -m evidence.30.resident_cut.memory > /workspace/receipts/memory.json` and after /workspace/receipts/verified-matched completes run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident`. Reconcile /workspace/receipts/released-120000/released_120000/50/python.json and all template receipts. Check /workspace/{matched,bounds,template,smoke,worklong}.log. For 05 measure existing decode_trial frontier separately from qualification sharing before editing, run fixed-work differentials and continue briefs 06–12. Repeat CI locally against a pinned checkout. Stage 31 remains gated.
+
 ## Retain eight SQL controls and isolate the two divergent economic feeds · 2026-12-20
 
 On clean f9c9a32 all eight SQL workers completed after 56 server checks and 140 replica test passes. Each carried 4,688 jobs. Inventory and 44 of 46 feeds matched. Different synthetic business scopes changed the economic table and operator mapping bytes. Exclude these times from comparisons. Seven packet and scope checks passed. Both draft workflows on 3d5a78c were retried after 16 hosted jobs were refused at startup for account billing or spending limits. Both spec checks and pinned local actionlint passed. Leave account settings to the owner.

@@ -16,7 +16,7 @@ from focus.clock import FIXTURE_CLOCK
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import Settings
 from focus.contracts.runs import SourceRun
-from focus.data import dense_snapshot, freshness, gap_writer, sql_capture
+from focus.data import dense_snapshot, freshness, gap_writer, graph_template, sql_capture
 from focus.data.capture_journal import persist, read_inputs, read_journal
 from focus.data.datasets import (
     REGISTRY,
@@ -579,7 +579,19 @@ def _admit_and_publish(handle, stage, request):
         from focus.data.incumbent_store import head_references
 
         ctx.incumbent_references = head_references(repo.store, run.scope)
-    admission = _admit_readback(ctx, deps.admission_observer)
+    trial = graph_template._source_trial.get()
+    if trial is not None and (
+        sealed
+        or handle.replayed
+        or run.mode != "FIXTURE"
+        or deps.settings.mode != "fixture"
+        or deps.settings.role != "source"
+    ):
+        raise SqlError("ROLE_MISMATCH")
+    # The current, independently checked journal owns the ordinals. Replays
+    # outside this initial admission always compile the reference graph.
+    with trial.admit(ctx) if trial is not None else nullcontext():
+        admission = _admit_readback(ctx, deps.admission_observer)
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED")
     elapsed("admission")
@@ -644,7 +656,10 @@ def _admit_and_publish(handle, stage, request):
     elapsed("store_snapshot")
     deps.snapshots.verify(snapshot.id, projections)
     elapsed("verify")
-    return _promote(handle, snapshot, snapshot.gaps_summary, timings)
+    result = _promote(handle, snapshot, snapshot.gaps_summary, timings)
+    if trial is not None:
+        trial.promoted(result)
+    return result
 
 
 def acquire_admit(request: AcquireRequest, deps: Dependencies) -> AcquireResult:

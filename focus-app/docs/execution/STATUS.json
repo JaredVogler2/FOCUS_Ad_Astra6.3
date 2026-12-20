@@ -8003,7 +8003,11 @@
         "focus/data/scope.py",
         "tests/integration/test_resident_binding.py",
         "evidence/30/resident_cut/README.md",
-        "evidence/30/verified_refresh/"
+        "evidence/30/verified_refresh/",
+        "tools/template_pair.py",
+        "tests/integration/test_template_admission.py",
+        "tests/unit/test_template_pair.py",
+        "evidence/30/resident_cut/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9682,6 +9686,13 @@
           "observed": "On clean f9c9a32 all eight SQL workers completed after 56 server checks and 140 replica test passes. Each carried 4,688 jobs. Inventory and 44 of 46 feeds matched. Different synthetic business scopes changed the economic table and operator mapping bytes. Exclude these times from comparisons. Seven packet and scope checks passed. Both draft workflows on 3d5a78c were retried after 16 hosted jobs were refused at startup for account billing or spending limits. Both spec checks and pinned local actionlint passed. Leave account settings to the owner.",
           "evidence": "evidence/30/verified_refresh/varied.json",
           "pass": false
+        },
+        {
+          "case": "04 authenticated source admission, fresh ordinals and independent reconstruction",
+          "expected": "Immutable direct rules only, with the original endpoint and readback checks. Discard after the next cut.",
+          "observed": "123 checks passed after fixing policy loading in the two-cut fixture. The preparation probe compiled 102 rulesets for 2,774 prior orders and authenticated the 2,897-order target. The first probe accessed an incomplete fixture clock. Rechecking the generated timestamp fixed it. Forty admission, template and worker instrumentation checks then passed, along with Ruff, imports and shell syntax. The same business scope is now under test on clean c698d26 for 03. The 120,000-job lower bound completed with nonrepeatable search. Inspect the receipt before quoting economics. CI retries on 3d5a78c still refused at startup for account billing or spending limit. All experimental options remain off.",
+          "evidence": "evidence/30/resident_cut/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11328,6 +11339,14 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/verified_refresh/test_{packet,scope}.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_template_pair.py tests/integration/test_template_admission.py tests/unit/test_template_reuse.py tests/unit/test_order_refresh.py tests/unit/test_acquisition.py tests/unit/test_admission_readback.py tests/unit/test_snapshot_replay.py tests/unit/test_template.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest --tb=short -q evidence/30/resident_cut tests/integration/test_template_admission.py tests/unit/test_template_pair.py tests/unit/test_template_reuse.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11619,7 +11638,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "From this clean checkpoint run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-matched fixed` then `python -m evidence.30.verified_refresh.packet /workspace/receipts/verified-matched /workspace/receipts/matched.json`. Reconcile all 46 records and keep both trials disabled. Preserve pending working tree 04 direct templates and resident runner. Run `python -m pytest -q tests/unit/test_template_pair.py tests/unit/test_template_reuse.py tests/integration/test_template_admission.py`. Monitor /workspace/{bounds,template,smoke,worklong}.log and check hosted CI. Continue 05–12 after 04. Keep Stage 31 gated."
+      "resume": "From a clean checkout run `python -m evidence.30.resident_cut.memory > /workspace/receipts/memory.json` and after /workspace/receipts/verified-matched completes run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident`. Reconcile /workspace/receipts/released-120000/released_120000/50/python.json and all template receipts. Check /workspace/{matched,bounds,template,smoke,worklong}.log. For 05 measure existing decode_trial frontier separately from qualification sharing before editing, run fixed-work differentials and continue briefs 06–12. Repeat CI locally against a pinned checkout. Stage 31 remains gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
