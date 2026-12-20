@@ -159,12 +159,21 @@ def test_immutable_metrics_pipeline_missing_controls_are_not_passes(tmp_path, re
     assert main(["decide", "--prereg", str(DEFAULTS), "--metrics", str(out), "--out", str(report)]) == 0
     assert "Retain SC0" in report.read_text()
     with closing(sqlite3.connect(db)) as con:
-        con.execute("update plan_run set controllable_late_cost_cents='1000'")
+        # An unrelated source counter still needs the whole-database check.
+        con.execute("update sim_shift set source_upserts=source_upserts+1")
         con.commit()
         assert facts_sha(db) == receipt["facts_sha"]
         assert main(params) == 2
+    copyfile(source, db)
+    with closing(sqlite3.connect(db)) as con, con:
+        con.execute("update plan_run set controllable_late_cost_cents='1000'")
+    # Economic corruption now fails before any standalone grade is yielded.
+    with pytest.raises(ValueError, match="UNVALIDATED_SIMULATION"):
+        facts_sha(db)
+    assert main(params) == 2
+    copyfile(source, db)
+    with closing(sqlite3.connect(db)) as con, con:
         con.execute("update perf_team_shift set stored_score='99.0' where stored_score is not null")
-        con.commit()
     assert main(params) == 2
 
 

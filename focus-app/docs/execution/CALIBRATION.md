@@ -4,7 +4,7 @@
 
 ## Admission to calibration
 
-[The simulation reader](../../tools/scoring_lab/facts.py) checks the planning source, simulation design, roster, shift calendar, plan history, independent FINAL records, inventories and goal membership in one read transaction. A standalone report accepts either recognized grading revision separately. Registered comparisons remain bound to v1. An invalid or nonrepeatable run cannot be used. The [admission regression](../../evidence/30/floor_admission/README.md) preserves the six failures found during review. Real shift observations, private retrospective pairings and supervisor ratings remain unavailable.
+[The simulation reader](../../tools/scoring_lab/facts.py) checks the planning source, simulation design, roster, shift calendar, plan history, independent FINAL records, inventories and goal membership in one read transaction. A standalone report accepts either recognized grading revision separately. Registered comparisons remain bound to v1. An invalid or nonrepeatable run cannot be used. The [admission regression](../../evidence/30/floor_admission/README.md) preserves the six failures found during review. The [additional checks](../../evidence/30/floor_integrity/README.md) reconcile execution, relief, capacity, prior assignments and exact delivery records before yielding the first grade. Approved relief requires matching external evidence. Earlier completed work remains distinct. The report can detect inconsistencies among retained facts. It cannot authenticate an arbitrary database or reconstruct every source revision. Real shift observations, private retrospective pairings and supervisor ratings remain unavailable.
 
 ## Joint work choices across the fleet
 

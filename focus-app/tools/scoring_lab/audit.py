@@ -8,12 +8,9 @@ from fractions import Fraction as F
 from focus.codec import content_sha256, strict_loads
 from focus.ids import digest_id
 from focus.validation.plan import REQUIRED_CHECKS, VALIDATOR_VERSION
+from tools.scoring_lab.history import Execution, PlanHistory, check_orphans
+from tools.scoring_lab.history import require as _require
 from tools.scoring_lab.report import plain
-
-
-def _require(ok):
-    if not ok:
-        raise ValueError("UNVALIDATED_SIMULATION")
 
 
 def _behavior(db, reduced):
@@ -322,6 +319,7 @@ def check_measurements(db, run, *, policy_sha):
     except (
         ArithmeticError,
         AttributeError,
+        sqlite3.DatabaseError,
         KeyError,
         IndexError,
         TypeError,
@@ -331,7 +329,7 @@ def check_measurements(db, run, *, policy_sha):
         raise ValueError("UNVALIDATED_SIMULATION") from None
 
 
-def _goal(db, grade):
+def _goal(db, grade, execution):
     """Rebuild one frozen goal in publication order from its executable assignments."""
     from collections import defaultdict, deque
 
@@ -346,17 +344,20 @@ def _goal(db, grade):
         units[u["phase_id"]].append(u)
     members, minutes = [], F()
     for assignment in db.execute(
-        """SELECT phase_id, line, spm, tier FROM plan_assignment
+        """SELECT assignment_id, phase_id, line, spm, tier FROM plan_assignment
             WHERE plan_id=? AND shift_id=? AND team=? ORDER BY start,assignment_id""",
         key,
     ):
+        work = execution.work.pop(assignment["assignment_id"])
         effort = F(assignment["spm"])
         if not effort:
             continue
         unit = units[assignment["phase_id"]].popleft()
         _require(effort > 0 and all(unit[k] == assignment[k] for k in ("line", "spm", "tier")))
+        execution.bind(unit, work)
         minutes += effort
         members.append(unit["unit_id"])
+    execution.complete()
     _require(not any(units.values()) and minutes == F(strict_loads(grade["stored"])["B0"]))
     # A team with no work may have a lazily generated neutral goal.
     if members or grade["frozen"] is not None:
@@ -368,7 +369,7 @@ def _goal(db, grade):
 def _measurements(db, run, policy_sha):
     from focus.data.fullscale_fixture import FleetSpec
     from focus.sim.runner import _identity
-    from tools.scoring_lab.facts import control_policies
+    from tools.scoring_lab.facts import _team_rows, control_policies, simulation_policy
 
     planning = control_policies().planning
     _require(run["policy_id"] == planning.policy_id and policy_sha == planning.semantic_sha)
@@ -429,16 +430,19 @@ def _measurements(db, run, policy_sha):
         and len(plans) == db.execute("SELECT count(*) FROM plan_validation").fetchone()[0]
     )
     previous = {}
-    finalized = {s["shift_id"]: s["start"] for s in shifts}
+    calendar = {s["shift_id"]: s for s in shifts}
+    history = PlanHistory(db, run, planning, fleet)
+    policy = simulation_policy(run["policy_sha"])
     for p in plans:
-        _require(p["finalized_at"] == finalized[p["shift_id"]])
+        _require(p["finalized_at"] == calendar[p["shift_id"]]["start"])
         coverage = _final(p, planning, previous, fleet.release_lead_days is not None)
         _inventory(db, p, coverage, fleet)
+        history.check(db, p, calendar[p["shift_id"]], coverage)
     # Include empty goals, QA and every obligated unit. A missing unit must
     # not improve a pooled score by quietly shrinking the denominator.
     grades = list(
         db.execute("""SELECT t.team,t.shift_id,t.policy_sha,t.archetype,t.goal_id,t.plan_id,
-          t.stored,g.b0,g.membership_sha,g.goal_id AS frozen
+          t.stored,t.worked_minutes,t.oos_starts,g.b0,g.membership_sha,g.goal_id AS frozen
          FROM perf_team_shift t JOIN plan_run p USING(plan_id,shift_id)
          LEFT JOIN plan_goal g USING(goal_id,team,shift_id,plan_id)
          WHERE p.purpose='EXECUTABLE'""")
@@ -450,6 +454,7 @@ def _measurements(db, run, policy_sha):
         and {(g["team"], g["shift_id"]) for g in grades}
         == {(t, s["shift_id"]) for t in teams for s in shifts}
     )
+    check_orphans(db)
     for grade in grades:
         # GoalRegistry materializes an empty neutral goal lazily.
         _require(
@@ -457,7 +462,10 @@ def _measurements(db, run, policy_sha):
             and grade["policy_sha"] == run["policy_sha"]
             and grade["archetype"] == teams[grade["team"]]
         )
-        _goal(db, grade)
+        execution = Execution(
+            db, grade, calendar[grade["shift_id"]], policy, assignments.get(grade["team"], {})
+        )
+        _goal(db, grade, execution)
     total, matched = db.execute("""SELECT count(*),count(u.unit_id) FROM perf_team_shift t
          JOIN plan_goal_unit g USING(goal_id)
          LEFT JOIN perf_unit u ON u.goal_id=g.goal_id AND u.unit_id=g.unit_id
@@ -472,6 +480,11 @@ def _measurements(db, run, policy_sha):
         SELECT 1 FROM perf_team_shift t LEFT JOIN escaped e USING(team,shift_id)
         WHERE t.defect_escapes IS NOT coalesce(e.n,0) LIMIT 1""").fetchone()
     )
+    # Check the entire grade series on the same read snapshot before the
+    # caller can consume a prefix. Streaming twice bounds memory to one team.
+    for row in _team_rows(db, run["scope"], policy):
+        _require(row.stored_status in {"demonstration", "neutral"})
+        _require(row.harm.output_spm == row.stored["Cp"] + row.stored["U"])
     return {
         "records": plans,
         "plans": len(plans),
