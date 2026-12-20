@@ -201,9 +201,21 @@ def _interrupted(flow, result):
     return {"plan_id": accepted.id, "acceptance_sha": sha256(canonical_bytes(accepted)).hexdigest()}
 
 
-def _proof(flow, purpose, receipts, counts):
+def _proof(flow, purpose, receipts, counts, *, prior=None):
     """Check the four distinct, durable validation receipts and signed lineage."""
     plans = flow.services.repositories.plans
+    version = 1 if prior is None else 2
+    if prior is not None:
+        _require(set(prior) == set(PURPOSES))
+        old = prior[purpose]
+        accepted = publication_store.accepted_plan(plans, flow.scope, old["plan_id"])
+        _require(
+            accepted.purpose == purpose
+            and sha256(canonical_bytes(accepted)).hexdigest() == old["acceptance"]
+            and publication_store.finalization(plans, flow.scope, purpose, accepted.id)
+            == (1, datetime.fromisoformat(old["finalized_at_utc"])),
+            "PRIOR_PUBLICATION_CHANGED",
+        )
     suffix = purpose.lower()
     source = receipts["acquire_admit"]
     solved = receipts["schedule_" + suffix]
@@ -238,8 +250,8 @@ def _proof(flow, purpose, receipts, counts):
         and projected["verified"] is True
         and signed["current"] is True
         and plan.projection_manifest_sha == signed["manifest_sha"] == projected["rehashed_sha"]
-        and signed["head_version"] == 1
-        and finalized == (1, datetime.fromisoformat(signed["finalized_at_utc"])),
+        and signed["head_version"] == version
+        and finalized == (version, datetime.fromisoformat(signed["finalized_at_utc"])),
         "BENCHMARK_PUBLICATION_MISMATCH",
     )
     if purpose == "EXECUTABLE":
@@ -294,15 +306,29 @@ def _proof(flow, purpose, receipts, counts):
     return proofs, sha256(canonical_bytes(plan)).hexdigest()
 
 
-def _frozen(flow, receipts):
+def current_goals(frozen, prior=None):
+    """Require every expected finalize, including the exact prior executable when advancing."""
+    ordered = sorted(frozen, key=lambda item: item[0].version)
+    versions = [record.version for record, _ in ordered]
+    _require(versions == ([1] if prior is None else [1, 2]), "FROZEN_GOALS_MISSING")
+    if prior is not None:
+        record, _ = ordered[0]
+        _require(
+            record.plan_id == prior["EXECUTABLE"]["plan_id"]
+            and record.receipt["goals_sha"] == prior["EXECUTABLE"]["goals_sha"],
+            "PRIOR_GOALS_CHANGED",
+        )
+    return ordered[-1]
+
+
+def _frozen(flow, receipts, *, prior=None):
     # Re-read the signed goal history, including exact membership, as of the
     # finalize stamp. Never infer the frozen target from later assignments.
     signed = receipts[_SIGN]
     stamp = datetime.fromisoformat(signed["finalized_at_utc"])
     store = flow.services.repositories.plans.store
     frozen = tuple(finalized_goals(store, flow.scope, stamp))
-    _require(len(frozen) == 1, "FROZEN_GOALS_MISSING")
-    record, goals = frozen[0]
+    record, goals = current_goals(frozen, prior)
     _require(
         record.plan_id == signed["plan_id"]
         and record.source == receipts["acquire_admit"]["source_run_id"]
@@ -322,7 +348,7 @@ def _frozen(flow, receipts):
     }
 
 
-def _audit(flow, counts):
+def _audit(flow, counts, *, prior=None):
     report = flow.store.status(flow.scope, flow.pid)
     steps = flow.steps()
     _, receipts = index_receipts(flow.services, flow.request, steps)
@@ -339,14 +365,14 @@ def _audit(flow, counts):
     proofs = {}
     acceptance = {}
     for purpose in PURPOSES:
-        proofs[purpose], acceptance[purpose] = _proof(flow, purpose, receipts, counts)
+        proofs[purpose], acceptance[purpose] = _proof(flow, purpose, receipts, counts, prior=prior)
     # The emitted event payloads, acceptance signatures and all step versions
     # must stay byte-for-byte stable after resubmitting the original key.
     return {
         "report": report,
         "receipts": receipts,
         "acceptance": acceptance,
-        "frozen": _frozen(flow, receipts),
+        "frozen": _frozen(flow, receipts, prior=prior),
         "validation": proofs,
         "outbox_sha": content_sha256(sorted((e.key, e.topic, strict_loads(e.payload)) for e in events)),
     }

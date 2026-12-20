@@ -451,7 +451,7 @@ def _check_objective(solved, counts, purpose):
     )
 
 
-def _check_dated(sample, expected_shortages):
+def _check_dated(sample, expected_shortages, *, verified_complete=0):
     """All visible work must have a conditional forecast. Delivery dates never authorize dispatch."""
     receipts = sample["receipts"]
     source = receipts["acquire_admit"]
@@ -460,21 +460,27 @@ def _check_dated(sample, expected_shortages):
     forecast = receipts["schedule_forecast"]
     objective = forecast["objective"]
     counts = sample["fleet_counts"]
+    dispositions = {"CONDITIONAL": counts["open_jobs"]}
+    if verified_complete:
+        dispositions["VERIFIED_COMPLETE"] = verified_complete
     _require(
-        shortages == expected_shortages
+        _integer(verified_complete)
+        and counts["open_jobs"] + verified_complete == counts["all_jobs"]
+        and shortages == expected_shortages
         and shortages["status"] == "ROWS"
         and _integer(shortages["rows"], 1)
         and not source["readiness_gaps"].get("PART_RELEASE_UNKNOWN")
         and not executable["objective"]["unplanned_open_jobs_by_reason"].get("PART_RELEASE_UNKNOWN")
         and not executable["dispositions"].get("CONDITIONAL")
-        and forecast["dispositions"] == {"CONDITIONAL": counts["open_jobs"]}
+        and forecast["dispositions"] == dispositions
         and not objective["unplanned_open_jobs_by_reason"]
         and objective["unplanned_open_jobs"] == objective["finish_unknown"] == 0
         and objective["finish_conditional"] == objective["cost_known"] == counts["aircraft"]
     )
 
 
-def _check_plan(sample, purpose, cfg):
+def _check_plan(sample, purpose, cfg, *, expected_mode="FULL_SOLVE", expected_version=1):
+    _require(expected_mode in ("FULL_SOLVE", "REPAIR") and expected_version in (1, 2))
     suffix = purpose.lower()
     receipts = sample["receipts"]
     counts = sample["fleet_counts"]
@@ -489,7 +495,7 @@ def _check_plan(sample, purpose, cfg):
         solved["status"] == "ok"
         and solved["purpose"] == purpose
         and solved["global_optimality_proven"] is False
-        and solved["mode_ran"] == "FULL_SOLVE"
+        and solved["mode_ran"] == expected_mode
         and solved["source_run_id"] == source["source_run_id"]
         and solved["snapshot_id"] == source["snapshot_id"]
         and solved["jobs"]
@@ -504,7 +510,7 @@ def _check_plan(sample, purpose, cfg):
         and staged["status"] == "READBACK"
         and staged["content_sha"] == validated["content_sha"] == signed["content_sha"]
         and signed["current"] is True
-        and signed["head_version"] == 1
+        and signed["head_version"] == expected_version
         and signed["plan_id"] == projected["plan_id"] == sample["report"][suffix + "_plan_id"]
         and signed["manifest_sha"] == projected["manifest_sha"] == projected["rehashed_sha"]
         and projected["verified"] is True

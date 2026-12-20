@@ -74,7 +74,7 @@ def _sql_board_rows(store, scope, pid, shift, manifest_sha):
     return _plain(_without_nulls({"PlanAssignment": actions.values(), "PlanCrewMember": crew}))
 
 
-def check_dispatch(services, report, receipts):
+def check_dispatch(services, report, receipts, *, prior=None):
     """App credentials only. Retain no raw assignments or names in the receipt."""
     cfg = services.settings
     _require(cfg.mode == "fixture" and cfg.role == "app", "DISPOSABLE_REPLICA_REQUIRED")
@@ -106,7 +106,9 @@ def check_dispatch(services, report, receipts):
         "BOARD_CREW_MISSING",
     )
     stamp = datetime.fromisoformat(signed["finalized_at_utc"])
-    ((record, goals),) = finalized_goals(plans.store, scope, stamp)
+    from tools.benchmark_cycle import current_goals
+
+    record, goals = current_goals(finalized_goals(plans.store, scope, stamp), prior)
     (goal,) = (g for g in goals if g.team == TEAM and g.shift_id == shift)
     _require(
         record.plan_id == signed["plan_id"] == pid
