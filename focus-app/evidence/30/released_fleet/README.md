@@ -21,7 +21,9 @@ The [lower and upper bounds and stress run](../scale_recheck/README.md#released-
 
 ## First primary SQL trial
 
-[The clean 258fffd pipeline attempt](sql-258fffd.failure.json) missed the lead gate before the acquisition step finished. The first sample stopped at 900.109 seconds. The outer command took 936.180 seconds including 34.302 seconds of replica setup. Neither duration is a display observation. There was no scheduler dispatch, validation, signing or browser result. The 20-minute window and both speed ratios remain unmeasured.
+Under [A-100](../shift_refresh/README.md) this is an initial build. Its timeout supplies no normal pre-shift verdict. Initial-load, file-only and recovery times remain in their own categories.
+
+[The clean 258fffd pipeline attempt](sql-258fffd.failure.json) hit the original diagnostic guard before the acquisition step finished. The first sample stopped at 900.109 seconds. The outer command took 936.180 seconds including 34.302 seconds of replica setup. Neither duration is a display observation. There was no scheduler dispatch, validation, signing or browser result. The 20-minute window and both speed ratios remain unmeasured.
 
 The source worker reached 2,394 MiB RSS. All 35 snapshot reporting tables acknowledged writes, totaling 1,702,212 rows and 956,079,256 JSON parameter bytes. Storage took 517.562 s, including 434.249 s of projection writes. Driver calls within those writes totaled 376.392 s. The largest contributors were edges (166.371 s), phases (59.605 s), role demands (57.640 s), jobs (57.174 s) and pool members (48.067 s). The uploaded snapshot was another 122,571,999 compressed bytes. These nested times do not add to independent intervals. Acknowledgments cannot substitute for independent committed readback.
 
@@ -148,7 +150,7 @@ PYTHONHASHSEED=1 python -m evidence.30.released_fleet.profile_input
 python -m pytest -q evidence/30/released_fleet/test_results.py
 ```
 
-For a longer diagnostic, increase the worker limit and retain the original failed attempt. The 900-second objective stays fixed. Replace `--template` with `--released-jobs 135000` for a full-size paired study and set work bounds, search budget and outer timeout appropriate to the host. A deadline-selected schedule, mismatched decision or incomplete run disqualifies the comparison. Each study requires at least 13 fresh acquisitions and both scheduling purposes. For the released workloads, a completed measurement can still be marked diagnostic only. Baseline creation, regression checks and comparisons across engines reject nonrepeatable searches in either purpose, including any of the three SQL samples.
+For a longer diagnostic, increase the worker limit and retain the original failed attempt. The 900-second objective applies to a normal pre-shift cycle. Replace `--template` with `--released-jobs 135000` for a full-size paired study and set work bounds, search budget and outer timeout appropriate to the host. A deadline-selected schedule, mismatched decision or incomplete run disqualifies the comparison. Each study requires at least 13 fresh acquisitions and both scheduling purposes. For the released workloads, a completed measurement can still be marked diagnostic only. Baseline creation, regression checks and comparisons across engines reject nonrepeatable searches in either purpose, including any of the three SQL samples.
 
 To measure consecutive shifts with a new private simulation database, run
 
@@ -166,7 +168,7 @@ Use the [source contract](../../../../docs/reference/09_DATA_SOURCES.md) and [Or
 
 ## Extended SQL observation design
 
-[Run one cold sample](run_extended.sh) on a fresh disposable SQL Server 2022 database with `bash evidence/30/released_fleet/run_extended.sh "$out/primary-extended"` from a clean `focus-app/` checkout. Use the locked environment with the optional native wheel and local Chromium. This test measures the time beyond the first failure. Its 14,400-second outer guard limits the life of the isolated measurement. Keep the original 30-second search budgets, upper limits of 400 moves and 20 repairs, lease settings, 900-second lead target and 20-minute operating window. Retain the first 900.109-second failure. Never treat an expired search, unfinished trial or unverified display as a successful control.
+[Run one cold sample](run_extended.sh) on a fresh disposable SQL Server 2022 database with `bash evidence/30/released_fleet/run_extended.sh "$out/primary-extended"` from a clean `focus-app/` checkout. Use the locked environment with the optional native wheel and local Chromium. This test measures the time beyond the first failure. Its 14,400-second outer guard limits the life of the isolated measurement. Keep the original 30-second search budgets, upper limits of 400 moves and 20 repairs, lease settings, separate 900-second normal-cycle lead target and 20-minute operating window. This initial build cannot qualify a normal cycle. Retain the first 900.109-second failure. Never treat an expired search, unfinished trial or unverified display as a successful control.
 
 The [observer](extended.py) calls the ordinary isolated cycle on all 135,000 jobs. The [source](observe_source.py) counts the 46 feed receipts after their normal write. Pin only the fixture scope suffix across fresh restores to keep economics comparable. Dedicated SQL login creation remains random. The [browser observer](../board_time/compare.py) measures visible rows. The [timeline](../pull_to_display/timeline.py) starts both displays at the earlier of first pull or cutoff. Setup creates the synthetic origin before either event. Report setup separately. Available disk is sampled on progress events and reflects other work on this host.
 

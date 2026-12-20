@@ -102,7 +102,7 @@ def _projection(plan, worker, status):
     }
 
 
-def persist(plans, worker, run, plan, check, at, *, snapshot, purpose, audit_only=False):
+def persist(plans, worker, run, plan, check, at, *, snapshot, purpose, audit_only=False, _capture=None):
     """Persist only retained paths and FINAL. Verify both stored byte streams."""
     pairs = [(*entry, "PATH") for entry in run.retained] + [(plan, check, "FINAL")]
     # Verify the entire batch's lineage before the first insert.
@@ -140,11 +140,18 @@ def persist(plans, worker, run, plan, check, at, *, snapshot, purpose, audit_onl
             )
         ):
             raise SchedulingError("VALIDATION_LINEAGE_MISMATCH")
-    for candidate, result, _ in pairs:
-        # Reuse the bounded validator encoder. Only buffer the current CND payload.
-        with BytesIO() as stream:
-            sha, full_sha = _hashes(candidate, payload_stream=stream, limit=plans.limit)
-            raw = Payload(stream.getvalue())
+    for candidate, result, kind in pairs:
+        cached = None
+        if _capture is not None and not audit_only and kind == "FINAL":
+            cached = _capture.take(worker, candidate, result, snapshot, purpose, plans.limit)
+        if cached is None:
+            with BytesIO() as stream:
+                sha, full_sha = _hashes(candidate, payload_stream=stream, limit=plans.limit)
+                raw = Payload(stream.getvalue())
+        else:
+            sha, full_sha, data = cached
+            raw = Payload(data)
+            del data, cached
         if sha != candidate.sha or sha != raw.content_sha or result.content_sha != full_sha:
             raise SchedulingError("CANDIDATE_HASH_MISMATCH")
         scope = worker.scope_key
@@ -157,7 +164,22 @@ def persist(plans, worker, run, plan, check, at, *, snapshot, purpose, audit_onl
             raise SchedulingError("VALIDATION_READBACK_FAILED")
 
 
-def execute_worker(services, worker):
+def execute_worker(services, worker, *, _capture_limit=None):
+    """The isolated fixture trial is available only to a direct in-process caller."""
+    if _capture_limit is None:
+        return _execute_worker(services, worker, None)
+    if services.settings.mode != "fixture":
+        raise SchedulingError("FIXTURE_MODE_REQUIRED")
+    from focus.engine.final_capture import FinalCapture
+
+    capture = FinalCapture(worker, _capture_limit)
+    try:
+        return _execute_worker(services, worker, capture)
+    finally:
+        capture.close()
+
+
+def _execute_worker(services, worker, capture):
     cfg, policies, repos = services.settings, services.policies, services.repositories
     if (
         cfg.role != "app"
@@ -249,6 +271,7 @@ def execute_worker(services, worker):
         requested_mode=options.get("planning"),
         created_at=created,
         audit=audit,
+        _capture=capture,
         worker_run_id=worker.run_id,
         grading_policy=policies.grading,
         budget=budget,
@@ -274,6 +297,7 @@ def execute_worker(services, worker):
         max(created, services.clock.now()),
         snapshot=snap,
         purpose=purpose,
+        _capture=capture,
     )
     result = {
         **plan.receipt,

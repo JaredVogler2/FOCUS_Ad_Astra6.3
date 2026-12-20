@@ -1,5 +1,7 @@
 # Fleet scale and performance engineering
 
+**Normal pre-shift timing** runs from the earlier of first pull or cutoff through the first verified lead board. The target is 900 seconds. [Initial construction, exceptional recovery and the delivery forecast](shift_refresh/README.md) are timed separately. The 20-minute operating window remains a separate check. The full-size normal cycle is unverified.
+
 **In progress · Synthetic data only · December 20, 2026**
 
 Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900 seconds and the [CS722 risk view](https://focus-ad-astra.vercel.app/#risk) for workload and forecast coverage.

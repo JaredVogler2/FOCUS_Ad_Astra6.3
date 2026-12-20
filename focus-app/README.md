@@ -1,5 +1,7 @@
 # FOCUS with Gridiron
 
+**Normal pre-shift timing** runs from the earlier of first pull or cutoff through the first verified lead board. The target is 900 seconds. [Initial construction, exceptional recovery and the delivery forecast](evidence/30/shift_refresh/README.md) are timed separately. The 20-minute operating window remains a separate check. The full-size normal cycle is unverified.
+
 FOCUS is being built to plan all open aircraft work across shared resources before each shift and compare actual work with the accepted plan. [Progress](docs/execution/PROGRESS.md) and the [stage register](docs/execution/STATUS.json) distinguish tested features from planned ones.
 
 **[Benchmark the released fleet](evidence/30/released_fleet/README.md)** across 50 synthetic aircraft. Start at 135,000 released jobs including rework. Compare 120,000, 150,000 and 200,000 using the same admission and validation rules. The experimental scheduler remains off by default.
@@ -330,7 +332,7 @@ The [GitLab file](.gitlab-ci.yml) runs verification jobs only. An optional `sql_
 
 ## Technical optimization and performance
 
-See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The engineering target is **900 seconds** from the earlier of first pull or cutoff until an authorized user sees the accepted plan. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
+See the [application-wide comparison](../README.md#technical-optimization-and-performance) for elapsed time, CPU, encoded size, peak memory and the checks that protected scheduling and grading decisions. The normal pre-shift target is **900 seconds** from the earlier of first pull or cutoff until an authorized lead can use the verified board. One run starts 20 minutes before each shift. Counting only the scheduler would omit the largest measured costs on the released-work fixture.
 
 ### One pre-shift cycle and one performance grade
 

@@ -655,7 +655,7 @@ def solve(ctx, *, created_at=None, incumbent_id=None, **options):
     return _finalize(optimizer, optimizer.run(), created_at, incumbent_id)
 
 
-def _finalize(optimizer, run, created_at, incumbent_id=None):
+def _finalize(optimizer, run, created_at, incumbent_id=None, *, _capture=None):
     ctx = optimizer.ctx
     defense = optimizer.defense
     if defense is not None:
@@ -693,6 +693,7 @@ def _finalize(optimizer, run, created_at, incumbent_id=None):
     )
     run.assembly_ms = (monotonic_ns() - started) // _MS
     started = monotonic_ns()
+    sink = _capture.start(candidate, ctx.snapshot, ctx.purpose) if _capture is not None else None
     check = validate(
         ctx.snapshot,
         ctx.policy,
@@ -702,6 +703,7 @@ def _finalize(optimizer, run, created_at, incumbent_id=None):
         required=REQUIRED_CHECKS,
         incumbent=(defense.plan or (defense if defense.head_id else None)) if defense else None,
         inp=optimizer.inp,
+        **({"_capture": sink} if sink is not None else {}),
     )
     run.final_ms = (monotonic_ns() - started) // _MS
     if check.valid and not _accepted(
@@ -713,11 +715,13 @@ def _finalize(optimizer, run, created_at, incumbent_id=None):
         policy_sha=ctx.policy.semantic_sha,
     ):
         raise SchedulingError("VALIDATION_COVERAGE_MISMATCH")
+    if sink is not None:
+        sink.bind(check)
     return run, candidate, check
 
 
-def _verified(optimizer, run, created_at, audit=None, *, probe=False):
-    result = _finalize(optimizer, run, created_at)
+def _verified(optimizer, run, created_at, audit=None, *, probe=False, _capture=None):
+    result = _finalize(optimizer, run, created_at, _capture=None if probe else _capture)
     _, candidate, check = result
     if audit is not None and (probe or not check.valid):
         # The worker must retain FINAL evidence even if this plan is discarded.
@@ -748,6 +752,7 @@ def run_plan(
     budget=None,
     created_at=None,
     audit=None,
+    _capture=None,
     **options,
 ):
     """Select a mode for one scope and one purpose. Never change the accepted head."""
@@ -812,13 +817,18 @@ def run_plan(
             if attempted.stop_reason == "CANCELLED":
                 raise SchedulingError("CANCELLED")
             if not automatic_comparison:
-                return (*_verified(optimizer, attempted, created_at, audit), decision)
+                return (
+                    *_verified(optimizer, attempted, created_at, audit, _capture=_capture),
+                    decision,
+                )
             _verified(optimizer, attempted, created_at, audit, probe=True)
             comparison = (
                 planning.DriftInput.capture(attempted.best),
                 Fraction(attempted.first_pass_ms, 1000),
             )
         except ValueError as exc:
+            if _capture is not None:
+                _capture.close()
             # Fail closed on source or policy problems. Only a rejected alternative
             # permits another attempt on this same immutable input and head.
             code = exc.code if isinstance(exc, SchedulingError) else str(exc)
@@ -853,7 +863,7 @@ def run_plan(
         info["repair_rejection"] = rejected
     if run.stop_reason == "CANCELLED":
         raise SchedulingError("CANCELLED")
-    return (*_verified(optimizer, run, created_at, audit), decision)
+    return (*_verified(optimizer, run, created_at, audit, _capture=_capture), decision)
 
 
 def plan(ctx, services, *, purpose=None, requested_mode=None, budget=None, **options):

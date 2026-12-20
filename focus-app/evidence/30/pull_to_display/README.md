@@ -1,5 +1,7 @@
 # Pull to signed-in display
 
+**Normal pre-shift timing** runs from the earlier of first pull or cutoff through the first verified lead board. The target is 900 seconds. [Initial construction, exceptional recovery and the delivery forecast](../shift_refresh/README.md) are timed separately. The 20-minute operating window remains a separate check. The full-size normal cycle is unverified.
+
 Synthetic Stage 30 • Brief 01 • December 20, 2026 • Partial
 
 [Offline importer](timeline.py) and [rejection tests](test_timeline.py) read either the isolated single-cycle controls or a complete three-sample pipeline receipt. The original worker and signed artifacts stay untouched. Reproduce from `focus-app` with locked Python 3.12 dependencies.
