@@ -88,7 +88,8 @@ _snapshot_trial = ContextVar("snapshot_insert_trial", default=(False, False))
 def snapshot_insert_trial(*, lookahead: bool = False, adaptive_gzip: bool = False):
     """Opt in to either experiment for dense scalar snapshot inserts in this context.
 
-    Mapping inputs and explicitly compressed calls keep their original behavior.
+    Checked job bindings may use lookahead only. Other mappings and explicitly
+    compressed calls keep their original behavior.
     The caller still owns the transaction and must roll it back on any error.
     """
     if type(lookahead) is not bool or type(adaptive_gzip) is not bool:
@@ -253,6 +254,17 @@ class _ScalarRows:
     records: Iterable[tuple]
 
 
+@dataclass(frozen=True, slots=True)
+class _JobBindings:
+    """A checked snapshot job iterator. Retain every mapping conversion below."""
+
+    fields: tuple[Column, ...]
+    records: Iterable[Mapping[str, Any]]
+
+    def __iter__(self):
+        return iter(self.records)
+
+
 def _bulk_values(rows, fields, target, common_id, formatters):
     shared = common_id is not None
     if type(rows) is _ScalarRows:
@@ -404,6 +416,13 @@ def bulk_insert(
     if type(max_json_bytes) is not int or not 2 <= max_json_bytes <= 16 * 1024 * 1024:
         raise SqlError("BATCH_BYTE_LIMIT")
     fields = catalog.bulk_columns(target, columns)
+    if type(rows) is _JobBindings and (
+        columns is not None
+        or target != "focus.SnapshotJob"
+        or common_id is None
+        or fields != rows.fields
+    ):
+        raise SqlError("ROW_SHAPE_MISMATCH")
     if type(rows) is _ScalarRows and columns is not None:
         raise SqlError("ROW_SHAPE_MISMATCH")
     shared = common_id is not None
@@ -426,6 +445,8 @@ def bulk_insert(
     lookahead = adaptive = False
     if type(rows) is _ScalarRows and shared and not compressed:
         lookahead, adaptive = _snapshot_trial.get()
+    elif type(rows) is _JobBindings and not compressed:
+        lookahead, _ = _snapshot_trial.get()
     packed_statement = statement
     overhead = None
     if adaptive:

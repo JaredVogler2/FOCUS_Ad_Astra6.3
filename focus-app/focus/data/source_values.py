@@ -343,7 +343,8 @@ def row_bytes(row: Mapping) -> bytes:
 class RowHasher:
     """Hash one canonical row at a time. The query/reader owns total row order."""
 
-    def __init__(self, projection: Sequence[str]):
+    def __init__(self, projection: Sequence[str], *, emit=None):
+        self._emit = emit
         self._columns = frozenset(projection)
         if len(self._columns) != len(projection):
             raise SourceValueError("SCHEMA_DRIFT")
@@ -352,8 +353,11 @@ class RowHasher:
     def add(self, row: Mapping) -> Mapping:
         if self._columns != row.keys():
             raise SourceValueError("SCHEMA_DRIFT")
-        self._hash.update(row_bytes(row))
+        data = row_bytes(row)
+        self._hash.update(data)
         self._hash.update(b"\n")
+        if self._emit is not None:
+            self._emit(data + b"\n")
         return row
 
     def hexdigest(self) -> str:

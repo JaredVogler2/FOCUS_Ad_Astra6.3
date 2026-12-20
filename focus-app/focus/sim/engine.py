@@ -9,6 +9,7 @@ from focus.clock import FixedClock
 from focus.codec import canonical_bytes, content_sha256
 from focus.engine.commitments import incumbent_from_candidate, record_accepted_incumbent
 from focus.engine.max.optimizer.orchestrator import SchedulingError, run_plan
+from focus.engine.max.optimizer.repair import max_repairs as configured_repairs
 from focus.engine.model import EngineContext
 from focus.ids import digest_id
 from focus.performance.lifecycle import PlanHistory
@@ -235,7 +236,7 @@ def _record(con, shift, ctx, fixture, plan_id, run, candidate, check, decision, 
     )
 
 
-def schedule(con, services, snapshot, fixture, shift, purpose, planning, options):
+def schedule(con, services, snapshot, fixture, shift, purpose, planning, options, *, work_log=None):
     """A synthetic incumbent repository is isolated from the operational publication namespace."""
     ctx = EngineContext.from_snapshot(snapshot, purpose)
     try:
@@ -264,6 +265,24 @@ def schedule(con, services, snapshot, fixture, shift, purpose, planning, options
             ),
         )
         return None
+    if work_log is not None:
+        # Exclude elapsed metrics and volatile candidate/validation identifiers.
+        work_log.append(
+            {
+                "purpose": purpose,
+                "mode": decision.ran,
+                "stop": run.stop_reason,
+                "decision_digest": candidate.receipt["decision_digest"],
+                "moves": run.moves,
+                "limit": candidate.receipt["max_moves"],
+                "repairs": sum(s.candidates for s in run.stages if s.name == "delay_repair"),
+                "repair_limit": configured_repairs(ctx.policy),
+                "solver": candidate.receipt["solver"]["status"],
+                "validated": run.validated,
+                "rejected": len(run.validator_rejections),
+                "stages": [[s.name, s.candidates, s.accepted] for s in run.stages],
+            }
+        )
     accepted = from_minute(shift.start)
     plan_id = record_accepted_incumbent(
         replace(services, clock=FixedClock(accepted)), incumbent_from_candidate(ctx, candidate)

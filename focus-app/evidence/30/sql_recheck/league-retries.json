@@ -1,0 +1,62 @@
+{
+  "evidence": {
+    "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+    "files": {
+      "tests/integration/test_gridiron_evidence_sql.py": {
+        "functions": {
+          "test_sql_and_fixture_repositories_agree": {
+            "failure": 1
+          }
+        },
+        "sha256": "cba919a57f09f11e75e47afa9cfc5fa97a43865c4eef199c982cdbab6414d6aa"
+      }
+    },
+    "junit_sha256": "3ab732f04c431c64f160bc86817502f5ee5c544a4cfcb6b030d35e4c0199bb14",
+    "seconds": "49.370",
+    "synthetic": true,
+    "totals": {
+      "failure": 1
+    },
+    "version": 1
+  },
+  "roster": {
+    "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+    "files": {
+      "tests/integration/test_gridiron_setup_sql.py": {
+        "functions": {
+          "test_roster_rules_sql": {
+            "passed": 1
+          }
+        },
+        "sha256": "a2b12e4a8c90217399877d530ba6584a5ba92cf86c5a6df4da3c6893f43e890a"
+      }
+    },
+    "junit_sha256": "04b490ac5d1cb70328d4923da63805855b086c34baae7db104562b08099b50b3",
+    "seconds": "3.308",
+    "synthetic": true,
+    "totals": {
+      "passed": 1
+    },
+    "version": 1
+  },
+  "setup": {
+    "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+    "files": {
+      "tests/integration/test_gridiron_setup_sql.py": {
+        "functions": {
+          "test_roster_rules_sql": {
+            "error": 1
+          }
+        },
+        "sha256": "a2b12e4a8c90217399877d530ba6584a5ba92cf86c5a6df4da3c6893f43e890a"
+      }
+    },
+    "junit_sha256": "e78a726c434b3fbc5d0693d21ef5e02416a681d11b2a21db021ac3150264e6ce",
+    "seconds": "0.567",
+    "synthetic": true,
+    "totals": {
+      "error": 1
+    },
+    "version": 1
+  }
+}

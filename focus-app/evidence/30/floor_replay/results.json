@@ -1,0 +1,3259 @@
+{
+  "calibration": {
+    "analysis": "Simulation sensitivity only. Choosing bands requires a blinded pilot.",
+    "band_sets": {
+      "current": {
+        "flips": {
+          "changes": 18,
+          "consecutive_pairs": 25,
+          "share": {
+            "den": 25,
+            "num": 18
+          }
+        },
+        "grades": {
+          "A": 23,
+          "B": 17,
+          "C": 7,
+          "D": 3
+        },
+        "supervisors": {
+          "exact": null,
+          "paired": 0,
+          "sample_size_met": false,
+          "supervisor_counts": {},
+          "within_one": null
+        }
+      },
+      "starting_tolerances": {
+        "flips": {
+          "changes": 20,
+          "consecutive_pairs": 25,
+          "share": {
+            "den": 5,
+            "num": 4
+          }
+        },
+        "grades": {
+          "A": 18,
+          "C": 5,
+          "D": 17,
+          "F": 10
+        },
+        "supervisors": {
+          "exact": null,
+          "paired": 0,
+          "sample_size_met": false,
+          "supervisor_counts": {},
+          "within_one": null
+        }
+      }
+    },
+    "by_shift_number": {
+      "1": {
+        "team_shifts": 434,
+        "value": "85.5"
+      },
+      "2": {
+        "team_shifts": 434,
+        "value": "83.3"
+      },
+      "3": {
+        "team_shifts": 434,
+        "value": "84.8"
+      }
+    },
+    "commit": "6d7d71bbde2cf27a12ce5501f7c37d37e29b6293",
+    "cut_lead_minutes": 20,
+    "dirty": false,
+    "done_before_shift_share": {
+      "den": 72392,
+      "num": 19443
+    },
+    "grading_policy_id": "POL-f41df33290b1f3762576649845395b663f480733bbdbc4766058a64638eed4b2",
+    "grading_policy_sha": "e7de7d4a2186c76fcb38fa4e4e5ba2ddb7d39f5eadf83178a82f966671af00a3",
+    "hardware": {
+      "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "packages": {
+        "Flask": "3.1.3",
+        "Jinja2": "3.1.6",
+        "MarkupSafe": "3.0.4",
+        "PyYAML": "6.0.4",
+        "Pygments": "2.21.0",
+        "Werkzeug": "3.1.9",
+        "blinker": "1.9.0",
+        "click": "8.5.1",
+        "greenlet": "3.5.6",
+        "hypothesis": "6.173.2",
+        "iniconfig": "2.3.1",
+        "itsdangerous": "2.2.0",
+        "ortools": null,
+        "packaging": "26.4",
+        "playwright": "1.66.0",
+        "pluggy": "1.7.0",
+        "pycryptodome": null,
+        "pymssql": "2.4.7",
+        "pytest": "9.2.0",
+        "ruff": "0.17.7",
+        "sortedcontainers": "2.4.0",
+        "teradatasql": null,
+        "tzdata": "2026.6",
+        "waitress": "3.0.2"
+      },
+      "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+      "python": "3.12.14",
+      "ram_bytes": 17179869184,
+      "ram_gb": 16,
+      "vcpu": 4
+    },
+    "source": "sim",
+    "source_sha": "d1adb0e1e30582bac7a9f509ecaed75f2715732ecbcd03c9eb5b0c3ba52c446b",
+    "spread": {
+      "at_cap": 275,
+      "count": 389,
+      "highest": "100.0",
+      "lowest": "0.0",
+      "range": "100.0"
+    },
+    "stale_plans": {
+      "late": 0,
+      "share": {
+        "den": 1,
+        "num": 0
+      },
+      "with_plan": 1302
+    },
+    "status": {
+      "demonstration": 389,
+      "neutral": 913
+    },
+    "swap_watch": {
+      "possible_swap": {
+        "den": 1,
+        "num": 0
+      },
+      "possible_swap_MUST": {
+        "den": 1,
+        "num": 0
+      },
+      "share_of_D": {
+        "den": 1,
+        "num": 0
+      },
+      "share_of_Uc": null
+    },
+    "synthetic": true,
+    "team_shifts": 1302,
+    "weekly": {
+      "spread": {
+        "at_cap": 14,
+        "count": 50,
+        "highest": "100.0",
+        "lowest": "65.6",
+        "range": "34.4"
+      },
+      "team_weeks": 62
+    },
+    "weight_grid": [
+      {
+        "spread": {
+          "at_cap": 275,
+          "count": 389,
+          "highest": "100.0",
+          "lowest": "0.0",
+          "range": "100.0"
+        },
+        "weight": "0.5"
+      },
+      {
+        "spread": {
+          "at_cap": 275,
+          "count": 389,
+          "highest": "100.0",
+          "lowest": "0.0",
+          "range": "100.0"
+        },
+        "weight": "0.6"
+      },
+      {
+        "spread": {
+          "at_cap": 275,
+          "count": 389,
+          "highest": "100.0",
+          "lowest": "0.0",
+          "range": "100.0"
+        },
+        "weight": "0.7"
+      },
+      {
+        "spread": {
+          "at_cap": 275,
+          "count": 389,
+          "highest": "100.0",
+          "lowest": "0.0",
+          "range": "100.0"
+        },
+        "weight": "0.8"
+      },
+      {
+        "spread": {
+          "at_cap": 275,
+          "count": 389,
+          "highest": "100.0",
+          "lowest": "0.0",
+          "range": "100.0"
+        },
+        "weight": "0.9"
+      },
+      {
+        "spread": {
+          "at_cap": 275,
+          "count": 389,
+          "highest": "100.0",
+          "lowest": "0.0",
+          "range": "100.0"
+        },
+        "weight": "1.0"
+      }
+    ]
+  },
+  "database_sha256": [
+    "417b445a8b1fc053949b7a34d7a2e50b1bf84e2de2a9cc7038fcc24ddaedd608",
+    "417b445a8b1fc053949b7a34d7a2e50b1bf84e2de2a9cc7038fcc24ddaedd608"
+  ],
+  "events": {
+    "approved": {
+      "CAPACITY_SHORTAGE": 24,
+      "CROSS_TEAM_PREDECESSOR": 206
+    },
+    "defects": {
+      "REWORK_INJECTION": 4
+    },
+    "distinct_jobs": 974,
+    "offplan": 0,
+    "outcomes": {
+      "DONE_BEFORE_SHIFT": 380,
+      "EARNED": 840,
+      "MISSED": 425
+    },
+    "supply": {
+      "ARRIVED": 106,
+      "DATED": 39,
+      "NEW_UNDATED": 36,
+      "SLIPPED": 14,
+      "UNANNOUNCED_SLIP": 14
+    }
+  },
+  "hash_seeds": [
+    1,
+    2136
+  ],
+  "receipt": {
+    "aircraft": 50,
+    "controllable_late_cost_cents": null,
+    "days": 14,
+    "decision_digests": [
+      "8232c45b22f6f6bc7dd4c74ccb3ba3bc11b21cb6aab06919d14f0ba9128430ea",
+      "d9843b10d4c5854d709592e1ed584215d47d040a79c438cc2e1fccdb90e34d7e",
+      "49ec47f8a379bc93272bd65a311881315087406717bccf0d3c637e96bc6e7e37",
+      "465828d18d42a969b4f7cfbc64e510bc3c2fd6630c32c9d99700044ba4c301c6",
+      "1301d00b403c98fdace8a1e3a3a6c0b72ec7651a949ee81e7ade9713e6223a30",
+      "5ca0aee60979e90cfb3fbc5ad5766ac00a4f386306efc7cae91d37d3d469aa1c",
+      "3b8dcc4219a32af6ace64849b9ea56c3b2b203146e85cdbd4f92d69028abaef1",
+      "597ed16fcbfb051dccd343315b493f9a49bac836ebb06911363c4efc0e094c09",
+      "c312fd2e96b57ffa20f84e8883a610fe21b31e1dfd7dbbffc35dc50f21dd0d60",
+      "0c968f33f2ed6b6f2f8a93e541bc6f67be7d832a2a68db74731303ae6530bc74",
+      "da64f7f921175b12a902f53f2845596690e5d2b254dd7a10390b79567df5a87d",
+      "7d8f8723db315e6e5e2c727ab91551f0df98498a9adbb8222094a71a179cf2c3",
+      "044570b71d3fad4ef1785269196581c8c9c8e6969763155313f84fb036218b30",
+      "4dea4e848d4acc2f1920bdf803fa5143753436c0fc4bfe125bc3d188847e7c6b",
+      "5e0067afd22ade0d39e15296293d6cb8893b9c1564f62e5dbb296eab04a0e57e",
+      "96b72447ed056d03f15411a306273ac4fbdc3011eef2bd4aeb51a609acfa420f",
+      "f588bee87988fd9099559a0885518a22a674cb7d357c21db6f7340ee7dc3ae72",
+      "f707c7cfce2d02451bcf922ebada9e9fa6e7e3112175ac626181a92075c31e89",
+      "52a29f52b14cee122ad81e659f7ba5155833d274513e07ca1f34ae6eeddd1913",
+      "91310c23effd239c9db9c5121390a2e35867d57cd448b0e6e2f545c1dd4d0983",
+      "9df3942eeb7a13e648229f42dcd6d12fbe2ab21c82b06d10879b21d486654e77",
+      "ff5c2f04700cec6ae949040806b1aa8a1d67360e8da2ec13ba0bd5b52d91445e",
+      "8f0a34f10e5d8a957dcaca28cb2277b828f6f0990012cff43e07106250924e7c",
+      "f621d48f0dfc7c9435bbda352ac0321d8a66b8819ba04fb50f2b31a581572a2c",
+      "06554f4693462b14ea03c3166486f8e64fc136107bfcd4cebbcd4aec9fcd8ea9",
+      "e5e250f544f549e99fc8880e2a91882a0e5b3f612f2587b214d422f60d6bd407",
+      "72f2f8a5b8e1d2f6c0ca24f1cf42e4828ed07987a4e63ce0c6ca7c8c289436f1",
+      "c7b0ae0558fea9c65019c916307930b984cc467719ef4a159fb0f02ba46af616",
+      "03e2047de7dc45b9398aaba0602161958f6a9c105618669de90ef9d451d40cc6",
+      "d50df1c54794600ec44f901de3cf986cebcb1ca02418ff21c1d1d1881484bc20",
+      "15c71cf2426ad479ffc871c6a336bdabc96c3aaa0bfef9872c588ee70e234e9f",
+      "5778e0f747aa33b698aa7c22576288aaaa80a4e8f8c3d23758046a402a7ec1f5",
+      "51a2b9be936b39980e72f77fce8382b46ad5172fbc241f67549d78c29645a865",
+      "16d2d66b4c29f990a28596ab9143db3a5aba5eee23a3a9115c60dadcd364b222",
+      "149b9ac5a453e16be965fe837c27a6b6b430b5dfeccd732bcb91798e03343e11",
+      "6e8a5deb268dd3eae79e320fcde1f5802dddd66043b69444c72cd2b6ffb131d2",
+      "22cbe5e25d11b983d81f1bd67123df548fff08974c4dae50986baf4ce1173ec5",
+      "8f50892eacf6f60bd01e4b6d5d486bde685c0d871c52a45e595c1b5dcee33bd5",
+      "7e283bd601465f7ad6141229ed1147f0b1d18481bb44a27116c9b97db826e1b2",
+      "b930cc9843b118c988ff8c31d7671304349aa76d83ab6969551be2ab5cde515a",
+      "f618e64648c42931e3b8931680858d4784916a9e6f697a71eadf7de714e14866",
+      "945d6b2fb97b83a9b7a8666d0c24e3436bf82602660e587f7e09609354196e27",
+      "351c9ca8259bff132c07159a302060d1c9de03f0ab4dacc4a2cede04ba896b62",
+      "7722286333ef03f0009e51f67e481123145fa63e40eabdd9a461316899be9034",
+      "79d2aa8645e61e74a47a1d3850f51ed9ffeaba4874e39f0b5ee53f041dea2afc",
+      "3dba551744fbea835af61272b0ec307c1d878604a0337d69f86e41ea131da0ad",
+      "231c3452c16cac937cb435d01218c8dd7b47accb07d840951e3e8e0f6f493b30",
+      "d0c6998e8e7878258262bb87169293fb10b8eac0ec0f1d2c552e105aacdcd205",
+      "770a18c51eb58eff3050e3b9482eeb32359377ba47f4674ef4e910543dba0a6f",
+      "d8319933330a9da489235fa4895201a9f1dbb619f367b92cbd61ec2cdb3eea45",
+      "2fa0f3807223b3f35e31c1d82eacc9c4ceea437b8214a0af3505b5d204f7054e",
+      "8aab0a45f1adbe085987e8bdf783639d645475cbbe0e857c8f49770c5250ff4e",
+      "8ee089a9959e3eb9903628038f5235030650d110e64c5c36ad952f82295af1ba",
+      "bbb070db426bf38d5f378fd3ad2672d9ae4da404c18aee132484072bb32f662c",
+      "9e99de2142f3e015f23bc440bc4828f6e7a5c31b30ecafd41e4b25b7bd8c1229",
+      "4e1051576d13e335a0f4546b54e29c4b82fff37825cf136750bb6f18a291f7b1",
+      "c7de6ab62eb9edc327065d0e25933aa15b442f50ea520a40bb6b620296faa358",
+      "7629c8a973ba288fc8f566aded7e0782f246a4d7c9035cdbfc39e34eff54755a",
+      "51517a284bd4923f52b78b3993fe847c85fc5f6903a9b7d99b4b499e915ba4f7",
+      "5e440fcc5779bf444ea084a54215a05af7cb97e4907e774bb5efe5a95eda5ac6",
+      "e6f2229d9ac5fdc3b3954cdddd1778412aa8cbcc61e9903839188606e0a2fb26",
+      "19cdb23ea8d7723336270cd33e71f51c718433f1aa2db3ea951df631f400db65",
+      "115f8880b7e00a240a482a21ccc9b1ff6652a0e0ee22103137ed39151007b175",
+      "cbf5a5d49a7adb8740f31f0c144714fbecff385a9418c3211a92542aa9088930",
+      "936894ed409bff387157d71f52cec6ec3258ff1bf2ce003039c1e5b7395998b6",
+      "389f9f47b52310f4d87efad7fb4fae8639bfb960325438425cd6f643d6682e6e",
+      "305d3184cad97f80b73eb5a3147eabc55295a6308504013b84736b3dd6f6e60a",
+      "b4b677f60e3ec705e39ef883da60d2e9a5315a7b59714f0ee6d7a106b3bbf5da",
+      "fd7c076a33404567706ae90415bb93008a64c5ae10cde82eaaffad65ee8fe0c7",
+      "1c5735fd8d154ca722904790be0c42af701603cefa0f6896621fcf8c8f04138d",
+      "4d993280709ff997ccbc235c8e9082c21d0a33b00e2d1340fde1482e432db84d",
+      "68eaaff7cea9e554d008ffeca834b0568b07f6d326a9911ef77b1a4683c7c1ad",
+      "24549edf59f7d079d7e73e6ff92b8d42b0ceb3d843d10bb806287ebecf6c1cb9",
+      "d3a2fa270858ca9728fade6730f3698c698495b4e10766f54daff39853e45dbf",
+      "28b2b9be3e8063ad52c8ed68e196f92da2ec615f3a4558c343c28fd21603bbd2",
+      "4100fde58370c968483aa6154e5033dae808dfbd4c99100a263a7813e08b6530",
+      "547f6392b89fae804a39fc007c9c1f3833f8b749db806dbc4588de8bb35c79fb",
+      "7842319172c80c5067c53b94bade7923cc0866fbbb8821b3b1c0efb9f6f6d0a9",
+      "d6726fa71d085a46d8c1302345ef7660d9230350dabcea82fb38c53bd0478816",
+      "de701f7ffa475d16f668b6418ae37b724e191a6f19b7586f674824090ca45c32",
+      "0e6a7542f9989177ba67b4893d2c1a30ba85c70288741b54d582e8471431abce",
+      "fc2957f4eed719edcbb06a411bed07ea334a379a5d51590c044118a2c0b12ded",
+      "45bc30ca7582df5e0949f4f367be59f3a0606e9812a63b8b59ba4a4a4a8aa02a",
+      "6536fa311174d4eade0393c3c072355118b5e51974ce182c965c07599e12b0ec"
+    ],
+    "disruptions": {},
+    "fleet_seed": 2601027,
+    "invalid_plans": 0,
+    "optimizer_clock": "MONOTONIC",
+    "planning": "auto",
+    "planning_policy_sha": "632cbba60565bea856d166b912e199bcb1ca6de807977a1fbded61ddfe60c7da",
+    "policy_sha": "e7de7d4a2186c76fcb38fa4e4e5ba2ddb7d39f5eadf83178a82f966671af00a3",
+    "profile": {
+      "fleet": {
+        "aircraft": 50,
+        "baseline_tasks": 16,
+        "cs722_profile": true,
+        "first_line": 1201,
+        "horizon_days": 70,
+        "late_part_percent": 20,
+        "mode": "owner",
+        "open_rework_percent": 30,
+        "release_lead_days": 30,
+        "rework_tasks": 8,
+        "seed": 2601027,
+        "staffing": "demand",
+        "team_count": null,
+        "utilization": "9/10"
+      },
+      "floor": {
+        "dating": 0.4,
+        "defect_found": 0.0,
+        "deviation": 0.05,
+        "duration_sigma": 0.15,
+        "idle_threshold_minutes": 120,
+        "kit_shortage": 0.003,
+        "late_absence": 0.01,
+        "new_undated": 0.02,
+        "oos_discretionary_share": 0.6,
+        "oos_work": 0.15,
+        "part_slip": 0.15,
+        "planned_absence": 0.03,
+        "pull_ahead": 0.35,
+        "pull_horizon_minutes": 600,
+        "qa_reject": 0.04,
+        "unannounced_slip": 0.5,
+        "upstream_defect": 0.35
+      },
+      "max_moves": 0,
+      "max_repairs": 0,
+      "traits_enabled": false
+    },
+    "purposes": [
+      "EXECUTABLE",
+      "FORECAST"
+    ],
+    "release_window": [
+      {
+        "active_aircraft": 50,
+        "census_jobs": 750,
+        "local_cut_date": "2026-10-26",
+        "new_floor_rework": 0,
+        "released_baseline": 672,
+        "released_rework": 78,
+        "shift_id": "DEMO:2026-10-26:S1",
+        "source_baseline": 672,
+        "source_jobs": 750,
+        "source_open": 750,
+        "source_rework": 78
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 751,
+        "local_cut_date": "2026-10-26",
+        "new_floor_rework": 1,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-26:S2",
+        "source_baseline": 672,
+        "source_jobs": 751,
+        "source_open": 668,
+        "source_rework": 79
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 752,
+        "local_cut_date": "2026-10-26",
+        "new_floor_rework": 1,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-26:S3",
+        "source_baseline": 672,
+        "source_jobs": 752,
+        "source_open": 658,
+        "source_rework": 80
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 785,
+        "local_cut_date": "2026-10-27",
+        "new_floor_rework": 1,
+        "released_baseline": 20,
+        "released_rework": 12,
+        "shift_id": "DEMO:2026-10-27:S1",
+        "source_baseline": 692,
+        "source_jobs": 785,
+        "source_open": 651,
+        "source_rework": 93
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 785,
+        "local_cut_date": "2026-10-27",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-27:S2",
+        "source_baseline": 692,
+        "source_jobs": 785,
+        "source_open": 631,
+        "source_rework": 93
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 785,
+        "local_cut_date": "2026-10-27",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-27:S3",
+        "source_baseline": 692,
+        "source_jobs": 785,
+        "source_open": 606,
+        "source_rework": 93
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 813,
+        "local_cut_date": "2026-10-28",
+        "new_floor_rework": 0,
+        "released_baseline": 16,
+        "released_rework": 12,
+        "shift_id": "DEMO:2026-10-28:S1",
+        "source_baseline": 708,
+        "source_jobs": 813,
+        "source_open": 622,
+        "source_rework": 105
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 813,
+        "local_cut_date": "2026-10-28",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-28:S2",
+        "source_baseline": 708,
+        "source_jobs": 813,
+        "source_open": 603,
+        "source_rework": 105
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 813,
+        "local_cut_date": "2026-10-28",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-28:S3",
+        "source_baseline": 708,
+        "source_jobs": 813,
+        "source_open": 591,
+        "source_rework": 105
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 825,
+        "local_cut_date": "2026-10-29",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 12,
+        "shift_id": "DEMO:2026-10-29:S1",
+        "source_baseline": 708,
+        "source_jobs": 825,
+        "source_open": 581,
+        "source_rework": 117
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 825,
+        "local_cut_date": "2026-10-29",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-29:S2",
+        "source_baseline": 708,
+        "source_jobs": 825,
+        "source_open": 559,
+        "source_rework": 117
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 825,
+        "local_cut_date": "2026-10-29",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-29:S3",
+        "source_baseline": 708,
+        "source_jobs": 825,
+        "source_open": 542,
+        "source_rework": 117
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 836,
+        "local_cut_date": "2026-10-30",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 11,
+        "shift_id": "DEMO:2026-10-30:S1",
+        "source_baseline": 708,
+        "source_jobs": 836,
+        "source_open": 534,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 50,
+        "census_jobs": 836,
+        "local_cut_date": "2026-10-30",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-30:S2",
+        "source_baseline": 708,
+        "source_jobs": 836,
+        "source_open": 521,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 49,
+        "census_jobs": 812,
+        "local_cut_date": "2026-10-30",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-30:S3",
+        "source_baseline": 708,
+        "source_jobs": 836,
+        "source_open": 511,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 49,
+        "census_jobs": 828,
+        "local_cut_date": "2026-10-31",
+        "new_floor_rework": 0,
+        "released_baseline": 16,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-31:S1",
+        "source_baseline": 724,
+        "source_jobs": 852,
+        "source_open": 520,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 49,
+        "census_jobs": 828,
+        "local_cut_date": "2026-10-31",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-31:S2",
+        "source_baseline": 724,
+        "source_jobs": 852,
+        "source_open": 520,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 49,
+        "census_jobs": 828,
+        "local_cut_date": "2026-10-31",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-10-31:S3",
+        "source_baseline": 724,
+        "source_jobs": 852,
+        "source_open": 520,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 49,
+        "census_jobs": 840,
+        "local_cut_date": "2026-11-01",
+        "new_floor_rework": 0,
+        "released_baseline": 12,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-01:S1",
+        "source_baseline": 736,
+        "source_jobs": 864,
+        "source_open": 532,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 49,
+        "census_jobs": 840,
+        "local_cut_date": "2026-11-01",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-01:S2",
+        "source_baseline": 736,
+        "source_jobs": 864,
+        "source_open": 532,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 49,
+        "census_jobs": 840,
+        "local_cut_date": "2026-11-01",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-01:S3",
+        "source_baseline": 736,
+        "source_jobs": 864,
+        "source_open": 532,
+        "source_rework": 128
+      },
+      {
+        "active_aircraft": 45,
+        "census_jobs": 769,
+        "local_cut_date": "2026-11-02",
+        "new_floor_rework": 0,
+        "released_baseline": 16,
+        "released_rework": 11,
+        "shift_id": "DEMO:2026-11-02:S1",
+        "source_baseline": 752,
+        "source_jobs": 891,
+        "source_open": 514,
+        "source_rework": 139
+      },
+      {
+        "active_aircraft": 45,
+        "census_jobs": 770,
+        "local_cut_date": "2026-11-02",
+        "new_floor_rework": 1,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-02:S2",
+        "source_baseline": 752,
+        "source_jobs": 892,
+        "source_open": 502,
+        "source_rework": 140
+      },
+      {
+        "active_aircraft": 45,
+        "census_jobs": 770,
+        "local_cut_date": "2026-11-02",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-02:S3",
+        "source_baseline": 752,
+        "source_jobs": 892,
+        "source_open": 497,
+        "source_rework": 140
+      },
+      {
+        "active_aircraft": 45,
+        "census_jobs": 790,
+        "local_cut_date": "2026-11-03",
+        "new_floor_rework": 0,
+        "released_baseline": 8,
+        "released_rework": 12,
+        "shift_id": "DEMO:2026-11-03:S1",
+        "source_baseline": 760,
+        "source_jobs": 912,
+        "source_open": 505,
+        "source_rework": 152
+      },
+      {
+        "active_aircraft": 45,
+        "census_jobs": 790,
+        "local_cut_date": "2026-11-03",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-03:S2",
+        "source_baseline": 760,
+        "source_jobs": 912,
+        "source_open": 488,
+        "source_rework": 152
+      },
+      {
+        "active_aircraft": 42,
+        "census_jobs": 718,
+        "local_cut_date": "2026-11-03",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-03:S3",
+        "source_baseline": 760,
+        "source_jobs": 912,
+        "source_open": 477,
+        "source_rework": 152
+      },
+      {
+        "active_aircraft": 42,
+        "census_jobs": 742,
+        "local_cut_date": "2026-11-04",
+        "new_floor_rework": 0,
+        "released_baseline": 12,
+        "released_rework": 12,
+        "shift_id": "DEMO:2026-11-04:S1",
+        "source_baseline": 772,
+        "source_jobs": 936,
+        "source_open": 492,
+        "source_rework": 164
+      },
+      {
+        "active_aircraft": 42,
+        "census_jobs": 742,
+        "local_cut_date": "2026-11-04",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-04:S2",
+        "source_baseline": 772,
+        "source_jobs": 936,
+        "source_open": 480,
+        "source_rework": 164
+      },
+      {
+        "active_aircraft": 42,
+        "census_jobs": 742,
+        "local_cut_date": "2026-11-04",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-04:S3",
+        "source_baseline": 772,
+        "source_jobs": 936,
+        "source_open": 480,
+        "source_rework": 164
+      },
+      {
+        "active_aircraft": 41,
+        "census_jobs": 729,
+        "local_cut_date": "2026-11-05",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 11,
+        "shift_id": "DEMO:2026-11-05:S1",
+        "source_baseline": 772,
+        "source_jobs": 947,
+        "source_open": 469,
+        "source_rework": 175
+      },
+      {
+        "active_aircraft": 41,
+        "census_jobs": 729,
+        "local_cut_date": "2026-11-05",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-05:S2",
+        "source_baseline": 772,
+        "source_jobs": 947,
+        "source_open": 458,
+        "source_rework": 175
+      },
+      {
+        "active_aircraft": 41,
+        "census_jobs": 729,
+        "local_cut_date": "2026-11-05",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-05:S3",
+        "source_baseline": 772,
+        "source_jobs": 947,
+        "source_open": 452,
+        "source_rework": 175
+      },
+      {
+        "active_aircraft": 40,
+        "census_jobs": 716,
+        "local_cut_date": "2026-11-06",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 11,
+        "shift_id": "DEMO:2026-11-06:S1",
+        "source_baseline": 772,
+        "source_jobs": 958,
+        "source_open": 439,
+        "source_rework": 186
+      },
+      {
+        "active_aircraft": 39,
+        "census_jobs": 692,
+        "local_cut_date": "2026-11-06",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-06:S2",
+        "source_baseline": 772,
+        "source_jobs": 958,
+        "source_open": 427,
+        "source_rework": 186
+      },
+      {
+        "active_aircraft": 39,
+        "census_jobs": 692,
+        "local_cut_date": "2026-11-06",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-06:S3",
+        "source_baseline": 772,
+        "source_jobs": 958,
+        "source_open": 415,
+        "source_rework": 186
+      },
+      {
+        "active_aircraft": 38,
+        "census_jobs": 676,
+        "local_cut_date": "2026-11-07",
+        "new_floor_rework": 0,
+        "released_baseline": 8,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-07:S1",
+        "source_baseline": 780,
+        "source_jobs": 966,
+        "source_open": 420,
+        "source_rework": 186
+      },
+      {
+        "active_aircraft": 38,
+        "census_jobs": 676,
+        "local_cut_date": "2026-11-07",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-07:S2",
+        "source_baseline": 780,
+        "source_jobs": 966,
+        "source_open": 420,
+        "source_rework": 186
+      },
+      {
+        "active_aircraft": 38,
+        "census_jobs": 676,
+        "local_cut_date": "2026-11-07",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-07:S3",
+        "source_baseline": 780,
+        "source_jobs": 966,
+        "source_open": 420,
+        "source_rework": 186
+      },
+      {
+        "active_aircraft": 38,
+        "census_jobs": 684,
+        "local_cut_date": "2026-11-08",
+        "new_floor_rework": 0,
+        "released_baseline": 8,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-08:S1",
+        "source_baseline": 788,
+        "source_jobs": 974,
+        "source_open": 428,
+        "source_rework": 186
+      },
+      {
+        "active_aircraft": 38,
+        "census_jobs": 684,
+        "local_cut_date": "2026-11-08",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-08:S2",
+        "source_baseline": 788,
+        "source_jobs": 974,
+        "source_open": 428,
+        "source_rework": 186
+      },
+      {
+        "active_aircraft": 38,
+        "census_jobs": 684,
+        "local_cut_date": "2026-11-08",
+        "new_floor_rework": 0,
+        "released_baseline": 0,
+        "released_rework": 0,
+        "shift_id": "DEMO:2026-11-08:S3",
+        "source_baseline": 788,
+        "source_jobs": 974,
+        "source_open": 428,
+        "source_rework": 186
+      }
+    ],
+    "repeatable": true,
+    "run_id": "e29903bfff17b8251eac0de0e0e14b450b92a78e73b107bf1a0b395c5921dab7",
+    "seed": 2601027,
+    "shift_times": "SIMULATED",
+    "shifts": 42,
+    "status": "COMPLETE",
+    "status_label": "DEMONSTRATION",
+    "synthetic": true,
+    "traits": {},
+    "twin_pair_id": null
+  },
+  "shifts": [
+    {
+      "EXECUTABLE": {
+        "assignments": 860,
+        "commitments": {},
+        "dispositions": {
+          "BLOCKED": 251,
+          "SCHEDULED": 499
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 15,
+        "priced_penalty_cents": "0",
+        "unknown": 35
+      },
+      "FORECAST": {
+        "assignments": 1099,
+        "commitments": {},
+        "dispositions": {
+          "BLOCKED": 33,
+          "CONDITIONAL": 717
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "FULL_SOLVE",
+        "priced": 46,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 4
+      },
+      "shift": "DEMO:2026-10-26:S1",
+      "source_removals": 0,
+      "source_upserts": 14348
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 531,
+        "commitments": {
+          "COMPLETED": 95,
+          "KEPT": 53,
+          "MERGED": 36,
+          "OUT_OF_HORIZON": 491,
+          "UNSAFE": 185
+        },
+        "dispositions": {
+          "BLOCKED": 208,
+          "DEFERRED": 167,
+          "SCHEDULED": 293,
+          "VERIFIED_COMPLETE": 83
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 12,
+        "priced_penalty_cents": "0",
+        "unknown": 38
+      },
+      "FORECAST": {
+        "assignments": 618,
+        "commitments": {
+          "COMPLETED": 98,
+          "KEPT": 34,
+          "MERGED": 26,
+          "OUT_OF_HORIZON": 679,
+          "UNSAFE": 262
+        },
+        "dispositions": {
+          "BLOCKED": 40,
+          "CONDITIONAL": 379,
+          "DEFERRED": 249,
+          "VERIFIED_COMPLETE": 83
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 30,
+        "priced_penalty_cents": "0",
+        "unknown": 20
+      },
+      "shift": "DEMO:2026-10-26:S2",
+      "source_removals": 12,
+      "source_upserts": 527
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 733,
+        "commitments": {
+          "COMPLETED": 12,
+          "KEPT": 27,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 463,
+          "UNSAFE": 21
+        },
+        "dispositions": {
+          "BLOCKED": 208,
+          "DEFERRED": 38,
+          "SCHEDULED": 412,
+          "VERIFIED_COMPLETE": 94
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 12,
+        "priced_penalty_cents": "0",
+        "unknown": 38
+      },
+      "FORECAST": {
+        "assignments": 947,
+        "commitments": {
+          "COMPLETED": 4,
+          "KEPT": 27,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 575,
+          "UNSAFE": 5
+        },
+        "dispositions": {
+          "BLOCKED": 27,
+          "CONDITIONAL": 591,
+          "DEFERRED": 40,
+          "VERIFIED_COMPLETE": 94
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 43,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 7
+      },
+      "shift": "DEMO:2026-10-26:S3",
+      "source_removals": 0,
+      "source_upserts": 339
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 570,
+        "commitments": {
+          "COMPLETED": 14,
+          "CREW_CHANGED": 4,
+          "KEPT": 53,
+          "MERGED": 23,
+          "OUT_OF_HORIZON": 459,
+          "UNSAFE": 146
+        },
+        "dispositions": {
+          "BLOCKED": 225,
+          "DEFERRED": 108,
+          "SCHEDULED": 318,
+          "VERIFIED_COMPLETE": 134
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 10,
+        "priced_penalty_cents": "0",
+        "unknown": 40
+      },
+      "FORECAST": {
+        "assignments": 701,
+        "commitments": {
+          "COMPLETED": 14,
+          "CREW_CHANGED": 6,
+          "KEPT": 87,
+          "MERGED": 21,
+          "MOVED": 1,
+          "OUT_OF_HORIZON": 644,
+          "UNSAFE": 140
+        },
+        "dispositions": {
+          "BLOCKED": 27,
+          "CONDITIONAL": 435,
+          "DEFERRED": 189,
+          "VERIFIED_COMPLETE": 134
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "FULL_SOLVE",
+        "priced": 31,
+        "priced_penalty_cents": "74164861/9",
+        "unknown": 19
+      },
+      "shift": "DEMO:2026-10-27:S1",
+      "source_removals": 29,
+      "source_upserts": 606
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 658,
+        "commitments": {
+          "COMPLETED": 42,
+          "KEPT": 28,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 449,
+          "UNSAFE": 44
+        },
+        "dispositions": {
+          "BLOCKED": 203,
+          "DEFERRED": 51,
+          "SCHEDULED": 377,
+          "VERIFIED_COMPLETE": 154
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 11,
+        "priced_penalty_cents": "0",
+        "unknown": 39
+      },
+      "FORECAST": {
+        "assignments": 774,
+        "commitments": {
+          "COMPLETED": 27,
+          "KEPT": 32,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 569,
+          "UNSAFE": 65
+        },
+        "dispositions": {
+          "BLOCKED": 23,
+          "CONDITIONAL": 492,
+          "DEFERRED": 116,
+          "VERIFIED_COMPLETE": 154
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "REPAIR",
+        "priced": 37,
+        "priced_penalty_cents": "74164861/9",
+        "unknown": 13
+      },
+      "shift": "DEMO:2026-10-27:S2",
+      "source_removals": 2,
+      "source_upserts": 363
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 566,
+        "commitments": {
+          "COMPLETED": 44,
+          "KEPT": 30,
+          "MERGED": 16,
+          "OUT_OF_HORIZON": 477,
+          "UNSAFE": 91
+        },
+        "dispositions": {
+          "BLOCKED": 203,
+          "DEFERRED": 81,
+          "SCHEDULED": 322,
+          "VERIFIED_COMPLETE": 179
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 10,
+        "priced_penalty_cents": "0",
+        "unknown": 40
+      },
+      "FORECAST": {
+        "assignments": 748,
+        "commitments": {
+          "COMPLETED": 19,
+          "KEPT": 31,
+          "MERGED": 14,
+          "OUT_OF_HORIZON": 637,
+          "UNSAFE": 73
+        },
+        "dispositions": {
+          "BLOCKED": 23,
+          "CONDITIONAL": 482,
+          "DEFERRED": 101,
+          "VERIFIED_COMPLETE": 179
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 39,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 11
+      },
+      "shift": "DEMO:2026-10-27:S3",
+      "source_removals": 0,
+      "source_upserts": 360
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 618,
+        "commitments": {
+          "COMPLETED": 14,
+          "KEPT": 29,
+          "MERGED": 13,
+          "OUT_OF_HORIZON": 441,
+          "UNSAFE": 61
+        },
+        "dispositions": {
+          "BLOCKED": 216,
+          "DEFERRED": 44,
+          "SCHEDULED": 362,
+          "VERIFIED_COMPLETE": 191
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 12,
+        "priced_penalty_cents": "0",
+        "unknown": 38
+      },
+      "FORECAST": {
+        "assignments": 804,
+        "commitments": {
+          "COMPLETED": 15,
+          "CREW_CHANGED": 1,
+          "KEPT": 34,
+          "MERGED": 13,
+          "OUT_OF_HORIZON": 582,
+          "UNSAFE": 93
+        },
+        "dispositions": {
+          "BLOCKED": 8,
+          "CONDITIONAL": 521,
+          "DEFERRED": 93,
+          "VERIFIED_COMPLETE": 191
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "FULL_SOLVE",
+        "priced": 38,
+        "priced_penalty_cents": "74164861/9",
+        "unknown": 12
+      },
+      "shift": "DEMO:2026-10-28:S1",
+      "source_removals": 25,
+      "source_upserts": 520
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 551,
+        "commitments": {
+          "COMPLETED": 26,
+          "KEPT": 29,
+          "MERGED": 13,
+          "OUT_OF_HORIZON": 461,
+          "UNSAFE": 89
+        },
+        "dispositions": {
+          "BLOCKED": 190,
+          "DEFERRED": 94,
+          "SCHEDULED": 319,
+          "VERIFIED_COMPLETE": 210
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 11,
+        "priced_penalty_cents": "0",
+        "unknown": 39
+      },
+      "FORECAST": {
+        "assignments": 721,
+        "commitments": {
+          "COMPLETED": 13,
+          "KEPT": 54,
+          "MERGED": 14,
+          "OUT_OF_HORIZON": 631,
+          "UNSAFE": 92
+        },
+        "dispositions": {
+          "BLOCKED": 8,
+          "CONDITIONAL": 469,
+          "DEFERRED": 126,
+          "VERIFIED_COMPLETE": 210
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "REPAIR",
+        "priced": 37,
+        "priced_penalty_cents": "74164861/9",
+        "unknown": 13
+      },
+      "shift": "DEMO:2026-10-28:S2",
+      "source_removals": 10,
+      "source_upserts": 356
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 621,
+        "commitments": {
+          "COMPLETED": 19,
+          "KEPT": 30,
+          "MERGED": 12,
+          "OUT_OF_HORIZON": 445,
+          "UNSAFE": 45
+        },
+        "dispositions": {
+          "BLOCKED": 198,
+          "DEFERRED": 35,
+          "SCHEDULED": 358,
+          "VERIFIED_COMPLETE": 222
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 13,
+        "priced_penalty_cents": "0",
+        "unknown": 37
+      },
+      "FORECAST": {
+        "assignments": 815,
+        "commitments": {
+          "COMPLETED": 11,
+          "KEPT": 53,
+          "MERGED": 10,
+          "OUT_OF_HORIZON": 599,
+          "UNSAFE": 48
+        },
+        "dispositions": {
+          "BLOCKED": 13,
+          "CONDITIONAL": 527,
+          "DEFERRED": 51,
+          "VERIFIED_COMPLETE": 222
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 42,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 8
+      },
+      "shift": "DEMO:2026-10-28:S3",
+      "source_removals": 0,
+      "source_upserts": 336
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 506,
+        "commitments": {
+          "COMPLETED": 22,
+          "KEPT": 13,
+          "MERGED": 16,
+          "OUT_OF_HORIZON": 462,
+          "UNSAFE": 96
+        },
+        "dispositions": {
+          "BLOCKED": 206,
+          "DEFERRED": 88,
+          "SCHEDULED": 287,
+          "VERIFIED_COMPLETE": 244
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 10,
+        "priced_penalty_cents": "0",
+        "unknown": 40
+      },
+      "FORECAST": {
+        "assignments": 673,
+        "commitments": {
+          "COMPLETED": 14,
+          "KEPT": 27,
+          "MERGED": 16,
+          "OUT_OF_HORIZON": 641,
+          "UNSAFE": 106
+        },
+        "dispositions": {
+          "BLOCKED": 19,
+          "CONDITIONAL": 429,
+          "DEFERRED": 133,
+          "VERIFIED_COMPLETE": 244
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "FULL_SOLVE",
+        "priced": 34,
+        "priced_penalty_cents": "74164861/9",
+        "unknown": 16
+      },
+      "shift": "DEMO:2026-10-29:S1",
+      "source_removals": 28,
+      "source_upserts": 448
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 560,
+        "commitments": {
+          "COMPLETED": 42,
+          "KEPT": 13,
+          "MERGED": 5,
+          "OUT_OF_HORIZON": 424,
+          "UNSAFE": 22
+        },
+        "dispositions": {
+          "BLOCKED": 197,
+          "DEFERRED": 37,
+          "SCHEDULED": 325,
+          "VERIFIED_COMPLETE": 266
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 12,
+        "priced_penalty_cents": "0",
+        "unknown": 38
+      },
+      "FORECAST": {
+        "assignments": 685,
+        "commitments": {
+          "COMPLETED": 23,
+          "KEPT": 28,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 574,
+          "UNSAFE": 40
+        },
+        "dispositions": {
+          "BLOCKED": 40,
+          "CONDITIONAL": 442,
+          "DEFERRED": 77,
+          "VERIFIED_COMPLETE": 266
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 37,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 13
+      },
+      "shift": "DEMO:2026-10-29:S2",
+      "source_removals": 11,
+      "source_upserts": 363
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 496,
+        "commitments": {
+          "COMPLETED": 26,
+          "KEPT": 15,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 456,
+          "UNSAFE": 56
+        },
+        "dispositions": {
+          "BLOCKED": 202,
+          "DEFERRED": 54,
+          "SCHEDULED": 286,
+          "VERIFIED_COMPLETE": 283
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 10,
+        "priced_penalty_cents": "0",
+        "unknown": 40
+      },
+      "FORECAST": {
+        "assignments": 683,
+        "commitments": {
+          "COMPLETED": 9,
+          "KEPT": 22,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 591,
+          "UNSAFE": 55
+        },
+        "dispositions": {
+          "BLOCKED": 28,
+          "CONDITIONAL": 447,
+          "DEFERRED": 67,
+          "VERIFIED_COMPLETE": 283
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "REPAIR",
+        "priced": 39,
+        "priced_penalty_cents": "74164861/9",
+        "unknown": 11
+      },
+      "shift": "DEMO:2026-10-29:S3",
+      "source_removals": 0,
+      "source_upserts": 345
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 515,
+        "commitments": {
+          "COMPLETED": 27,
+          "MERGED": 3,
+          "OUT_OF_HORIZON": 427,
+          "UNSAFE": 29
+        },
+        "dispositions": {
+          "BLOCKED": 210,
+          "DEFERRED": 32,
+          "SCHEDULED": 292,
+          "VERIFIED_COMPLETE": 302
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 10,
+        "priced_penalty_cents": "0",
+        "unknown": 40
+      },
+      "FORECAST": {
+        "assignments": 684,
+        "commitments": {
+          "COMPLETED": 9,
+          "KEPT": 17,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 598,
+          "UNSAFE": 45
+        },
+        "dispositions": {
+          "BLOCKED": 30,
+          "CONDITIONAL": 444,
+          "DEFERRED": 60,
+          "VERIFIED_COMPLETE": 302
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "FULL_SOLVE",
+        "priced": 39,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 11
+      },
+      "shift": "DEMO:2026-10-30:S1",
+      "source_removals": 21,
+      "source_upserts": 447
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 438,
+        "commitments": {
+          "COMPLETED": 20,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 441,
+          "UNSAFE": 48
+        },
+        "dispositions": {
+          "BLOCKED": 204,
+          "DEFERRED": 64,
+          "SCHEDULED": 253,
+          "VERIFIED_COMPLETE": 315
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 41
+      },
+      "FORECAST": {
+        "assignments": 598,
+        "commitments": {
+          "COMPLETED": 20,
+          "KEPT": 13,
+          "MERGED": 4,
+          "OUT_OF_HORIZON": 599,
+          "UNSAFE": 48
+        },
+        "dispositions": {
+          "BLOCKED": 20,
+          "CONDITIONAL": 387,
+          "DEFERRED": 114,
+          "VERIFIED_COMPLETE": 315
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "REPAIR",
+        "priced": 32,
+        "priced_penalty_cents": "74164861/9",
+        "unknown": 18
+      },
+      "shift": "DEMO:2026-10-30:S2",
+      "source_removals": 5,
+      "source_upserts": 349
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 516,
+        "commitments": {
+          "COMPLETED": 7,
+          "MERGED": 1,
+          "OUT_OF_HORIZON": 420,
+          "UNSAFE": 10
+        },
+        "dispositions": {
+          "BLOCKED": 204,
+          "DEFERRED": 13,
+          "SCHEDULED": 294,
+          "VERIFIED_COMPLETE": 301
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 40
+      },
+      "FORECAST": {
+        "assignments": 737,
+        "commitments": {
+          "COMPLETED": 1,
+          "KEPT": 11,
+          "MERGED": 1,
+          "OUT_OF_HORIZON": 575,
+          "UNSAFE": 10
+        },
+        "dispositions": {
+          "BLOCKED": 11,
+          "CONDITIONAL": 487,
+          "DEFERRED": 13,
+          "VERIFIED_COMPLETE": 301
+        },
+        "fleet_penalty_cents": null,
+        "late": 4,
+        "mode": "REPAIR",
+        "priced": 46,
+        "priced_penalty_cents": "255640093/11",
+        "unknown": 3
+      },
+      "shift": "DEMO:2026-10-30:S3",
+      "source_removals": 0,
+      "source_upserts": 326
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 439,
+        "commitments": {
+          "COMPLETED": 9,
+          "KEPT": 20,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 415,
+          "UNSAFE": 55
+        },
+        "dispositions": {
+          "BLOCKED": 216,
+          "DEFERRED": 54,
+          "SCHEDULED": 250,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 8,
+        "priced_penalty_cents": "0",
+        "unknown": 41
+      },
+      "FORECAST": {
+        "assignments": 654,
+        "commitments": {
+          "COMPLETED": 8,
+          "KEPT": 54,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 602,
+          "UNSAFE": 55
+        },
+        "dispositions": {
+          "BLOCKED": 15,
+          "CONDITIONAL": 433,
+          "DEFERRED": 72,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 4,
+        "mode": "FULL_SOLVE",
+        "priced": 41,
+        "priced_penalty_cents": "255640093/11",
+        "unknown": 8
+      },
+      "shift": "DEMO:2026-10-31:S1",
+      "source_removals": 28,
+      "source_upserts": 417
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 564,
+        "commitments": {
+          "KEPT": 30,
+          "MERGED": 3,
+          "OUT_OF_HORIZON": 406
+        },
+        "dispositions": {
+          "BLOCKED": 178,
+          "SCHEDULED": 342,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 15,
+        "priced_penalty_cents": "23566493725/1584",
+        "unknown": 34
+      },
+      "FORECAST": {
+        "assignments": 754,
+        "commitments": {
+          "KEPT": 58,
+          "MERGED": 4,
+          "OUT_OF_HORIZON": 585,
+          "UNSAFE": 7
+        },
+        "dispositions": {
+          "BLOCKED": 7,
+          "CONDITIONAL": 502,
+          "DEFERRED": 11,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 3,
+        "mode": "REPAIR",
+        "priced": 44,
+        "priced_penalty_cents": "1484947366/99",
+        "unknown": 5
+      },
+      "shift": "DEMO:2026-10-31:S2",
+      "source_removals": 22,
+      "source_upserts": 314
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 564,
+        "commitments": {
+          "KEPT": 111,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 445
+        },
+        "dispositions": {
+          "BLOCKED": 178,
+          "SCHEDULED": 342,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 15,
+        "priced_penalty_cents": "23566493725/1584",
+        "unknown": 34
+      },
+      "FORECAST": {
+        "assignments": 763,
+        "commitments": {
+          "KEPT": 112,
+          "MERGED": 9,
+          "OUT_OF_HORIZON": 633
+        },
+        "dispositions": {
+          "BLOCKED": 9,
+          "CONDITIONAL": 511,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 4,
+        "mode": "REPAIR",
+        "priced": 47,
+        "priced_penalty_cents": "255640093/11",
+        "unknown": 2
+      },
+      "shift": "DEMO:2026-10-31:S3",
+      "source_removals": 0,
+      "source_upserts": 306
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 573,
+        "commitments": {
+          "CREW_CHANGED": 1,
+          "KEPT": 141,
+          "MERGED": 12,
+          "OUT_OF_HORIZON": 410
+        },
+        "dispositions": {
+          "BLOCKED": 182,
+          "SCHEDULED": 350,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "FULL_SOLVE",
+        "priced": 15,
+        "priced_penalty_cents": "23566493725/1584",
+        "unknown": 34
+      },
+      "FORECAST": {
+        "assignments": 776,
+        "commitments": {
+          "CREW_CHANGED": 3,
+          "KEPT": 140,
+          "MERGED": 13,
+          "OUT_OF_HORIZON": 607
+        },
+        "dispositions": {
+          "BLOCKED": 9,
+          "CONDITIONAL": 523,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 4,
+        "mode": "FULL_SOLVE",
+        "priced": 47,
+        "priced_penalty_cents": "255640093/11",
+        "unknown": 2
+      },
+      "shift": "DEMO:2026-11-01:S1",
+      "source_removals": 22,
+      "source_upserts": 396
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 602,
+        "commitments": {
+          "KEPT": 142,
+          "MERGED": 12,
+          "OUT_OF_HORIZON": 419
+        },
+        "dispositions": {
+          "BLOCKED": 162,
+          "SCHEDULED": 370,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 16,
+        "priced_penalty_cents": "23566493725/1584",
+        "unknown": 33
+      },
+      "FORECAST": {
+        "assignments": 766,
+        "commitments": {
+          "KEPT": 142,
+          "MERGED": 13,
+          "OUT_OF_HORIZON": 620,
+          "UNSAFE": 1
+        },
+        "dispositions": {
+          "BLOCKED": 9,
+          "CONDITIONAL": 514,
+          "DEFERRED": 9,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 4,
+        "mode": "REPAIR",
+        "priced": 46,
+        "priced_penalty_cents": "255640093/11",
+        "unknown": 3
+      },
+      "shift": "DEMO:2026-11-01:S2",
+      "source_removals": 4,
+      "source_upserts": 305
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 590,
+        "commitments": {
+          "KEPT": 140,
+          "MERGED": 12,
+          "OUT_OF_HORIZON": 448,
+          "UNSAFE": 2
+        },
+        "dispositions": {
+          "BLOCKED": 172,
+          "SCHEDULED": 360,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 16,
+        "priced_penalty_cents": "23566493725/1584",
+        "unknown": 33
+      },
+      "FORECAST": {
+        "assignments": 760,
+        "commitments": {
+          "KEPT": 140,
+          "MERGED": 13,
+          "OUT_OF_HORIZON": 611,
+          "UNSAFE": 2
+        },
+        "dispositions": {
+          "BLOCKED": 23,
+          "CONDITIONAL": 509,
+          "VERIFIED_COMPLETE": 308
+        },
+        "fleet_penalty_cents": null,
+        "late": 3,
+        "mode": "REPAIR",
+        "priced": 45,
+        "priced_penalty_cents": "1484947366/99",
+        "unknown": 4
+      },
+      "shift": "DEMO:2026-11-01:S3",
+      "source_removals": 0,
+      "source_upserts": 308
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 475,
+        "commitments": {
+          "COMPLETED": 32,
+          "KEPT": 41,
+          "MERGED": 13,
+          "MOVED": 1,
+          "OUT_OF_HORIZON": 420,
+          "UNSAFE": 52
+        },
+        "dispositions": {
+          "BLOCKED": 179,
+          "DEFERRED": 46,
+          "SCHEDULED": 289,
+          "VERIFIED_COMPLETE": 255
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 10,
+        "priced_penalty_cents": "0",
+        "unknown": 35
+      },
+      "FORECAST": {
+        "assignments": 646,
+        "commitments": {
+          "COMPLETED": 35,
+          "KEPT": 55,
+          "MERGED": 12,
+          "MOVED": 1,
+          "OUT_OF_HORIZON": 579,
+          "UNSAFE": 49
+        },
+        "dispositions": {
+          "BLOCKED": 24,
+          "CONDITIONAL": 437,
+          "DEFERRED": 53,
+          "VERIFIED_COMPLETE": 255
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "FULL_SOLVE",
+        "priced": 37,
+        "priced_penalty_cents": "5838307/48",
+        "unknown": 8
+      },
+      "shift": "DEMO:2026-11-02:S1",
+      "source_removals": 34,
+      "source_upserts": 576
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 496,
+        "commitments": {
+          "COMPLETED": 16,
+          "KEPT": 38,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 411,
+          "UNSAFE": 4
+        },
+        "dispositions": {
+          "BLOCKED": 183,
+          "DEFERRED": 22,
+          "SCHEDULED": 297,
+          "VERIFIED_COMPLETE": 268
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 11,
+        "priced_penalty_cents": "0",
+        "unknown": 34
+      },
+      "FORECAST": {
+        "assignments": 663,
+        "commitments": {
+          "COMPLETED": 17,
+          "KEPT": 48,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 566,
+          "UNSAFE": 8
+        },
+        "dispositions": {
+          "BLOCKED": 30,
+          "CONDITIONAL": 442,
+          "DEFERRED": 30,
+          "VERIFIED_COMPLETE": 268
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "REPAIR",
+        "priced": 38,
+        "priced_penalty_cents": "5838307/48",
+        "unknown": 7
+      },
+      "shift": "DEMO:2026-11-02:S2",
+      "source_removals": 1,
+      "source_upserts": 350
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 488,
+        "commitments": {
+          "COMPLETED": 5,
+          "KEPT": 38,
+          "MERGED": 9,
+          "OUT_OF_HORIZON": 422,
+          "UNSAFE": 22
+        },
+        "dispositions": {
+          "BLOCKED": 183,
+          "DEFERRED": 19,
+          "SCHEDULED": 295,
+          "VERIFIED_COMPLETE": 273
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 11,
+        "priced_penalty_cents": "0",
+        "unknown": 34
+      },
+      "FORECAST": {
+        "assignments": 679,
+        "commitments": {
+          "COMPLETED": 2,
+          "KEPT": 48,
+          "MERGED": 9,
+          "OUT_OF_HORIZON": 582,
+          "UNSAFE": 22
+        },
+        "dispositions": {
+          "CONDITIONAL": 463,
+          "DEFERRED": 34,
+          "VERIFIED_COMPLETE": 273
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 42,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 3
+      },
+      "shift": "DEMO:2026-11-02:S3",
+      "source_removals": 0,
+      "source_upserts": 319
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 466,
+        "commitments": {
+          "COMPLETED": 13,
+          "KEPT": 37,
+          "MERGED": 11,
+          "OUT_OF_HORIZON": 385,
+          "UNSAFE": 38
+        },
+        "dispositions": {
+          "BLOCKED": 191,
+          "DEFERRED": 35,
+          "SCHEDULED": 279,
+          "VERIFIED_COMPLETE": 285
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 10,
+        "priced_penalty_cents": "0",
+        "unknown": 35
+      },
+      "FORECAST": {
+        "assignments": 659,
+        "commitments": {
+          "COMPLETED": 13,
+          "CREW_CHANGED": 1,
+          "KEPT": 52,
+          "MERGED": 11,
+          "OUT_OF_HORIZON": 560,
+          "UNSAFE": 38
+        },
+        "dispositions": {
+          "CONDITIONAL": 446,
+          "DEFERRED": 59,
+          "VERIFIED_COMPLETE": 285
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "FULL_SOLVE",
+        "priced": 40,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 5
+      },
+      "shift": "DEMO:2026-11-03:S1",
+      "source_removals": 35,
+      "source_upserts": 477
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 474,
+        "commitments": {
+          "COMPLETED": 35,
+          "KEPT": 37,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 384,
+          "UNSAFE": 4
+        },
+        "dispositions": {
+          "BLOCKED": 171,
+          "DEFERRED": 22,
+          "SCHEDULED": 295,
+          "VERIFIED_COMPLETE": 302
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 12,
+        "priced_penalty_cents": "0",
+        "unknown": 33
+      },
+      "FORECAST": {
+        "assignments": 660,
+        "commitments": {
+          "COMPLETED": 35,
+          "KEPT": 54,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 560,
+          "UNSAFE": 4
+        },
+        "dispositions": {
+          "BLOCKED": 7,
+          "CONDITIONAL": 455,
+          "DEFERRED": 26,
+          "VERIFIED_COMPLETE": 302
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 41,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 4
+      },
+      "shift": "DEMO:2026-11-03:S2",
+      "source_removals": 11,
+      "source_upserts": 350
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 465,
+        "commitments": {
+          "COMPLETED": 7,
+          "KEPT": 38,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 399,
+          "UNSAFE": 22
+        },
+        "dispositions": {
+          "BLOCKED": 179,
+          "DEFERRED": 14,
+          "SCHEDULED": 284,
+          "VERIFIED_COMPLETE": 241
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 33
+      },
+      "FORECAST": {
+        "assignments": 635,
+        "commitments": {
+          "COMPLETED": 7,
+          "KEPT": 40,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 585,
+          "UNSAFE": 20
+        },
+        "dispositions": {
+          "BLOCKED": 24,
+          "CONDITIONAL": 429,
+          "DEFERRED": 24,
+          "VERIFIED_COMPLETE": 241
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "REPAIR",
+        "priced": 36,
+        "priced_penalty_cents": "5838307/48",
+        "unknown": 6
+      },
+      "shift": "DEMO:2026-11-03:S3",
+      "source_removals": 0,
+      "source_upserts": 331
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 442,
+        "commitments": {
+          "COMPLETED": 10,
+          "CREW_CHANGED": 1,
+          "KEPT": 48,
+          "MERGED": 12,
+          "OUT_OF_HORIZON": 359,
+          "UNSAFE": 31
+        },
+        "dispositions": {
+          "BLOCKED": 202,
+          "DEFERRED": 22,
+          "SCHEDULED": 268,
+          "VERIFIED_COMPLETE": 250
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 7,
+        "priced_penalty_cents": "0",
+        "unknown": 35
+      },
+      "FORECAST": {
+        "assignments": 630,
+        "commitments": {
+          "COMPLETED": 10,
+          "CREW_CHANGED": 1,
+          "KEPT": 56,
+          "MERGED": 13,
+          "OUT_OF_HORIZON": 514,
+          "UNSAFE": 37
+        },
+        "dispositions": {
+          "BLOCKED": 29,
+          "CONDITIONAL": 425,
+          "DEFERRED": 38,
+          "VERIFIED_COMPLETE": 250
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "FULL_SOLVE",
+        "priced": 32,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 10
+      },
+      "shift": "DEMO:2026-11-04:S1",
+      "source_removals": 29,
+      "source_upserts": 493
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 429,
+        "commitments": {
+          "COMPLETED": 25,
+          "KEPT": 49,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 357,
+          "UNSAFE": 5
+        },
+        "dispositions": {
+          "BLOCKED": 195,
+          "DEFERRED": 20,
+          "SCHEDULED": 265,
+          "VERIFIED_COMPLETE": 262
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 8,
+        "priced_penalty_cents": "0",
+        "unknown": 34
+      },
+      "FORECAST": {
+        "assignments": 636,
+        "commitments": {
+          "COMPLETED": 24,
+          "KEPT": 58,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 537,
+          "UNSAFE": 4
+        },
+        "dispositions": {
+          "BLOCKED": 17,
+          "CONDITIONAL": 440,
+          "DEFERRED": 23,
+          "VERIFIED_COMPLETE": 262
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 37,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 5
+      },
+      "shift": "DEMO:2026-11-04:S2",
+      "source_removals": 3,
+      "source_upserts": 340
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 453,
+        "commitments": {
+          "KEPT": 49,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 367,
+          "UNSAFE": 6
+        },
+        "dispositions": {
+          "BLOCKED": 195,
+          "DEFERRED": 3,
+          "SCHEDULED": 282,
+          "VERIFIED_COMPLETE": 262
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 10,
+        "priced_penalty_cents": "0",
+        "unknown": 32
+      },
+      "FORECAST": {
+        "assignments": 656,
+        "commitments": {
+          "KEPT": 67,
+          "MERGED": 8,
+          "OUT_OF_HORIZON": 554,
+          "UNSAFE": 7
+        },
+        "dispositions": {
+          "BLOCKED": 13,
+          "CONDITIONAL": 454,
+          "DEFERRED": 13,
+          "VERIFIED_COMPLETE": 262
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 38,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 4
+      },
+      "shift": "DEMO:2026-11-04:S3",
+      "source_removals": 0,
+      "source_upserts": 305
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 395,
+        "commitments": {
+          "COMPLETED": 29,
+          "CREW_CHANGED": 1,
+          "KEPT": 28,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 370,
+          "UNSAFE": 14
+        },
+        "dispositions": {
+          "BLOCKED": 197,
+          "DEFERRED": 25,
+          "SCHEDULED": 247,
+          "VERIFIED_COMPLETE": 260
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 8,
+        "priced_penalty_cents": "0",
+        "unknown": 33
+      },
+      "FORECAST": {
+        "assignments": 601,
+        "commitments": {
+          "COMPLETED": 29,
+          "CREW_CHANGED": 3,
+          "KEPT": 58,
+          "MERGED": 9,
+          "OUT_OF_HORIZON": 537,
+          "UNSAFE": 16
+        },
+        "dispositions": {
+          "BLOCKED": 9,
+          "CONDITIONAL": 421,
+          "DEFERRED": 39,
+          "VERIFIED_COMPLETE": 260
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "FULL_SOLVE",
+        "priced": 34,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 7
+      },
+      "shift": "DEMO:2026-11-05:S1",
+      "source_removals": 26,
+      "source_upserts": 447
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 429,
+        "commitments": {
+          "COMPLETED": 12,
+          "KEPT": 23,
+          "MERGED": 3,
+          "OUT_OF_HORIZON": 347,
+          "UNSAFE": 10
+        },
+        "dispositions": {
+          "BLOCKED": 181,
+          "DEFERRED": 7,
+          "SCHEDULED": 270,
+          "VERIFIED_COMPLETE": 271
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 32
+      },
+      "FORECAST": {
+        "assignments": 616,
+        "commitments": {
+          "COMPLETED": 12,
+          "KEPT": 52,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 516,
+          "UNSAFE": 15
+        },
+        "dispositions": {
+          "BLOCKED": 9,
+          "CONDITIONAL": 428,
+          "DEFERRED": 21,
+          "VERIFIED_COMPLETE": 271
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 37,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 4
+      },
+      "shift": "DEMO:2026-11-05:S2",
+      "source_removals": 14,
+      "source_upserts": 336
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 400,
+        "commitments": {
+          "COMPLETED": 13,
+          "KEPT": 27,
+          "MERGED": 3,
+          "OUT_OF_HORIZON": 376,
+          "UNSAFE": 10
+        },
+        "dispositions": {
+          "BLOCKED": 184,
+          "DEFERRED": 17,
+          "SCHEDULED": 251,
+          "VERIFIED_COMPLETE": 277
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 32
+      },
+      "FORECAST": {
+        "assignments": 594,
+        "commitments": {
+          "COMPLETED": 13,
+          "KEPT": 49,
+          "MERGED": 6,
+          "OUT_OF_HORIZON": 541,
+          "UNSAFE": 7
+        },
+        "dispositions": {
+          "BLOCKED": 19,
+          "CONDITIONAL": 415,
+          "DEFERRED": 18,
+          "VERIFIED_COMPLETE": 277
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 36,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 5
+      },
+      "shift": "DEMO:2026-11-05:S3",
+      "source_removals": 0,
+      "source_upserts": 320
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 393,
+        "commitments": {
+          "COMPLETED": 25,
+          "MERGED": 2,
+          "OUT_OF_HORIZON": 361,
+          "UNSAFE": 6
+        },
+        "dispositions": {
+          "BLOCKED": 186,
+          "DEFERRED": 4,
+          "SCHEDULED": 249,
+          "VERIFIED_COMPLETE": 277
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 31
+      },
+      "FORECAST": {
+        "assignments": 589,
+        "commitments": {
+          "COMPLETED": 27,
+          "CREW_CHANGED": 1,
+          "KEPT": 22,
+          "MERGED": 4,
+          "OUT_OF_HORIZON": 524,
+          "UNSAFE": 10
+        },
+        "dispositions": {
+          "BLOCKED": 10,
+          "CONDITIONAL": 416,
+          "DEFERRED": 13,
+          "VERIFIED_COMPLETE": 277
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "FULL_SOLVE",
+        "priced": 37,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 3
+      },
+      "shift": "DEMO:2026-11-06:S1",
+      "source_removals": 25,
+      "source_upserts": 450
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 396,
+        "commitments": {
+          "COMPLETED": 11,
+          "MERGED": 1,
+          "OUT_OF_HORIZON": 371,
+          "UNSAFE": 10
+        },
+        "dispositions": {
+          "BLOCKED": 165,
+          "DEFERRED": 14,
+          "SCHEDULED": 248,
+          "VERIFIED_COMPLETE": 265
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 8,
+        "priced_penalty_cents": "0",
+        "unknown": 31
+      },
+      "FORECAST": {
+        "assignments": 570,
+        "commitments": {
+          "COMPLETED": 8,
+          "KEPT": 17,
+          "MERGED": 3,
+          "OUT_OF_HORIZON": 545,
+          "UNSAFE": 16
+        },
+        "dispositions": {
+          "BLOCKED": 6,
+          "CONDITIONAL": 398,
+          "DEFERRED": 23,
+          "VERIFIED_COMPLETE": 265
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 34,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 5
+      },
+      "shift": "DEMO:2026-11-06:S2",
+      "source_removals": 9,
+      "source_upserts": 338
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 392,
+        "commitments": {
+          "COMPLETED": 21,
+          "MERGED": 1,
+          "OUT_OF_HORIZON": 370,
+          "UNSAFE": 4
+        },
+        "dispositions": {
+          "BLOCKED": 165,
+          "DEFERRED": 3,
+          "SCHEDULED": 247,
+          "VERIFIED_COMPLETE": 277
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 30
+      },
+      "FORECAST": {
+        "assignments": 579,
+        "commitments": {
+          "COMPLETED": 22,
+          "KEPT": 4,
+          "MERGED": 1,
+          "OUT_OF_HORIZON": 543
+        },
+        "dispositions": {
+          "BLOCKED": 6,
+          "CONDITIONAL": 409,
+          "VERIFIED_COMPLETE": 277
+        },
+        "fleet_penalty_cents": null,
+        "late": 3,
+        "mode": "REPAIR",
+        "priced": 38,
+        "priced_penalty_cents": "7441757579/480",
+        "unknown": 1
+      },
+      "shift": "DEMO:2026-11-06:S3",
+      "source_removals": 0,
+      "source_upserts": 331
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 392,
+        "commitments": {
+          "COMPLETED": 5,
+          "KEPT": 30,
+          "MERGED": 4,
+          "OUT_OF_HORIZON": 347,
+          "UNSAFE": 2
+        },
+        "dispositions": {
+          "BLOCKED": 165,
+          "DEFERRED": 4,
+          "SCHEDULED": 251,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 8,
+        "priced_penalty_cents": "0",
+        "unknown": 30
+      },
+      "FORECAST": {
+        "assignments": 565,
+        "commitments": {
+          "COMPLETED": 5,
+          "KEPT": 30,
+          "MERGED": 5,
+          "OUT_OF_HORIZON": 529,
+          "UNSAFE": 6
+        },
+        "dispositions": {
+          "BLOCKED": 8,
+          "CONDITIONAL": 402,
+          "DEFERRED": 10,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 1,
+        "mode": "FULL_SOLVE",
+        "priced": 32,
+        "priced_penalty_cents": "5838307/48",
+        "unknown": 6
+      },
+      "shift": "DEMO:2026-11-07:S1",
+      "source_removals": 27,
+      "source_upserts": 379
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 397,
+        "commitments": {
+          "KEPT": 35,
+          "MERGED": 4,
+          "OUT_OF_HORIZON": 353
+        },
+        "dispositions": {
+          "BLOCKED": 165,
+          "SCHEDULED": 255,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 29
+      },
+      "FORECAST": {
+        "assignments": 584,
+        "commitments": {
+          "KEPT": 31,
+          "MERGED": 4,
+          "OUT_OF_HORIZON": 530
+        },
+        "dispositions": {
+          "BLOCKED": 2,
+          "CONDITIONAL": 418,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 36,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 2
+      },
+      "shift": "DEMO:2026-11-07:S2",
+      "source_removals": 1,
+      "source_upserts": 305
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 397,
+        "commitments": {
+          "KEPT": 36,
+          "MERGED": 5,
+          "OUT_OF_HORIZON": 356
+        },
+        "dispositions": {
+          "BLOCKED": 165,
+          "SCHEDULED": 255,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 9,
+        "priced_penalty_cents": "0",
+        "unknown": 29
+      },
+      "FORECAST": {
+        "assignments": 584,
+        "commitments": {
+          "KEPT": 36,
+          "MERGED": 5,
+          "OUT_OF_HORIZON": 543
+        },
+        "dispositions": {
+          "BLOCKED": 2,
+          "CONDITIONAL": 418,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 36,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 2
+      },
+      "shift": "DEMO:2026-11-07:S3",
+      "source_removals": 0,
+      "source_upserts": 304
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 390,
+        "commitments": {
+          "KEPT": 53,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 337
+        },
+        "dispositions": {
+          "BLOCKED": 179,
+          "SCHEDULED": 249,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "FULL_SOLVE",
+        "priced": 7,
+        "priced_penalty_cents": "0",
+        "unknown": 31
+      },
+      "FORECAST": {
+        "assignments": 585,
+        "commitments": {
+          "KEPT": 59,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 518
+        },
+        "dispositions": {
+          "BLOCKED": 8,
+          "CONDITIONAL": 420,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "FULL_SOLVE",
+        "priced": 35,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 3
+      },
+      "shift": "DEMO:2026-11-08:S1",
+      "source_removals": 30,
+      "source_upserts": 382
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 393,
+        "commitments": {
+          "KEPT": 53,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 330
+        },
+        "dispositions": {
+          "BLOCKED": 176,
+          "SCHEDULED": 252,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 7,
+        "priced_penalty_cents": "0",
+        "unknown": 31
+      },
+      "FORECAST": {
+        "assignments": 586,
+        "commitments": {
+          "KEPT": 59,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 519
+        },
+        "dispositions": {
+          "BLOCKED": 7,
+          "CONDITIONAL": 421,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 36,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 2
+      },
+      "shift": "DEMO:2026-11-08:S2",
+      "source_removals": 1,
+      "source_upserts": 305
+    },
+    {
+      "EXECUTABLE": {
+        "assignments": 393,
+        "commitments": {
+          "KEPT": 53,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 333
+        },
+        "dispositions": {
+          "BLOCKED": 176,
+          "SCHEDULED": 252,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 0,
+        "mode": "REPAIR",
+        "priced": 7,
+        "priced_penalty_cents": "0",
+        "unknown": 31
+      },
+      "FORECAST": {
+        "assignments": 586,
+        "commitments": {
+          "KEPT": 59,
+          "MERGED": 7,
+          "OUT_OF_HORIZON": 520
+        },
+        "dispositions": {
+          "BLOCKED": 7,
+          "CONDITIONAL": 421,
+          "VERIFIED_COMPLETE": 256
+        },
+        "fleet_penalty_cents": null,
+        "late": 2,
+        "mode": "REPAIR",
+        "priced": 36,
+        "priced_penalty_cents": "1204152697/144",
+        "unknown": 2
+      },
+      "shift": "DEMO:2026-11-08:S3",
+      "source_removals": 0,
+      "source_upserts": 304
+    }
+  ],
+  "synthetic": true,
+  "tables": {
+    "exec_defect": {
+      "rows": 4,
+      "sha256": "2bbb39e85f879b621c44101e0cad3c78c28b6a27abf6bd09137db75eb82ec714"
+    },
+    "exec_disruption": {
+      "rows": 359,
+      "sha256": "938c20c63825b4173f367fac8d4ff9fef9f596f778c3cf091ecbb2cf15fb79d9"
+    },
+    "exec_supply": {
+      "rows": 209,
+      "sha256": "698d87d5427cd180e3f3c7bcc75457386c56f1e37e4f8d71826ef80677125a50"
+    },
+    "exec_wait": {
+      "rows": 347,
+      "sha256": "1e09d006d2f6e1146cf3878dffa0038ccdedeb111282149461c26084af0960a6"
+    },
+    "exec_work": {
+      "rows": 1645,
+      "sha256": "7e4fbc73adab0e73fe06dd659a9b14ccf5f4ca57b2edfc0fc8173bb401ec3f8c"
+    },
+    "method_source": {
+      "rows": 1890,
+      "sha256": "278bfb6aac4520c47acfcf89150766e28739d14489e46ac60556076d8e563b74"
+    },
+    "method_trait": {
+      "rows": 31,
+      "sha256": "f434cd1e943c076a0f3e64d1de5e69b37080bf0dc595cb8c579194c36fcf626d"
+    },
+    "perf_claim": {
+      "rows": 230,
+      "sha256": "54d0e32ff2f5abbc536935329cecae27735cbfdcb11400d206d0da6544128b9b"
+    },
+    "perf_offplan": {
+      "rows": 0,
+      "sha256": "e2a203924a4d2b522c5a5a8b7bd749cb703c29d358ba64a01a06d582e5f4edb1"
+    },
+    "perf_recognition": {
+      "rows": 840,
+      "sha256": "0f16abc2b4dbfd1350c6123eac85eebdcc0fb38c8c5deb1e5c12f4c47cb423de"
+    },
+    "perf_team_shift": {
+      "rows": 1302,
+      "sha256": "9c3cb70039be46a5502ffc89be1bc5a9529bab045f722ce93ccf266591b700eb"
+    },
+    "perf_unit": {
+      "rows": 1645,
+      "sha256": "65d668d56aab1e9b4bf187e9abc3cbe5299f41bceb7d2808ae55d6c1e9fb168a"
+    },
+    "plan_aircraft": {
+      "rows": 3810,
+      "sha256": "f3707b223a194600373fd92ae73d47e0656a7ebf8ff6f3f269c66ba8e4b4d574"
+    },
+    "plan_assignment": {
+      "rows": 49689,
+      "sha256": "3c009d105d42990fc3172c43ae394af674a99aceb238619d49a4e0fba3e5234c"
+    },
+    "plan_capacity": {
+      "rows": 1302,
+      "sha256": "7c592d41f2cfb9684d026617ace735bc1e3df722eb953c18a03fec17bbd6712d"
+    },
+    "plan_commitment": {
+      "rows": 48459,
+      "sha256": "04b3aa9518fc0dd914421dbf985ddb6007021d6599c114a6e78359a6e68a5c20"
+    },
+    "plan_goal": {
+      "rows": 708,
+      "sha256": "7c46faf4c124bc91f570f11fa1d9ff7162b4962e2b4be74c1d71993ede8c263d"
+    },
+    "plan_goal_unit": {
+      "rows": 2509,
+      "sha256": "57e94155dd3f26b22010682df480f3dc6cec565f188b7d039cab7b0cff5d16a6"
+    },
+    "plan_job": {
+      "rows": 64420,
+      "sha256": "519a00151af0fa23b356dcb7db832bd12ec0c685cb2c4556095776670a984912"
+    },
+    "plan_run": {
+      "rows": 84,
+      "sha256": "35a708875d95608129af00e5c3d68ed74da9d2a0cccfcdbaf8aaf80eb8f374e1"
+    },
+    "plan_validation": {
+      "rows": 84,
+      "sha256": "275e661846d11e07f96b90637e61fbe987512939ea2173e27f439fd72a76292b"
+    },
+    "sim_run": {
+      "rows": 1,
+      "sha256": "abd0872a98c23b7cee4e1013964a8d81ad43f1969a4b103c42367e70b93f1e44"
+    },
+    "sim_shift": {
+      "rows": 42,
+      "sha256": "c5e87ffb321a00b0b6c210c74413e36d652939d991bbe6d6237f5bb0df6accd0"
+    },
+    "src_actual_labor": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_attendance_shift": {
+      "rows": 12464,
+      "sha256": "e6e4463476cf72660ef3f3664686eb3c87b9f637fa7d03b901e7ebfb83450a26"
+    },
+    "src_availability_exceptions": {
+      "rows": 32,
+      "sha256": "1acf1b9fa905ff05bdaa4b4e58a8e801e385b3f92d4dc59489850fe8f1a6bc68"
+    },
+    "src_buyoff_plan": {
+      "rows": 974,
+      "sha256": "6570088121019eb3eb62be15319b187e33f7f021ecfc5ead18eb7a251962b09d"
+    },
+    "src_carry_in": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_cday_op_plan": {
+      "rows": 4400,
+      "sha256": "3a7e6eede78c10a3957efb65c396bddf15fe07cd3420a40200127a4ef0b50a9c"
+    },
+    "src_cert_course_map": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_cert_eligibility_matrix": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_clock_observations": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_cs_windows": {
+      "rows": 250,
+      "sha256": "c9ffb54c58ad8d43d3337f127979d9c3c87304dafad344da49162116de4cfb2f"
+    },
+    "src_dept_team_skill_ref": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_duration_episodes": {
+      "rows": 1800,
+      "sha256": "1eab7ff931617ef84cb982c1883afb8225c810f1aa6c47415e5b6f6cdfa1cb19"
+    },
+    "src_econ_aircraft_mapping": {
+      "rows": 50,
+      "sha256": "b4833d07f1716fac7f497256d190228e06a9061832dfd19a172e0ca07227a7fd"
+    },
+    "src_econ_contract_assignment": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_econ_customer_operator": {
+      "rows": 12,
+      "sha256": "6cc7510f3e003b5379ef7a269ff6847c00faf63d081c2ba4f144529432cbcdcc"
+    },
+    "src_econ_liability_checkpoint": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_econ_mapping_revision": {
+      "rows": 1,
+      "sha256": "f1ffd42c1c71d64900e03e0bf5f15639c611843063178ab747c67032b85d69bf"
+    },
+    "src_econ_original_sale_basis": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_econ_rate_table": {
+      "rows": 94,
+      "sha256": "0454f0b781d455b596202b85553fbb8b1fd686c8f9a80faddd610f1cceda09bb"
+    },
+    "src_econ_scenario": {
+      "rows": 1,
+      "sha256": "867211dfe9b045c0073b8ea162a800dca63102f81f84fb7a49cced7356091db1"
+    },
+    "src_econ_term": {
+      "rows": 26,
+      "sha256": "6f90f7e6baae4d740c590e78b002b75b0a768d05c61f613084ae71179401c0ec"
+    },
+    "src_etracs_active": {
+      "rows": 103,
+      "sha256": "bce328747e21cdcee9bdcc0a75ace13f9dfd9c638fbac0dabd16f211ac083b85"
+    },
+    "src_etracs_history": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_flow_budget": {
+      "rows": 974,
+      "sha256": "6784bb6c751ae5124ad71c11f4b1d01f5bffff04f27c3206a2994983dc8f9dfc"
+    },
+    "src_holding_events": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_inspection_counts": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_inspection_holds": {
+      "rows": 100,
+      "sha256": "fb650ea49f66489f271bbcf8f2535faacaf651c00a0a97f5ce700f30b1c96805"
+    },
+    "src_inspection_standards": {
+      "rows": 1,
+      "sha256": "e671a9ca1309f3d67033401c8236d1b043b441988c70426f58eeafab65c85235"
+    },
+    "src_labor_shift": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_master_task_list": {
+      "rows": 974,
+      "sha256": "d04e0446735ea62e2c6143b1fa60f43898f82307d1eaa9d12af59ec83e9d3f3d"
+    },
+    "src_mech_team_inferred": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_mechanic_certs": {
+      "rows": 1992,
+      "sha256": "0f7cc0999429edc1bce15df64ca7b060760c29c810d7f9713fcab7a8e589150a"
+    },
+    "src_neo_graph_rework": {
+      "rows": 186,
+      "sha256": "146a69ef0d712fa7d28a6eeb2096e533bb92f313da5f57406cba1567e6522486"
+    },
+    "src_ot_authorizations": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_part_events": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_people_directory": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_person_team_map": {
+      "rows": 912,
+      "sha256": "03d4dc27c75cd996f6477995dbfc274f8f3537423910d5ee33eac7c0d96461bb"
+    },
+    "src_pnet_dag": {
+      "rows": 79,
+      "sha256": "34245d74f955c41e5c095c4a8bf16a66251f0fab8de1832a55ac9262548b1fe2"
+    },
+    "src_requirement_alternatives": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_requirement_census": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    },
+    "src_rework_classification": {
+      "rows": 186,
+      "sha256": "afcc515e1942f1a4dea8ec49b35a698f01f67e54189486b8988c29d309420cbf"
+    },
+    "src_scope_receipt": {
+      "rows": 51,
+      "sha256": "fe488e9fa8614fe61f8ced1de3c74f9d93be917cf6be96303b1f822bab9ed212"
+    },
+    "src_shift_roster": {
+      "rows": 912,
+      "sha256": "b8a3948259f76d05fe36a7d0428930605ef926e2423f530c58316c1269a5755b"
+    },
+    "src_soi_cert_requirements": {
+      "rows": 1441,
+      "sha256": "56032e7c99f4e9bda26975d97c98d5c885ea5b8f201deb0e284826b6f3a63a5b"
+    },
+    "src_work_progress": {
+      "rows": 0,
+      "sha256": "8116fc94ffa57f805d25899284e6d317952ab91fdd385ffdc676cfaaca073be2"
+    }
+  },
+  "verifier": {
+    "commit": "1580252453eeee154c7b35d8dd73d2bd830d0209",
+    "dirty": false,
+    "hardware": {
+      "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "packages": {
+        "Flask": "3.1.3",
+        "Jinja2": "3.1.6",
+        "MarkupSafe": "3.0.4",
+        "PyYAML": "6.0.4",
+        "Pygments": "2.21.0",
+        "Werkzeug": "3.1.9",
+        "blinker": "1.9.0",
+        "click": "8.5.1",
+        "greenlet": "3.5.6",
+        "hypothesis": "6.173.2",
+        "iniconfig": "2.3.1",
+        "itsdangerous": "2.2.0",
+        "ortools": null,
+        "packaging": "26.4",
+        "playwright": "1.66.0",
+        "pluggy": "1.7.0",
+        "pycryptodome": null,
+        "pymssql": "2.4.7",
+        "pytest": "9.2.0",
+        "ruff": "0.17.7",
+        "sortedcontainers": "2.4.0",
+        "teradatasql": null,
+        "tzdata": "2026.6",
+        "waitress": "3.0.2"
+      },
+      "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+      "python": "3.12.14",
+      "ram_bytes": 17179869184,
+      "ram_gb": 16,
+      "vcpu": 4
+    },
+    "source_sha": "204cab0a5f75779a76f9d2a2b420af798b71827ae206dc56daf476b40d98ce62"
+  }
+}

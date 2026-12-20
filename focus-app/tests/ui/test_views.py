@@ -2,17 +2,40 @@
 
 from playwright.sync_api import expect
 
-from tests.ui.check_workflows import VIEWS_27, audit, login, navigate
+from tests.ui.check_workflows import VIEWS_27, WORKFLOWS, audit, login, matrix_receipt, navigate
 from tests.ui.test_shell import _reply
 from tests.ui.test_states import address, test_every_view_every_state
 
 __all__ = ("address", "test_every_view_every_state")
 
 
-def test_browser_matrix(browser, dashboard_demo):
+def test_browser_matrix(browser, dashboard_demo, record_testsuite_property):
     report = audit(browser, dashboard_demo, (375, 390, 820, 1280), ("ios", "classic"))
+    record_testsuite_property("focus-matrix", matrix_receipt(report))
     assert len([c for c in report["checks"] if c["persona"] == "manager"]) == 8 * len(VIEWS_27)
     assert len([c for c in report["checks"] if c["view"] == "inbox" and c["persona"] == "me"]) == 8
+    assert set(WORKFLOWS) == {
+        "manager",
+        "lead-prod-a",
+        "lead-prod-b",
+        "mechanic-a05",
+        "ie",
+        "me",
+        "fulfillment",
+        "supply",
+        "quality",
+        "operator",
+        "excusal",
+    }
+    expected = {
+        (persona, view, width, layout)
+        for persona, views in WORKFLOWS.items()
+        for view in views
+        for width in (375, 390, 820, 1280)
+        for layout in ("ios", "classic")
+    }
+    assert len(report["checks"]) == len(expected)
+    assert {(c["persona"], c["view"], c["width"], c["layout"]) for c in report["checks"]} == expected
     failures = [
         (c["view"], c["layout"], c["width"], c["reasons"]) for c in report["checks"] if not c["passed"]
     ]

@@ -1,0 +1,113 @@
+{
+  "mode": "synthetic",
+  "reader": "focus_gridiron_worker",
+  "runs": [
+    {
+      "different_franchises": [],
+      "fixture_sha": "fe8acc0f4228a3e4bd07f86896dbad8f1dc158877dc7be51c508f27ce87bd303",
+      "identical_full_run": true,
+      "measures": 462,
+      "players": 144,
+      "proofs": 6,
+      "revision": 1,
+      "sql_sha": "fe8acc0f4228a3e4bd07f86896dbad8f1dc158877dc7be51c508f27ce87bd303",
+      "week": 1
+    },
+    {
+      "different_franchises": [],
+      "fixture_sha": "5ec44103cc54771a6e8cc8895b15ab698242ce4bc8bc18952e09737c4024dfa2",
+      "identical_full_run": true,
+      "measures": 462,
+      "players": 144,
+      "proofs": 6,
+      "revision": 1,
+      "sql_sha": "5ec44103cc54771a6e8cc8895b15ab698242ce4bc8bc18952e09737c4024dfa2",
+      "week": 2
+    },
+    {
+      "different_franchises": [],
+      "fixture_sha": "d21870457fb458b6569fa944864c1fecf36101ddd06a84d12a9020a99e34fa3d",
+      "identical_full_run": true,
+      "measures": 462,
+      "players": 144,
+      "proofs": 6,
+      "revision": 1,
+      "sql_sha": "d21870457fb458b6569fa944864c1fecf36101ddd06a84d12a9020a99e34fa3d",
+      "week": 3
+    },
+    {
+      "different_franchises": [],
+      "fixture_sha": "1152d76bdc9ca2a5807ca909c5db5089b7e35fa6ce5f7e5550b866ba467c948e",
+      "identical_full_run": true,
+      "measures": 462,
+      "players": 144,
+      "proofs": 6,
+      "revision": 1,
+      "sql_sha": "1152d76bdc9ca2a5807ca909c5db5089b7e35fa6ce5f7e5550b866ba467c948e",
+      "week": 4
+    },
+    {
+      "different_franchises": [],
+      "fixture_sha": "770ae793573d55dbbc00bc0f382804a04a0a4dd68433eb581b8f829b93aaf9bc",
+      "identical_full_run": true,
+      "measures": 459,
+      "players": 143,
+      "proofs": 6,
+      "revision": 1,
+      "sql_sha": "770ae793573d55dbbc00bc0f382804a04a0a4dd68433eb581b8f829b93aaf9bc",
+      "week": 5
+    },
+    {
+      "different_franchises": [],
+      "fixture_sha": "284be2c839e57616c9a708a72d5ad43c194be0c8a8c5a2069d381c41341c6a06",
+      "identical_full_run": true,
+      "measures": 459,
+      "players": 143,
+      "proofs": 6,
+      "revision": 1,
+      "sql_sha": "284be2c839e57616c9a708a72d5ad43c194be0c8a8c5a2069d381c41341c6a06",
+      "week": 6
+    },
+    {
+      "different_franchises": [
+        "STL"
+      ],
+      "fixture_sha": "f0c6c51ca52085628d21b4ec083e9d8b22eb6cfc2234116b3daa7beecace27f6",
+      "identical_full_run": false,
+      "measures": 459,
+      "players": 143,
+      "proofs": 6,
+      "revision": 1,
+      "sql_sha": "641a632c4d642a2a86891619cab82fbb7c4a1771b5ad02702a306cb98c5e90eb",
+      "week": 7
+    },
+    {
+      "different_franchises": [
+        "STL"
+      ],
+      "fixture_sha": "090ff09d1b4c05778431b65a6816568080ad1accb393010c4c6ae0b00936db9d",
+      "identical_full_run": false,
+      "measures": 459,
+      "players": 143,
+      "proofs": 6,
+      "revision": 1,
+      "sql_sha": "eff86e118948d7b73dc94f71d501a393ead2263ea239bd3d269a740be453898e",
+      "week": 8
+    },
+    {
+      "different_franchises": [
+        "STL"
+      ],
+      "fixture_sha": "24f444251a5d2a39331d25a226d494e017d78a078ed08d488942c2f6e666bc9d",
+      "identical_full_run": false,
+      "measures": 459,
+      "players": 143,
+      "proofs": 6,
+      "revision": 2,
+      "sql_sha": "744ccc8eeabc148299d7ca9781304fc3047de4bbb660c3e4178fa688a3be3f4c",
+      "week": 8
+    }
+  ],
+  "sql_authority_captures": 12,
+  "command": "bash evidence/24/seed.sh --empty -- python -m evidence.24.parity"
+}

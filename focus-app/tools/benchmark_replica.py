@@ -146,14 +146,45 @@ def _certified_empty(fixture, counts):
 
 
 @contextmanager
-def replica(root: Path, size: int, seed: int, *, release=None, dated=False, demo=False, cs722=False):
+def replica(
+    root: Path,
+    size: int,
+    seed: int,
+    *,
+    release=None,
+    dated=False,
+    demo=False,
+    cs722=False,
+    released_jobs=None,
+):
     """Keep fixture seeding outside the clock. The producer confirms empties on each timed pull."""
     target = _target()
     from focus.data.fullscale_fixture import build_production_fixture
 
     if (demo or cs722) and (not dated or size != 50):
         raise ValueError("BENCHMARK_INVALID")
-    if release is None:
+    if released_jobs is not None:
+        from focus.data.fullscale_fixture import build_fleet
+        from focus.data.scale_fixture import CUTOFF, SEED
+        from focus.simulation.released_fleet import check_inventory, expected_window, fleet_spec
+
+        if (
+            type(size) is not int
+            or type(seed) is not int
+            or seed != SEED
+            or not cs722
+            or demo
+            or release is None
+        ):
+            raise ValueError("BENCHMARK_INVALID")
+        spec = fleet_spec(released_jobs)
+        fixture = build_fleet(spec)
+        if fixture.spec != spec or fixture.cutoff != CUTOFF:
+            raise ValueError("RELEASE_CENSUS_MISMATCH")
+        check_inventory(released_jobs, fixture.inventory_summary())
+        release.update(expected_window(released_jobs))
+        expected_rows = released_jobs
+    elif release is None:
         if dated:
             raise ValueError("BENCHMARK_INVALID")
         fixture = build_production_fixture(size, seed=seed)
@@ -192,6 +223,8 @@ def replica(root: Path, size: int, seed: int, *, release=None, dated=False, demo
     profile = "dated-demo" if demo else "dated"
     if cs722:
         profile = "dated-722-demo" if demo else "dated-722"
+    if released_jobs is not None:
+        profile = f"released-{released_jobs}"
     marker = f":{profile}-{size}-{seed}" if dated else ""
     cfg = replace(cfg, scope_key=f"{cfg.scope_key}{marker}:{uuid4().hex}:0")
     policies = load_policy_set(cfg)

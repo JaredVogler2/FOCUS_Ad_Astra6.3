@@ -4,9 +4,9 @@
     "conflicting_replay": 52010,
     "feeds": 6,
     "fixture": "corrected",
-    "inputs_sha": "42ea4b9429e211914e978af74a73327974a617f3c013e05ede10361be2a9f691",
+    "inputs_sha": "d6a273a7e85463847942822534c69f91ed48b1a42c438b579d9986bf16868db2",
     "iso_week": "2026-W33",
-    "outputs_sha": "fe8acc0f4228a3e4bd07f86896dbad8f1dc158877dc7be51c508f27ce87bd303",
+    "outputs_sha": "4e803cf30208c21e1970785dada67bf1b56c9f8649c6687f3009f862679948ea",
     "promoted_to_head": false,
     "readback_rollback": true,
     "reader": "fixture files",
@@ -22,7 +22,7 @@
         "PlayerAttribute": 0,
         "PlayerPositionFit": 0,
         "PlayerRating": 0,
-        "team_payloads_sha": "2972a64147fb49f1ba93d22c45bfba8a78c0246f1ca9384bc82194b8d5713d86"
+        "team_payloads_sha": "11b815adfbf8ef20bf6c0809942c3aeba50cbd5acdd372d0b95c480557fa54c6"
       },
       "before": {
         "FRANCHISE_measures": 30,
@@ -32,7 +32,7 @@
         "PlayerAttribute": 1152,
         "PlayerPositionFit": 1300,
         "PlayerRating": 144,
-        "team_payloads_sha": "2972a64147fb49f1ba93d22c45bfba8a78c0246f1ca9384bc82194b8d5713d86"
+        "team_payloads_sha": "11b815adfbf8ef20bf6c0809942c3aeba50cbd5acdd372d0b95c480557fa54c6"
       },
       "erased": 22,
       "purged": 3006,

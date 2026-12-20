@@ -11,6 +11,11 @@ from focus.sim.traits import FloorSpec
 
 
 def _verify(db, receipt):
+    from tools.scoring_lab.calibration import simulation_report
+
+    calibrated = simulation_report(db)
+    assert calibrated["grading_policy_sha"] == receipt["policy_sha"]
+    assert calibrated["team_shifts"] > 0
     assert receipt["status"] == "COMPLETE" and receipt["repeatable"] and not receipt["invalid_plans"]
     with closing(sqlite3.connect(db)) as con:
         con.row_factory = sqlite3.Row

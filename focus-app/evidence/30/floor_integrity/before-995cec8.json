@@ -1,0 +1,129 @@
+{
+  "commit": "995cec88dd5127d4898a3bdc6a957c16dda87f01",
+  "control_sha": "fa00ee08b8dd1a7a078ba0552ced7450a3bc3013c668ea5806feb9e462698da8",
+  "dirty": false,
+  "hardware": {
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "packages": {
+      "Flask": "3.1.3",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.4",
+      "Pygments": "2.21.0",
+      "Werkzeug": "3.1.9",
+      "blinker": "1.9.0",
+      "click": "8.5.1",
+      "greenlet": "3.5.6",
+      "hypothesis": "6.173.2",
+      "iniconfig": "2.3.1",
+      "itsdangerous": "2.2.0",
+      "ortools": null,
+      "packaging": "26.4",
+      "playwright": "1.66.0",
+      "pluggy": "1.7.0",
+      "pycryptodome": null,
+      "pymssql": "2.4.7",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "sortedcontainers": "2.4.0",
+      "teradatasql": null,
+      "tzdata": "2026.6",
+      "waitress": "3.0.2"
+    },
+    "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+    "python": "3.12.14",
+    "ram_bytes": 17179869184,
+    "ram_gb": 16,
+    "vcpu": 4
+  },
+  "results": [
+    {
+      "case": "all_execution_missing",
+      "changed": 48,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "f197d0bf54fcde3f7cccd2b20114f14f448834a6922a940582a8983ae180d76e"
+    },
+    {
+      "case": "execution_status",
+      "changed": 27,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "b7d86ca33d82100b054d559b5414b26dd5434aa73a6dbac20e3cde0c334cd84a"
+    },
+    {
+      "case": "execution_identity",
+      "changed": 1,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "30e5a438474885fbd81843d4a92cad653c306e4e435b7db25cf882ea3257e18d"
+    },
+    {
+      "case": "extra_execution",
+      "changed": 1,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "d6b000477bfe30f5be7189b1508fc1b9ab4170a71f7bef2c34976d7e7fb3d509"
+    },
+    {
+      "case": "all_reviews_missing",
+      "changed": 6,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "23bd2a92640c47d2148199d1adc941fdfd41ee1b47191822dee56fd84311554a"
+    },
+    {
+      "case": "unreviewed_relief",
+      "changed": 6,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "1cacf7f36858202c0b85c9647562426fa6d794fdf460c5fdde73280817a2f4df"
+    },
+    {
+      "case": "unbound_evidence",
+      "changed": 6,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "9a2c0192cea64957a62ecb0a698ed3caaeabfa19497daf39776ce63f85ddcae6"
+    },
+    {
+      "case": "missing_commitments",
+      "changed": 544,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "a7eb1dc9de539ca48f92f71ed5c8486f519be2d44f5c78c36143c088be4c9f0d"
+    },
+    {
+      "case": "unrelated_prior",
+      "changed": 1,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "4576f34b803b7059a1f6be3d207c4cc46c23594576f364784c2c40a65342765b"
+    },
+    {
+      "case": "wrong_commitment_day",
+      "changed": 544,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "3ebe09735f09f7c37bd6a1bebe7fbd8c63ba3477cede09ca96ba548ed9ca1155"
+    },
+    {
+      "case": "changed_penalty",
+      "changed": 1,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "f45203803049bd6f9863ce753596ed089d87fad5c9c13230b1b14ec6a0fb0b9d"
+    },
+    {
+      "case": "changed_finish",
+      "changed": 1,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "cfde6e29d1c756da03cd94ec46c6d4e8c913b289629cda36d3874dad5b5148e2"
+    },
+    {
+      "case": "fabricated_total",
+      "changed": 1,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "0715a2d760fa613372e6366d59bd23a551ea0f42612055a3e2e50b1e8f4c66ba"
+    },
+    {
+      "case": "missing_reason",
+      "changed": 147,
+      "outcome": "ADMITTED_UNCHANGED",
+      "sha": "8b82265e56e32e905537aa367bc88da24f4818b584fab3cda429276c26cf471a"
+    }
+  ],
+  "source_sha": "204cab0a5f75779a76f9d2a2b420af798b71827ae206dc56daf476b40d98ce62",
+  "synthetic": true,
+  "team_shifts": 42
+}

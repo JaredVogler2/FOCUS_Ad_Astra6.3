@@ -136,6 +136,8 @@ def verify_source(fixture, *, dated=False, demo=False, cs722=False):
 
 
 def validate_window(doc):
+    from focus.simulation.released_fleet import SQL_WORKLOADS, expected_window
+
     counts = doc["fleet_counts"]
     suite = doc.get("suite")
     demo = suite == "pipeline" and doc["fleet"] in ("dated-demo_50", "dated-722-demo_50")
@@ -145,13 +147,25 @@ def validate_window(doc):
     dated = (
         demo
         or cs722
-        or suite == "dated"
+        or suite in ("dated", "released")
         or (suite == "pipeline" and doc["fleet"] == f"dated_{counts['aircraft']}")
     )
     profile = "dated-demo" if demo else "dated" if dated else "staggered"
     if cs722:
         profile = "dated-722-demo" if demo else "dated-722"
-    window = expected(counts["aircraft"], dated=dated, demo=demo, cs722=cs722)
+    workload = doc["fleet"].removesuffix("_50")
+    if suite == "pipeline" and workload in SQL_WORKLOADS:
+        if counts["aircraft"] != 50 or doc.get("seed") != SEED:
+            raise ValueError("BENCHMARK_INVALID")
+        profile = workload
+        window = expected_window(SQL_WORKLOADS[workload])
+    elif suite == "released":
+        if counts["aircraft"] != 50 or doc.get("seed") != SEED:
+            raise ValueError("BENCHMARK_INVALID")
+        profile = f"released_{counts['all_jobs']}"
+        window = expected_window(counts["all_jobs"])
+    else:
+        window = expected(counts["aircraft"], dated=dated, demo=demo, cs722=cs722)
     if (
         canonical_bytes(window) != canonical_bytes(doc["release_window"])
         or counts["all_jobs"] != window["visible_jobs"]

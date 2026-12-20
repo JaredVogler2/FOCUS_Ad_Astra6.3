@@ -19,6 +19,8 @@ The ZIP includes both guides in both formats, the engineering briefs, the review
 
 [Open the 12 implementation prompts](performance-10x/implementation/README.md) to build and benchmark the proposed changes one at a time.
 
+Use the [Kiro GovCloud handoff](kiro/05-govcloud-handoff.md) for Oracle and Teradata mapping, the private replay and the owners of live approvals. Apply the 900-second target to a normal pre-shift cycle. Record initial snapshot, exceptional recovery and delivery forecast times separately.
+
 Run the synthetic optimizer experiment and internal data discovery in parallel. Keep company data and private results in the approved internal environment.
 
 | Tool | Brief |

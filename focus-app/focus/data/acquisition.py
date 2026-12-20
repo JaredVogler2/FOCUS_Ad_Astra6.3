@@ -16,7 +16,7 @@ from focus.clock import FIXTURE_CLOCK
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import Settings
 from focus.contracts.runs import SourceRun
-from focus.data import dense_snapshot, freshness, gap_writer
+from focus.data import dense_snapshot, freshness, gap_writer, graph_template, sql_capture
 from focus.data.capture_journal import persist, read_inputs, read_journal
 from focus.data.datasets import (
     REGISTRY,
@@ -311,6 +311,7 @@ def capture_all(handle, readers, registry, stage, tz, *, retain_rows=True):
             conn = None
         active = _fixture_rates(handle, readers)
         for spec in _capture_specs(registry):
+            streamed = None
             try:
                 if spec.layer == "DERIVED":
                     result = _derived(spec, handle)
@@ -322,6 +323,16 @@ def capture_all(handle, readers, registry, stage, tz, *, retain_rows=True):
                     handle._input_cache.clear()
                 elif spec.name in active:
                     result = active[spec.name]
+                elif (
+                    conn is not None
+                    and type(readers) is SqlDatasetReader
+                    and not retain_rows
+                    and handle.mode == "FIXTURE"
+                    and (trial := sql_capture.current.get()) is not None
+                ):
+                    result, streamed = trial.capture(
+                        readers, spec, conn, handle.cutoff_utc, entries.get(spec.name), tz
+                    )
                 elif conn is not None:
                     result = readers.capture(spec, conn, handle.cutoff_utc, entries.get(spec.name))
                 else:
@@ -343,7 +354,11 @@ def capture_all(handle, readers, registry, stage, tz, *, retain_rows=True):
                     or first["error_code"] != result.error_code
                 ):
                     raise SqlError("CAPTURE_RESUME_MISMATCH")
-            persist(repo, handle.run, result, deps.policy, tz)
+            if streamed is None:
+                persist(repo, handle.run, result, deps.policy, tz)
+            else:
+                persist(repo, handle.run, result, deps.policy, tz, streamed=streamed)
+                del streamed
             handle.statuses[spec.name] = result.status
             captures[spec.name] = result if retain_rows else (result.content_sha, result.status)
             del result
@@ -564,7 +579,19 @@ def _admit_and_publish(handle, stage, request):
         from focus.data.incumbent_store import head_references
 
         ctx.incumbent_references = head_references(repo.store, run.scope)
-    admission = _admit_readback(ctx, deps.admission_observer)
+    trial = graph_template._source_trial.get()
+    if trial is not None and (
+        sealed
+        or handle.replayed
+        or run.mode != "FIXTURE"
+        or deps.settings.mode != "fixture"
+        or deps.settings.role != "source"
+    ):
+        raise SqlError("ROLE_MISMATCH")
+    # The current, independently checked journal owns the ordinals. Replays
+    # outside this initial admission always compile the reference graph.
+    with trial.admit(ctx) if trial is not None else nullcontext():
+        admission = _admit_readback(ctx, deps.admission_observer)
     if not admission.reconciliation.ok:
         raise AdmissionError("CENSUS_NOT_RECONCILED")
     elapsed("admission")
@@ -629,7 +656,10 @@ def _admit_and_publish(handle, stage, request):
     elapsed("store_snapshot")
     deps.snapshots.verify(snapshot.id, projections)
     elapsed("verify")
-    return _promote(handle, snapshot, snapshot.gaps_summary, timings)
+    result = _promote(handle, snapshot, snapshot.gaps_summary, timings)
+    if trial is not None:
+        trial.promoted(result)
+    return result
 
 
 def acquire_admit(request: AcquireRequest, deps: Dependencies) -> AcquireResult:

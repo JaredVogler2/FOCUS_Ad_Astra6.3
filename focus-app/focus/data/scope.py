@@ -194,11 +194,15 @@ class CensusJob:
         return self.key.line, self.key.native_id.encode("utf-8")
 
 
+@dataclass(frozen=True, slots=True, eq=False, repr=False)
 class _JobIndex(Mapping[tuple[int, bytes], str]):
     """One index for canonical UTF-8 bytes and losslessly decoded source strings."""
 
+    _index: Mapping[tuple[int, bytes], str]
+
     def __init__(self, index):
-        self._index = MappingProxyType(index)
+        # Only the factory's newly built dictionary is passed to this private view.
+        object.__setattr__(self, "_index", MappingProxyType(index))
 
     def __getitem__(self, key):
         line, soi = key

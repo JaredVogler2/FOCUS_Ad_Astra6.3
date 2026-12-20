@@ -27,7 +27,7 @@ from focus.engine import benchmark as reference
 from focus.engine.max.optimizer import neighborhoods, repair, sweep_trial
 from focus.native import _trial_kernel, resolve_engine
 from focus.policy import load_policy_set
-from focus.simulation import release_window
+from focus.simulation import release_window, released_fleet
 from focus.simulation.benchmark_failures import Progress, error_code, write_failure
 from focus.simulation.benchmark_receipts import (
     PURPOSES,
@@ -37,6 +37,7 @@ from focus.simulation.benchmark_receipts import (
     fleet_counts,
     provenance,
     read_receipt,
+    released_repeatable,
     validate_receipt,
     write_receipt,
 )
@@ -50,13 +51,31 @@ def _ms(start):
 
 
 def load_production_cut(
-    root: Path, aircraft: int, seed: int, *, timings: dict, progress=None, staggered=False, dated=False
+    root: Path,
+    aircraft: int,
+    seed: int,
+    *,
+    timings: dict,
+    progress=None,
+    staggered=False,
+    dated=False,
+    released_jobs=None,
 ):
     """Admit through normal fixture capture, then independently replay the sealed inputs."""
     from focus.data.fullscale_fixture import build_production_fixture
 
     started = perf_counter_ns()
-    if dated or staggered:
+    window = None
+    if released_jobs is not None:
+        from focus.data.fullscale_fixture import build_fleet
+
+        if aircraft != 50 or seed != SEED or dated or staggered:
+            raise ValueError("BENCHMARK_INVALID")
+        fixture = build_fleet(released_fleet.fleet_spec(released_jobs))
+        window = released_fleet.expected_window(released_jobs)
+        expected = released_jobs
+        profile = f"released_{released_jobs}"
+    elif dated or staggered:
         from focus.data.fullscale_fixture import build_staggered_fixture
 
         options = {"etrac_dates": "complete"} if dated else {}
@@ -115,7 +134,7 @@ def load_production_cut(
         or "SOURCE_ROW_INVALID" in snap.gaps_summary
     ):
         raise ValueError("PRODUCTION_REPLAY_MISMATCH")
-    if dated or staggered:
+    if window is not None:
         release_window.reconcile(snap, window)
     timings["rebuild_and_verify"] = _ms(replay)
     return snap
@@ -163,9 +182,16 @@ def run_size(
     max_repairs=None,
     budget_seconds=None,
     progress=None,
+    released_jobs=None,
 ) -> dict:
     """Run in a new interpreter for an uncontaminated scheduler RSS high-water mark."""
-    if suite not in ("production", "template", "staggered", "dated") or solver not in ("on", "off"):
+    if suite == "released":
+        if size != 50 or seed != SEED:
+            raise ValueError("BENCHMARK_INVALID")
+        released_fleet.fleet_spec(released_jobs)
+    elif released_jobs is not None or suite not in ("production", "template", "staggered", "dated"):
+        raise ValueError("BENCHMARK_INVALID")
+    if solver not in ("on", "off"):
         raise ValueError("BENCHMARK_INVALID")
     backend = resolve_engine(engine)
     kernel = _trial_kernel() if engine == "native" else None
@@ -182,6 +208,7 @@ def run_size(
             max_repairs,
             budget_seconds,
             progress,
+            released_jobs,
         )
 
 
@@ -197,6 +224,7 @@ def _run_size(
     max_repairs,
     budget_seconds,
     progress,
+    released_jobs=None,
 ):
     origin = provenance()
     engine = backend["requested"]
@@ -230,6 +258,7 @@ def _run_size(
                 progress=observe if progress else None,
                 staggered=suite == "staggered",
                 dated=suite == "dated",
+                released_jobs=released_jobs,
             )
     acquire_ms = _ms(start)
     plans = {}
@@ -239,16 +268,17 @@ def _run_size(
         max_moves = neighborhoods.max_moves(policy)
     if max_repairs is None:
         max_repairs = repair.max_repairs(policy)
+    window = None
+    if suite == "released":
+        window = released_fleet.expected_window(released_jobs)
+    elif suite in ("staggered", "dated"):
+        window = release_window.expected(size, dated=suite == "dated")
     if progress:
         observe(
             stage="replay_verified",
             fleet_counts=fleet_counts(snapshot),
             stages_ms=timings,
-            **(
-                {"release_window": release_window.expected(size, dated=suite == "dated")}
-                if suite in ("staggered", "dated")
-                else {}
-            ),
+            **({"release_window": window} if window is not None else {}),
         )
     for purpose in PURPOSES:
         if progress:
@@ -353,9 +383,11 @@ def _run_size(
         and not validity["violations"]
         and not validity["required_skips"],
     }
-    if suite in ("staggered", "dated"):
-        doc["release_window"] = release_window.expected(size, dated=suite == "dated")
-    if suite == "dated":
+    if suite == "released":
+        doc["fleet"] = f"released_{released_jobs}_{size}"
+    if window is not None:
+        doc["release_window"] = window
+    if suite in ("dated", "released"):
         release_window.verify_dated_plans(plans, counts)
     if frames is not None:
         doc["acceleration"] = {"frames": dict(frames), "sweeps": sweeps}
@@ -429,6 +461,8 @@ def _isolated(args, size):
         k: getattr(args, k)
         for k in ("suite", "seed", "engine", "solver", "max_moves", "max_repairs", "budget_seconds")
     }
+    if args.suite == "released":
+        request["released_jobs"] = args.released_jobs
     args.progress(stage="worker_start")
     code, stdout = _child(
         {"size": size, **request}, args.progress.path.parent, args.runtime_limit, args.progress.observe
@@ -448,13 +482,29 @@ def _isolated(args, size):
 def _args(argv):
     parser = _Parser("benchmark")
     parser.add_argument(
-        "--suite", choices=["template", "production", "staggered", "dated", "pipeline"], required=True
+        "--suite",
+        choices=["template", "production", "staggered", "dated", "released", "pipeline"],
+        required=True,
     )
     parser.add_argument(
         "--workload",
-        choices=["production", "staggered", "dated", "dated-demo", "dated-722", "dated-722-demo"],
+        choices=[
+            "production",
+            "staggered",
+            "dated",
+            "dated-demo",
+            "dated-722",
+            "dated-722-demo",
+            *released_fleet.SQL_WORKLOADS,
+        ],
     )
     parser.add_argument("--sizes", required=True)
+    parser.add_argument(
+        "--observe-board",
+        action="store_true",
+        help="Check the signed-in lead display before the forecast (SQL pipeline only)",
+    )
+    parser.add_argument("--released-jobs", type=int, choices=released_fleet.TARGETS)
     parser.add_argument("--engine", choices=["python", "native", "both"])
     parser.add_argument("--solver", choices=["on", "off", "both"])
     parser.add_argument("--out", type=Path, required=True)
@@ -464,7 +514,7 @@ def _args(argv):
     parser.add_argument("--budget-seconds", type=int)
     parser.add_argument("--runtime-limit", type=int)
     args = parser.parse_args(argv)
-    if args.workload is not None and args.suite != "pipeline":
+    if (args.workload is not None or args.observe_board) and args.suite != "pipeline":
         raise InvalidArguments()
     args.workload = args.workload or "production"
     if not re.fullmatch("[1-9][0-9]{0,2}(,[1-9][0-9]{0,2})*", args.sizes):
@@ -472,8 +522,11 @@ def _args(argv):
     args.sizes = [int(size) for size in args.sizes.split(",")]
     if (
         len(set(args.sizes)) != len(args.sizes)
+        or (args.released_jobs is not None) != (args.suite == "released")
+        or (args.suite == "released" and (args.sizes != [50] or args.seed != SEED))
         or (
-            args.workload in ("dated-demo", "dated-722", "dated-722-demo")
+            args.workload
+            in ("dated-demo", "dated-722", "dated-722-demo", *released_fleet.SQL_WORKLOADS)
             and (args.sizes != [50] or args.seed != SEED)
         )
         or (args.suite == "template" and min(args.sizes) < 5)
@@ -534,6 +587,7 @@ def _measure(args, size):
         or doc["suite"] != args.suite
         or doc["engine"]["requested"] != args.engine
         or doc["config"]["solver"] != args.solver
+        or (args.suite == "released" and doc["fleet"] != f"released_{args.released_jobs}_{size}")
         or (args.suite == "pipeline" and doc["fleet"] != f"{args.workload}_{size}")
     ):
         raise ValueError("BENCHMARK_INVALID")
@@ -545,10 +599,15 @@ def _paired(args, size, engines, reports):
     for engine in engines:
         args.engine = engine
         suffix = "-solver" if args.solver == "on" else ""
+        folder = args.out
+        if args.suite == "released":
+            folder /= f"released_{args.released_jobs}"
+        elif args.suite == "pipeline" and args.workload in released_fleet.SQL_WORKLOADS:
+            folder /= args.workload
         target = (
             args.out / f"benchmark_{size}.json"
             if args.legacy
-            else args.out / str(size) / (engine + suffix + ".json")
+            else folder / str(size) / (engine + suffix + ".json")
         )
         started = perf_counter_ns()
         with TemporaryDirectory() as tmp:
@@ -556,6 +615,8 @@ def _paired(args, size, engines, reports):
             try:
                 doc = _measure(args, size)
                 if prior is not None:
+                    if not released_repeatable(prior) or not released_repeatable(doc):
+                        raise ValueError("NONREPEATABLE_SEARCH")
                     for purpose, plan in prior.get("purposes", {"EXECUTABLE": prior}).items():
                         current = doc.get("purposes", {"EXECUTABLE": doc})[purpose]
                         # Different deadline-driven move counts are not a parity trial.
@@ -565,7 +626,10 @@ def _paired(args, size, engines, reports):
                             and plan["decision_digest"] != current["decision_digest"]
                         ):
                             raise ValueError("PARITY_FAILURE")
-                reports.append(write_receipt(doc, target))
+                report = write_receipt(doc, target)
+                if not released_repeatable(doc):
+                    report["diagnostic_only"] = "NONREPEATABLE_SEARCH"
+                reports.append(report)
             except (
                 ValueError,
                 SqlError,

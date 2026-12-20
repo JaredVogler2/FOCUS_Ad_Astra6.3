@@ -4,6 +4,10 @@
 
 The optional league reads published shift results. It cannot determine labor eligibility, scheduling priorities, pay, grades or customer cost. Its six synthetic teams have their own history, separate from the fleet benchmark. No live player cards or individual leaderboard are enabled.
 
+## December 20 replay
+
+[Recheck and recovery](../30/sql_recheck/README.md#gridiron-grading-policy-regression) records the grading v2 evidence, the unchanged team quantities and the fresh SQL and browser tests. The [v1 files](grading-demo-v1/) preserve the original policy's receipts.
+
 ## Reproduce a week
 
 From `focus-app` with the application environment active, use an isolated fixture runtime. The test key in the demonstration is public and applies only to generated identities.

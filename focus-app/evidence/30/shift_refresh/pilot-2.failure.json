@@ -1,0 +1,800 @@
+{
+  "commit": "e492c137989f8b6c62bb7d298e72f888d00fa366",
+  "cycles": {
+    "high-bad-delta": {
+      "acquisition_ms": {
+        "admission": 3191,
+        "capture": 8191,
+        "complete": 181,
+        "projection_rows": 2505,
+        "readback": 410,
+        "snapshot": 5192,
+        "store_snapshot": 37624,
+        "verify": 8150
+      },
+      "completed": "verify",
+      "elapsed_ms": 106805,
+      "error": "BOARD_CREW_MISSING",
+      "failed_step": {
+        "error": "BOARD_CREW_MISSING",
+        "step": "board_dispatch",
+        "where": [
+          [
+            "worker.py",
+            211
+          ],
+          [
+            "benchmark_cycle.py",
+            641
+          ],
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            494
+          ],
+          [
+            "benchmark_board.py",
+            103
+          ],
+          [
+            "benchmark_display.py",
+            44
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "scheduler": 294,
+        "signer": 59,
+        "source": 586,
+        "stager": 453
+      },
+      "source": {
+        "derived_sha": "b1a10b207287179d9bb904ec771a29330004b78738ace066f02126c9c06ffbca",
+        "exchange": {
+          "apply_and_check_us": 86641,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:02.032563Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 152,
+            "updated": 234,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "aa531504499555b9e6f7d731ea3c355e6a7e06e915a784a01a6ec18cdf471968",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:00.836080Z",
+          "full_bytes": 175940,
+          "generation": "synthetic-shift-v1",
+          "mode": "full_recovery",
+          "other_full_reads": 44,
+          "payload_bytes": 315791,
+          "producer_us": 198746,
+          "proof_bytes": 1787,
+          "reconstruct_us": 57923,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "board_dispatch",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          869
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "high-changes": {
+      "acquisition_ms": {
+        "admission": 3040,
+        "capture": 5279,
+        "complete": 131,
+        "projection_rows": 2511,
+        "readback": 448,
+        "snapshot": 6275,
+        "store_snapshot": 31205,
+        "verify": 6902
+      },
+      "completed": "verify",
+      "elapsed_ms": 97308,
+      "error": "BOARD_CREW_MISSING",
+      "failed_step": {
+        "error": "BOARD_CREW_MISSING",
+        "step": "board_dispatch",
+        "where": [
+          [
+            "worker.py",
+            211
+          ],
+          [
+            "benchmark_cycle.py",
+            641
+          ],
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            494
+          ],
+          [
+            "benchmark_board.py",
+            103
+          ],
+          [
+            "benchmark_display.py",
+            44
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "scheduler": 294,
+        "signer": 59,
+        "source": 586,
+        "stager": 452
+      },
+      "source": {
+        "derived_sha": "b1a10b207287179d9bb904ec771a29330004b78738ace066f02126c9c06ffbca",
+        "exchange": {
+          "apply_and_check_us": 52029,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:02.040979Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 152,
+            "updated": 234,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "aa531504499555b9e6f7d731ea3c355e6a7e06e915a784a01a6ec18cdf471968",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:01.290036Z",
+          "full_bytes": 175940,
+          "generation": "synthetic-shift-v1",
+          "mode": "changes",
+          "other_full_reads": 44,
+          "payload_bytes": 139851,
+          "producer_us": 181923,
+          "proof_bytes": 1787,
+          "reconstruct_us": 25729,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "board_dispatch",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          869
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "high-full": {
+      "acquisition_ms": {
+        "admission": 3282,
+        "capture": 4842,
+        "complete": 166,
+        "projection_rows": 2400,
+        "readback": 258,
+        "snapshot": 5394,
+        "store_snapshot": 34024,
+        "verify": 8635
+      },
+      "completed": "verify",
+      "elapsed_ms": 100893,
+      "error": "BOARD_CREW_MISSING",
+      "failed_step": {
+        "error": "BOARD_CREW_MISSING",
+        "step": "board_dispatch",
+        "where": [
+          [
+            "worker.py",
+            211
+          ],
+          [
+            "benchmark_cycle.py",
+            641
+          ],
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            494
+          ],
+          [
+            "benchmark_board.py",
+            103
+          ],
+          [
+            "benchmark_display.py",
+            44
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "scheduler": 293,
+        "signer": 59,
+        "source": 585,
+        "stager": 453
+      },
+      "source": {
+        "derived_sha": "b1a10b207287179d9bb904ec771a29330004b78738ace066f02126c9c06ffbca",
+        "exchange": {
+          "content_sha": "aa531504499555b9e6f7d731ea3c355e6a7e06e915a784a01a6ec18cdf471968",
+          "mode": "direct_sql",
+          "rows": 389
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "board_dispatch",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          869
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "high-reuse": {
+      "acquisition_ms": {
+        "admission": 3598,
+        "capture": 5781,
+        "complete": 154,
+        "projection_rows": 2547,
+        "readback": 295,
+        "snapshot": 5751,
+        "store_snapshot": 31997,
+        "verify": 6770
+      },
+      "completed": "verify",
+      "elapsed_ms": 113428,
+      "error": "BOARD_CREW_MISSING",
+      "failed_step": {
+        "error": "BOARD_CREW_MISSING",
+        "step": "board_dispatch",
+        "where": [
+          [
+            "worker.py",
+            211
+          ],
+          [
+            "benchmark_cycle.py",
+            641
+          ],
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            494
+          ],
+          [
+            "benchmark_board.py",
+            103
+          ],
+          [
+            "benchmark_display.py",
+            44
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "scheduler": 293,
+        "signer": 59,
+        "source": 587,
+        "stager": 453
+      },
+      "source": {
+        "derived_sha": "b1a10b207287179d9bb904ec771a29330004b78738ace066f02126c9c06ffbca",
+        "exchange": {
+          "apply_and_check_us": 54586,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:01.946741Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 152,
+            "updated": 234,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "aa531504499555b9e6f7d731ea3c355e6a7e06e915a784a01a6ec18cdf471968",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:01.254383Z",
+          "full_bytes": 175940,
+          "generation": "synthetic-shift-v1",
+          "mode": "changes",
+          "other_full_reads": 44,
+          "payload_bytes": 139851,
+          "producer_us": 142263,
+          "proof_bytes": 1787,
+          "reconstruct_us": 22792,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 237,
+        "reused": 152
+      },
+      "step": "board_dispatch",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          869
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "quiet-bad-delta": {
+      "acquisition_ms": {
+        "admission": 2905,
+        "capture": 8380,
+        "complete": 149,
+        "projection_rows": 2483,
+        "readback": 313,
+        "snapshot": 5407,
+        "store_snapshot": 30756,
+        "verify": 5586
+      },
+      "completed": "verify",
+      "elapsed_ms": 96497,
+      "error": "BOARD_CREW_MISSING",
+      "failed_step": {
+        "error": "BOARD_CREW_MISSING",
+        "step": "board_dispatch",
+        "where": [
+          [
+            "worker.py",
+            211
+          ],
+          [
+            "benchmark_cycle.py",
+            641
+          ],
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            494
+          ],
+          [
+            "benchmark_board.py",
+            103
+          ],
+          [
+            "benchmark_display.py",
+            44
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "scheduler": 293,
+        "signer": 59,
+        "source": 586,
+        "stager": 453
+      },
+      "source": {
+        "derived_sha": "f5768c6b3335e051b63ddc6521f751a89c4f6be8c4877269e8bbcf52b952504b",
+        "exchange": {
+          "apply_and_check_us": 38096,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:02.521568Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 384,
+            "updated": 2,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "a7f678d9ec4813400c3b470f3b73993f6d3ef96fd5a336162d6cd6565448b336",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:00.939789Z",
+          "full_bytes": 173590,
+          "generation": "synthetic-shift-v1",
+          "mode": "full_recovery",
+          "other_full_reads": 44,
+          "payload_bytes": 176754,
+          "producer_us": 197981,
+          "proof_bytes": 1787,
+          "reconstruct_us": 52900,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "board_dispatch",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          869
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "quiet-changes": {
+      "acquisition_ms": {
+        "admission": 2575,
+        "capture": 4006,
+        "complete": 124,
+        "projection_rows": 2499,
+        "readback": 230,
+        "snapshot": 3916,
+        "store_snapshot": 31457,
+        "verify": 6106
+      },
+      "completed": "verify",
+      "elapsed_ms": 90456,
+      "error": "BOARD_CREW_MISSING",
+      "failed_step": {
+        "error": "BOARD_CREW_MISSING",
+        "step": "board_dispatch",
+        "where": [
+          [
+            "worker.py",
+            211
+          ],
+          [
+            "benchmark_cycle.py",
+            641
+          ],
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            494
+          ],
+          [
+            "benchmark_board.py",
+            103
+          ],
+          [
+            "benchmark_display.py",
+            44
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "scheduler": 293,
+        "signer": 59,
+        "source": 586,
+        "stager": 452
+      },
+      "source": {
+        "derived_sha": "f5768c6b3335e051b63ddc6521f751a89c4f6be8c4877269e8bbcf52b952504b",
+        "exchange": {
+          "apply_and_check_us": 10671,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:01.410685Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 384,
+            "updated": 2,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "a7f678d9ec4813400c3b470f3b73993f6d3ef96fd5a336162d6cd6565448b336",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:00.774428Z",
+          "full_bytes": 173590,
+          "generation": "synthetic-shift-v1",
+          "mode": "changes",
+          "other_full_reads": 44,
+          "payload_bytes": 3164,
+          "producer_us": 182745,
+          "proof_bytes": 1787,
+          "reconstruct_us": 54157,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "board_dispatch",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          869
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "quiet-full": {
+      "acquisition_ms": {
+        "admission": 2409,
+        "capture": 5129,
+        "complete": 134,
+        "projection_rows": 2398,
+        "readback": 266,
+        "snapshot": 4607,
+        "store_snapshot": 30244,
+        "verify": 6205
+      },
+      "completed": "verify",
+      "elapsed_ms": 87437,
+      "error": "BOARD_CREW_MISSING",
+      "failed_step": {
+        "error": "BOARD_CREW_MISSING",
+        "step": "board_dispatch",
+        "where": [
+          [
+            "worker.py",
+            211
+          ],
+          [
+            "benchmark_cycle.py",
+            641
+          ],
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            494
+          ],
+          [
+            "benchmark_board.py",
+            103
+          ],
+          [
+            "benchmark_display.py",
+            44
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "scheduler": 293,
+        "signer": 59,
+        "source": 585,
+        "stager": 453
+      },
+      "source": {
+        "derived_sha": "f5768c6b3335e051b63ddc6521f751a89c4f6be8c4877269e8bbcf52b952504b",
+        "exchange": {
+          "content_sha": "a7f678d9ec4813400c3b470f3b73993f6d3ef96fd5a336162d6cd6565448b336",
+          "mode": "direct_sql",
+          "rows": 389
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "board_dispatch",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          869
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "quiet-reuse": {
+      "acquisition_ms": {
+        "admission": 2996,
+        "capture": 5068,
+        "complete": 149,
+        "projection_rows": 2754,
+        "readback": 552,
+        "snapshot": 5550,
+        "store_snapshot": 34785,
+        "verify": 6225
+      },
+      "completed": "verify",
+      "elapsed_ms": 102156,
+      "error": "BOARD_CREW_MISSING",
+      "failed_step": {
+        "error": "BOARD_CREW_MISSING",
+        "step": "board_dispatch",
+        "where": [
+          [
+            "worker.py",
+            211
+          ],
+          [
+            "benchmark_cycle.py",
+            641
+          ],
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            494
+          ],
+          [
+            "benchmark_board.py",
+            103
+          ],
+          [
+            "benchmark_display.py",
+            44
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "scheduler": 294,
+        "signer": 59,
+        "source": 587,
+        "stager": 453
+      },
+      "source": {
+        "derived_sha": "f5768c6b3335e051b63ddc6521f751a89c4f6be8c4877269e8bbcf52b952504b",
+        "exchange": {
+          "apply_and_check_us": 11069,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:02.114177Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 384,
+            "updated": 2,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "a7f678d9ec4813400c3b470f3b73993f6d3ef96fd5a336162d6cd6565448b336",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:01.119331Z",
+          "full_bytes": 173590,
+          "generation": "synthetic-shift-v1",
+          "mode": "changes",
+          "other_full_reads": 44,
+          "payload_bytes": 3164,
+          "producer_us": 101300,
+          "proof_bytes": 1787,
+          "reconstruct_us": 22827,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 5,
+        "reused": 384
+      },
+      "step": "board_dispatch",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          869
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    }
+  },
+  "display_verified": false,
+  "jobs": 389,
+  "synthetic": true
+}

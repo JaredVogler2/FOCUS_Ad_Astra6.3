@@ -82,7 +82,16 @@ def _handler(ctx, op, params, body):
     from focus.runtime import RepositoryUnavailable
 
     try:
-        return getattr(api, name)(ctx, op, params, body)
+        # Authorize explicit coordinates before touching even the connection provider.
+        reads = nullcontext()
+        if op.method == "GET" and op.read_only and op.name in _DASHBOARD_READS:
+            from focus.data.sql_store import dashboard_reads
+
+            reads = dashboard_reads(
+                getattr(getattr(ctx.services.repositories, "plans", None), "store", None)
+            )
+        with reads:
+            return getattr(api, name)(ctx, op, params, body)
     except (RepositoryUnavailable, SqlError):
         raise ApiError("REPOSITORY_UNAVAILABLE", "The read store is unavailable.", 503) from None
 
@@ -132,13 +141,7 @@ def _dispatch(services, op, **path):
         if params.keys() & raw.keys():
             raise ApiError("INVALID_BODY", "Do not repeat path or query parameters.", 422)
         body = validate_body(op, raw)
-    reads = nullcontext()
-    if op.method == "GET" and op.read_only and op.name in _DASHBOARD_READS:
-        from focus.data.sql_store import dashboard_reads
-
-        reads = dashboard_reads(getattr(getattr(services.repositories, "plans", None), "store", None))
-    with reads:
-        return _json(_handler(ctx, op, params, body), op.success_status)
+    return _json(_handler(ctx, op, params, body), op.success_status)
 
 
 def register(app, services, registry=REGISTRY):

@@ -103,6 +103,8 @@ def write_failure(args, size, exc, target, started, policies):
         "progress": state,
         **provenance(),
     }
+    if args.suite == "released":
+        info["requested_released_jobs"] = args.released_jobs
     if args.suite == "pipeline":
         info["workload"] = args.workload
         # A kill can predate the first successful RPC or browser checkpoint.

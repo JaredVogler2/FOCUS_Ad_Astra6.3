@@ -71,3 +71,43 @@ python -m tools.scoring_lab decide --prereg tools/scoring_lab/preregistration.ya
 ```
 
 Synthetic evidence only. The private retrospective and pilot entry points require company-only sources. They refuse output paths in the repository and return data unavailable until those sources are connected.
+
+## Full-density attempt on 258fffd
+
+[Console receipt](attempt-258fffd.jsonl) from a clean synthetic checkout, 20 December 2026. The axiom run covered 20 variations and matched the control. The full tiny run from the checked-in spec with one worker and `--rerun` exited 2 at the simulation admission gate. No study result was admitted. The original temporary database was automatically discarded, so the specific failed assertion cannot be inferred from the exit code. Smoke was downstream of that command and did not start. Preserve failed proof details on retry. No experiment, replay or policy change follows from this attempt.
+
+### Rejection retention
+
+The lab now writes a new `rejection-*.json` for each failed execution or replay before the temporary database closes. The report contains the design and source hashes, elapsed time, worker peak memory, and committed plan counters including the actual stop and repeatability flag. A missing database or unreadable counter table produces null. Neither exception text nor raw scoring data is copied. A failure never replaces a prior receipt and remains unavailable to the recursive study loader. The normal output still requires all checks. The 33 admission tests passed including deadline, repeated failure and before-creation cases.
+
+## Default deadline and separate fixed-work trial
+
+[Clean 7b5823b rejection](tiny-7b5823b.rejection.json), full 3-aircraft, two-day profile. All twelve plans recorded independent final checks with zero violations and zero required skips. All four full solves ended on their 30-second deadline. All eight repairs ended in repair mode. The run took 761.347 seconds with a worker peak of 718 MiB. No cache entry, repeatability pass or score comparison was accepted.
+
+For a separate **offline** replay use the additional monotonic guard below. The configured move and repair bounds, grading control, purpose split, planning mode and disabled optional solver stay in place. Each full solve must complete the configured 400 moves or exhaust applicable proposals, with up to 20 delay repairs. A repair has no neighborhood. Every selected plan must still have independent FINAL validation. A deadline remains a failed experiment. The guard is recorded in the simulator profile and cache key. Replay checks the work trace alongside decisions, facts, database bytes and the audit. Mixing guard settings is rejected. Metrics keep the override diagnostic and cannot clear SG2–SG6. Omit the override for the ordinary control.
+
+```sh
+python -m pytest -q tests/scoring_lab/test_work_guard.py tests/scoring_lab/full_work.py tests/scoring_lab/test_experiment_admission.py tests/integration/test_scoring_tools.py
+PYTHONHASHSEED=1 python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --work-guard-seconds 36000 --out "$out/long"
+PYTHONHASHSEED=2136 python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --work-guard-seconds 36000 --rerun --out "$out/long"
+```
+
+53 tests passed including a small mechanical check. Initial testing exposed the distinction between a zero neighborhood in repair mode and the configured full solve. The corrected test exercised two 400-move solves, each with 402 validations, plus four repairs. It makes no claims about the registered study outcomes.
+
+## Full ten-aircraft smoke study, December 20
+
+The [clean 7b5823b attempt](smoke-7b5823b.rejection.json) used the unmodified three-day smoke design, nominal floor, ten aircraft, 12 production teams and QA. It ran for 7,947.999 s, with peak worker RSS of 1,793 MiB on the shared four-CPU host. The CLI returned 2 and preserved the rejection. The independent validators found zero violations and zero required skips on all 18 plans. The three executable and three forecast full solves reached DEADLINE with repeatability false. The twelve second- and third-shift repairs finished in REPAIR mode. No row in this attempt is eligible for calibration, comparisons or parameter selection. Retain v1 for historical controls, keeping the active v2 demonstration separate.
+
+The [check](test_deadlines.py) compares the experiment and grading hashes, every purpose in order, decision identities and stop reasons with the tiny and smoke rejections. The 53-test combined selection also exercises incomplete inputs, policy admission and the separate fixed-work guard. From the indicated clean synthetic checkout, using a fresh private output directory, reproduce the design with
+
+```sh
+python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/smoke.yaml --workers 2 --out "$out/lab/retry"
+```
+
+Run the verification from the current working revision with
+
+```sh
+python -m pytest -q --tb=short evidence/30/scoring_lab/test_deadlines.py tests/scoring_lab/test_work_guard.py tests/scoring_lab/test_experiment_admission.py
+```
+
+A deadline can vary by host. Every incomplete attempt stays outside the registered evidence set. These counts demonstrate a failed timing condition and successful rejection, with no threshold or policy change.

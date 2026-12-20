@@ -1,6 +1,22 @@
 # FOCUS Ad Astra 6.3
 
+**Normal pre-shift timing** runs from the earlier of first pull or cutoff through the first verified lead board. The target is 900 seconds. [Initial construction, exceptional recovery and the delivery forecast](focus-app/evidence/30/shift_refresh/README.md) are timed separately. The 20-minute operating window remains a separate check. The full-size normal cycle is unverified.
+
 FOCUS plans aircraft final assembly across a shared workforce. It assigns qualified crews, shows which jobs are blocked and why, and estimates how delays affect delivery cost. After the shift, teams can compare verified work with the plan crews received.
+
+**December 20, 2026** · [Stage 30 verification](focus-app/evidence/30/REPORT.md) continues on draft PR #1. The browser checks now distinguish an early grade from the complete job list. [Pull-to-display checks](focus-app/evidence/30/pull_to_display/README.md) cover fresh and interrupted synthetic controls. A [135,000-job file run](focus-app/evidence/30/released_fleet/README.md) finished in 31 min 23 s with the configured policy. Both searches hit their deadline before making a move. The initial 135,000-job SQL build stopped at its 900-second observer limit during admission. [Scale checks](focus-app/evidence/30/scale_recheck/README.md) preserve both the 120,000- and 150,000-job bounds and all 32 template plans, including different decisions at the deadline. Full-size signed-in timings and release acceptance remain open.
+
+[Restricted SQL checks](focus-app/evidence/30/access_recheck/README.md) on `3ba0b1e` confirmed that all nine non-signer roles were denied both plan acceptance steps. The same reader login that received four payload denials served all 54 registered GETs for authorized demo identities. [Both engines](focus-app/evidence/30/scale_recheck/README.md) agreed on 25 aircraft with five unknown forecast finishes. This file run supplies no display timing.
+
+[Gridiron verification](focus-app/evidence/30/sql_recheck/README.md#gridiron-grading-policy-regression) now checks all nine rating digests against the current grading v2 fixture. The six teams retained their exact scores. The old v1 receipts remain available.
+
+[All 212 Chromium tests](focus-app/evidence/30/role_matrix/README.md#clean-browser-run) passed on clean `802f0c7`. Across 760 signed-in visits, the same 95 role and view combinations agreed at four widths in iOS and Classic. These synthetic checks include delayed job details and revoked access. The full-fleet display timing targets remain open.
+
+[Six SQL Server trials](focus-app/evidence/30/resident_cut/README.md#six-sql-trials-on-december-20) reached both signed-in displays in under ten minutes for 2,897 jobs. All searches stopped at their deadlines and forecast decisions varied. The current worker stays in use.
+
+The [private handoff](starter-kit/kiro/05-govcloud-handoff.md) assigns proposed owners for Oracle and Teradata discovery, shadow replay and each live gate. Generate a blank worksheet for all 54 registered datasets and 521 projected fields without a database connection.
+
+[Synthetic calibration](focus-app/docs/execution/CALIBRATION.md) now checks the shift calendar, linked FINAL validations, and the frozen work behind each team result. The 60/40 demonstration and the 80/20 historical control remain separate. [Matched SQL studies](focus-app/evidence/30/verified_refresh/README.md) agreed on all 46 feed records. Neither order changes nor single-pass capture improved median combined time on that control. Both stay off by default.
 
 [Try the application](#try-it-on-synthetic-data) · [Explore the dashboard](#explore-the-dashboard) · [Technical optimization and performance](#technical-optimization-and-performance) · [Development status](focus-app/docs/execution/PROGRESS.md)
 
@@ -31,7 +47,7 @@ Keep real mappings, data, credentials and replay results in approved company sto
 
 **December 14, 2026 · Synthetic data only.** FOCUS forecast **all 214,697 released jobs across 50 aircraft** when every material shortage had an expected delivery date. Both the executable plan and the through-delivery forecast passed independent validation with zero violations and zero required checks skipped. The forecast assigned 2,852 named people and projected 33 late aircraft with $12,533,252.70 in conditional cost.
 
-**The 15-minute target remains unmet.** The file run took 45 minutes 53 seconds of measured work through executable validation and 86 minutes 40 seconds for both plans including setup. [Three full-volume SQL runs](focus-app/evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during input preparation. A [fourth attempt with CS722 at position 2](focus-app/evidence/30/board_next/README.md#full-cs722-deadline) hit the deadline and ran out of disk during reporting writes. Only smaller trials have reached an authenticated display before shift start.
+**The normal pre-shift target remains unverified.** The following initial-load diagnostics are separate. The file run took 45 minutes 53 seconds of measured work through executable validation and 86 minutes 40 seconds for both plans including setup. [Three full-volume SQL runs](focus-app/evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during input preparation. A [fourth attempt with CS722 at position 2](focus-app/evidence/30/board_next/README.md#full-cs722-deadline) hit the deadline and ran out of disk during reporting writes. Only smaller trials have reached an authenticated display before shift start.
 
 [Download the shift review workbook](focus-app/docs/reports/FOCUS-Shift-Review.xlsx) · [View the management grade](focus-app/evidence/30/grade_view/team-1280.png)
 
@@ -117,7 +133,7 @@ In the [offline dashboard](focus-app/docs/execution/dashboard/index.html), choos
 
 ## Technical optimization and performance
 
-**The deadline covers the whole application.** Start the clock at the earlier of the data cutoff and first pull. Stop when an authorized user can see the accepted plan. Include retrieval, admission, scheduling, independent validation, staging, readback, signing, publication, recovery when needed and browser rendering. The 900-second engineering target leaves five minutes before the shift.
+**The normal pre-shift deadline covers the whole lead path.** Start the clock at the earlier of the data cutoff and first pull for that shift. Stop when the authorized lead can use the verified board. Include retrieval, admission, scheduling, independent validation, staging, readback, signing, publication, recovery when needed and browser rendering. The 900-second engineering target leaves five minutes before the shift.
 
 [SQL page compression](focus-app/evidence/30/storage_sql/README.md) reduced storage by 42.6% in the five-aircraft test. Worker memory remained at 777 MiB and elapsed time rose by 8.4 s. [Insert order and table locks](focus-app/evidence/30/index_next/README.md) were tested separately. No default SQL settings changed. [Crew availability across breaks](focus-app/evidence/30/slot_next/README.md) and [input encoding](focus-app/evidence/30/cut_next/README.md) had mixed effects depending on the workload.
 

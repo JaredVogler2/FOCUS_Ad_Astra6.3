@@ -113,7 +113,16 @@ def _peak_rss_kib():
 
 
 def _schedule(
-    snapshot, purpose, solver, max_moves, seed, *, template=True, budget_seconds=None, max_repairs=None
+    snapshot,
+    purpose,
+    solver,
+    max_moves,
+    seed,
+    *,
+    template=True,
+    budget_seconds=None,
+    max_repairs=None,
+    audit_trace=False,
 ):
     from focus.engine.max.optimizer.orchestrator import solve
 
@@ -128,7 +137,31 @@ def _schedule(
         budget_seconds=budget_seconds,
         max_repairs=max_repairs,
     )
-    elapsed = _ms(started)
+    elapsed_ns = perf_counter_ns() - started
+    trace = {}
+    if audit_trace:
+        # Outside the solve clock. Recompute from the actual FINAL candidate.
+        from focus.engine.projections import decision_digest
+
+        if decision_digest(plan) != plan.receipt["decision_digest"]:
+            raise ValueError("BENCHMARK_DECISION_MISMATCH")
+        trace = {
+            "elapsed_ns": elapsed_ns,
+            "cost_summary": run.best.summary,
+            "trace_sha": sha256(
+                canonical_bytes(
+                    (
+                        plan.objective_key,
+                        plan.receipt["accepted_moves"],
+                        [(s.name, s.candidates, s.accepted, s.note) for s in run.stages],
+                        [
+                            (r["path"], r["violations"], r["required_skips"])
+                            for r in run.validator_rejections
+                        ],
+                    )
+                )
+            ).hexdigest(),
+        }
     if template:
         assert_template_plan(snapshot, plan)
     elif (
@@ -191,7 +224,8 @@ def _schedule(
         "validation_id": check.id,
         "validator_version": check.validator_version,
         "global_optimality_proven": plan.global_optimality_proven,
-        "elapsed_ms": elapsed,
+        **trace,
+        "elapsed_ms": elapsed_ns // 1_000_000,
         "context_ms": context_ms,
         "assembly_ms": run.assembly_ms,
         "final_validation_ms": run.final_ms,

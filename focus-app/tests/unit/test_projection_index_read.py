@@ -164,3 +164,41 @@ def test_schema_drift_cannot_select_the_indexed_query(monkeypatch):
     cur = _Cursor(rows)
     assert not p._verify_projection_table(cur, p._catalog(), SID, item)
     assert cur.queries[0].endswith("ORDER BY CONVERT(varbinary(max),[EdgeId])")
+
+
+@pytest.mark.parametrize("fault", ["none", "empty", "deferred", "digest", "truncated", "header"])
+def test_count_trial_reuses_verified_nonempty_counts_only(fault):
+    from unittest.mock import Mock
+
+    item, rows = _case()
+    empty = p.projection_manifest({"focus.SnapshotPhase": []}).tables[0]
+    if fault == "digest":
+        empty = replace(empty, sha256="0" * 64)
+    manifest = p.ProjectionManifest(
+        (item, empty), tuple(sorted(set(p._keys()) - {item.table, empty.table}))
+    )
+    counts = {name: 0 for name in p._keys() if name != item.table}
+    if fault == "empty":
+        counts[empty.table] = 1
+    if fault == "deferred":
+        counts[manifest.deferred_tables[-1]] = 1
+    if fault == "truncated":
+        rows.pop()
+    cursor = Mock()
+    cursor.fetchone.side_effect = [
+        (manifest.sha256, "SCENARIO" if fault == "header" else "BASE"),
+        tuple(counts.values()),
+    ]
+    cursor.__iter__ = Mock(return_value=iter(rows))
+    with p.stream_projection_trial(scalars=False, readback=True):
+        if fault != "none":
+            with pytest.raises(SqlError, match="READBACK_MISMATCH"):
+                p._verify_sql(cursor, p._catalog(), SID, manifest)
+            return
+        p._verify_sql(cursor, p._catalog(), SID, manifest)
+    queries = [call.args[0] for call in cursor.execute.call_args_list]
+    assert len(queries) == 3
+    assert queries[1].count("COUNT_BIG") == 34
+    assert p._catalog().resolve(EDGE) not in queries[1]
+    assert all(p._catalog().resolve(name) in queries[1] for name in counts)
+    assert p._catalog().resolve(EDGE) in queries[2]

@@ -154,6 +154,10 @@ def test_work_finished_after_the_cut_counts_once_in_its_own_shift(tmp_path, monk
         purposes=("EXECUTABLE",),
     )
     assert receipt["invalid_plans"] == 0
+    from tools.scoring_lab.facts import read_sim
+
+    measured = list(read_sim(path, calibration=True))
+    assert sum(row.stored["Uc"] for row in measured if row.team == "PROD-04") >= 80
     with _open(path) as db:
         a, b, c = list(db.execute("SELECT * FROM sim_shift ORDER BY start"))
         first, second = list(

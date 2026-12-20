@@ -1,0 +1,118 @@
+{
+    "alternating_control_first_ns": [
+        {
+            "control": 1043413849,
+            "once": 1048729619
+        },
+        {
+            "control": 1272104150,
+            "once": 1075790767
+        },
+        {
+            "control": 1267234227,
+            "once": 800733243
+        },
+        {
+            "control": 905522219,
+            "once": 986160417
+        },
+        {
+            "control": 764854914,
+            "once": 740093281
+        },
+        {
+            "control": 1014847195,
+            "once": 656623402
+        },
+        {
+            "control": 821719830,
+            "once": 770535212
+        }
+    ],
+    "commit": "6dac10145c23f9624e3fa711ae1f974be86c1aa3",
+    "control_pairs_ns": [
+        {
+            "first": 769431286,
+            "second": 803119425
+        },
+        {
+            "first": 725508227,
+            "second": 984904438
+        },
+        {
+            "first": 1001219537,
+            "second": 1005941475
+        },
+        {
+            "first": 778452933,
+            "second": 954963175
+        },
+        {
+            "first": 731017625,
+            "second": 860136139
+        },
+        {
+            "first": 873621658,
+            "second": 895311018
+        },
+        {
+            "first": 785174241,
+            "second": 980512031
+        }
+    ],
+    "digests": {
+        "gzip_sha": "234ede88efdfc9fc07e53b07e82f138ee401b3ead06814776dde839dc6867a96",
+        "raw_sha": "06061c07efc2158d8dcf9498370d088cd4716af019e677f3cddf4dd0fdeee362",
+        "receipt_sha": "d6e8f73f8ee7a7339a5748953ffda7dae3ee79cc455f46f84a33abb5f5f3a2d7"
+    },
+    "dirty": true,
+    "hardware": {
+        "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+        "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+        "packages": {
+            "Flask": "3.1.3",
+            "Jinja2": "3.1.6",
+            "MarkupSafe": "3.0.4",
+            "PyYAML": "6.0.4",
+            "Pygments": "2.21.0",
+            "Werkzeug": "3.1.9",
+            "blinker": "1.9.0",
+            "click": "8.5.1",
+            "greenlet": "3.5.6",
+            "hypothesis": "6.173.2",
+            "iniconfig": "2.3.1",
+            "itsdangerous": "2.2.0",
+            "ortools": null,
+            "packaging": "26.4",
+            "playwright": "1.66.0",
+            "pluggy": "1.7.0",
+            "pycryptodome": "4.7.0",
+            "pymssql": "2.4.7",
+            "pytest": "9.2.0",
+            "ruff": "0.17.7",
+            "sortedcontainers": "2.4.0",
+            "teradatasql": "20.0.0.76",
+            "tzdata": "2026.6",
+            "waitress": "3.0.2"
+        },
+        "packages_sha": "1a7fcbf8ea90d24dbe90bd4aaa1ce4d9aff8ecc7a57d066c1dcd0c117f9bf15d",
+        "python": "3.12.14",
+        "ram_bytes": 17179869184,
+        "ram_gb": 16,
+        "vcpu": 4
+    },
+    "median_control_gap_ns": 129118514,
+    "median_ns": {
+        "control": 1014847195,
+        "once": 800733243
+    },
+    "rows": 20000,
+    "scope": "SINGLE_FIXTURE_MASTER_CAPTURE_AND_PERSIST",
+    "source_sha": "f20cef43e313c7e98a63266a03c3d6dc907f751c25e06f5fad2508fc12deef18",
+    "synthetic": true,
+    "warmup_once_first_ns": {
+        "control": 813986821,
+        "once": 763741978
+    },
+    "wins": 5
+}

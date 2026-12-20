@@ -287,8 +287,9 @@ class Pipeline:
                 raise SqlError("ROLE_MISMATCH")
             # Each step still acquires a fresh lease and reads its committed inputs.
             # This context ends on success, contention, exception or early exit.
-            with paired_replay(self.services) as pair:
+            with paired_replay(self.services, purpose=step.removeprefix("schedule_").upper()) as pair:
                 result = self._run_selected(selected, paired=pair)
+                pair.completed = result["status"] == "ok" and tuple(result["completed"]) == names
                 return dict(result, verified_input_reused=pair.reused)
         selected = [s for s in self.specs if s.role == self.role and (step is None or step == s.name)]
         return self._run_selected(selected)

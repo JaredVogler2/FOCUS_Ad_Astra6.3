@@ -11,6 +11,10 @@ from tools.scoring_lab.facts import read_sim, simulation_policy
 
 
 def simulation_report(path, *, lead=20, key=None, blind=False):
+    return _aggregate(read_sim(path, calibration=True), lead, key, blind)
+
+
+def _aggregate(records, lead, key, blind):
     from tools.calibrate_scores import WS, _bands, blinded_sample, spread
 
     weekly = defaultdict(list)
@@ -21,7 +25,7 @@ def simulation_report(path, *, lead=20, key=None, blind=False):
     swap = must = done_before = obligation = credited = expected = F()
     stale = known = 0
     rows = 0
-    for row in read_sim(path, calibration=True):
+    for row in records:
         rows += 1
         if row.planned_cut_lead != lead:
             raise ValueError("CUT_LEAD_MISMATCH")

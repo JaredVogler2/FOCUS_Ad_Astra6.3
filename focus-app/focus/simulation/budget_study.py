@@ -15,7 +15,7 @@ from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 
 from focus.clock import FIXTURE_CLOCK, FixedClock
-from focus.codec import content_sha256, strict_loads
+from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import load_settings
 from focus.data.acquisition import AcquireRequest, Dependencies, acquire_admit
 from focus.data.fixture_store import FixtureStore
@@ -30,6 +30,7 @@ from focus.pipeline_source import next_cut_utc
 from focus.pipeline_status import step_budgets
 from focus.policy import load_policy_set
 from focus.simulation.benchmark_receipts import fleet_counts, peak_rss_mb, provenance
+from focus.simulation.budget_checkpoint import checkpoint
 from focus.validation.plan import REQUIRED_CHECKS
 
 PURPOSES = ("EXECUTABLE", "FORECAST")
@@ -281,13 +282,29 @@ def measure(snapshot, fleet: Fleet, purpose: str, budget, moves: int, repairs: i
         "violations": len(check.violations),
         "required_skips": check.required_skips,
         "check_counts": dict(check.check_counts),
+        # The frozen record contains read-only mappings. Ship its exact wire form to a parent process.
+        "validation": strict_loads(canonical_bytes(check)),
         "validated_candidates": run.validated,
         "rejected_candidates": len(run.validator_rejections),
     }
 
 
-def _batch(spec):
-    fleet, rates, purposes, budgets, moves, repairs = spec
+def _trials(spec, paired=False):
+    _, _, purposes, budgets, moves, repairs = spec
+    if paired:
+        # Keep the two purposes adjacent on long, interruptible studies.
+        for b, m, r, p in product(budgets, moves, repairs, purposes):
+            yield p, b, m, r
+    else:
+        yield from product(purposes, budgets, moves, repairs)
+
+
+def _batch(spec, journal=None):
+    fleet, rates, *_ = spec
+    key = (fleet.name, fleet.seed)
+    trials = tuple(_trials(spec, paired=journal is not None))
+    if journal and all((*key, *trial) in journal.rows for trial in trials):
+        return (journal.cuts[key], journal.loads[key], [journal.rows[(*key, *t)] for t in trials])
     start = perf_counter_ns()
     timings = {}
     snapshot = study_cut(fleet, rates, timings=timings)
@@ -311,6 +328,8 @@ def _batch(spec):
         "grading_policy_id": snapshot.grading_policy.policy_id,
         "mix_sha": content_sha256(mix),
         "snapshot_id": snapshot.id,
+        "snapshot_sha": snapshot.content_sha,
+        "grading_sha": snapshot.grading_policy.semantic_sha,
         "policy_hash": snapshot.policy.semantic_sha,
         "policy_id": snapshot.policy_id,
         "rates": [
@@ -329,8 +348,14 @@ def _batch(spec):
             for line, e in sorted(economics.items())
         ],
     }
-    runs = [measure(snapshot, fleet, *trial) for trial in product(purposes, budgets, moves, repairs)]
-    for row in runs:
+    if journal:
+        journal.append("cut", meta=meta, load_ms=load_ms)
+    runs = []
+    for trial in trials:
+        if journal and (*key, *trial) in journal.rows:
+            runs.append(journal.rows[(*key, *trial)])
+            continue
+        row = measure(snapshot, fleet, *trial)
         step = window[
             "schedule_executable_ms" if row["purpose"] == "EXECUTABLE" else "forecast_window_ms"
         ]
@@ -341,7 +366,11 @@ def _batch(spec):
             budget_ceiling_ms=max(0, step - load),
             step_ms=load + row["first_pass_ms"] + row["search_ms"],
         )
-    return meta, load_ms, runs
+        if journal:
+            journal.append("result", row=row)
+            row = journal.rows[(*key, *trial)]
+        runs.append(row)
+    return meta, journal.loads[key] if journal else [load_ms], runs
 
 
 def _fraction(value):
@@ -621,7 +650,9 @@ def doubling_rule(rows, fleets, rates="owner"):
     return decision
 
 
-def study(*, fleets, purposes, budgets, moves, repairs=(0,), rates="owner", workers=1):
+def study(
+    *, fleets, purposes, budgets, moves, repairs=(0,), rates="owner", workers=1, checkpoint_path=None
+):
     started = perf_counter_ns()
     if rates not in ("owner", "flat") or workers < 1 or not set(purposes) <= set(PURPOSES):
         raise ValueError("INVALID_STUDY_CONFIGURATION")
@@ -659,7 +690,24 @@ def study(*, fleets, purposes, budgets, moves, repairs=(0,), rates="owner", work
         for fleet in sorted(fleets, key=lambda f: -f.aircraft)
         for batch in ([(p,) for p in purposes] if workers > 1 else [purposes])
     ]
-    if workers == 1:
+    recovery = None
+    if checkpoint_path is not None:
+        if workers != 1:
+            raise ValueError("STUDY_CHECKPOINT_REQUIRES_SERIAL")
+        tasks = [(f, rates, purposes, budgets, moves, repairs) for f in fleets]
+        keys = [
+            (task[0].name, task[0].seed, *trial)
+            for task in tasks
+            for trial in _trials(task, paired=True)
+        ]
+        config.update(
+            load="Fresh verified cut on every unfinished fleet, each cell charged its own session load",
+            order="Fleet list, budget, moves, repairs, purpose",
+        )
+        with checkpoint(checkpoint_path, source, config, keys) as journal:
+            results = [_batch(task, journal) for task in tasks]
+            recovery = journal.finish()
+    elif workers == 1:
         results = list(map(_batch, tasks))
     else:
         from concurrent.futures import ProcessPoolExecutor
@@ -673,7 +721,7 @@ def study(*, fleets, purposes, budgets, moves, repairs=(0,), rates="owner", work
         prior = meta.setdefault(key, {**fleet, "acquisition_replay_ms": []})
         if prior["snapshot_id"] != fleet["snapshot_id"]:
             raise ValueError("PURPOSES_DID_NOT_SHARE_CUT")
-        prior["acquisition_replay_ms"].append(load_ms)
+        prior["acquisition_replay_ms"].extend(load_ms)
         rows.extend(batch)
     if len(rows) != len(fleets) * len(purposes) * len(budgets) * len(moves) * len(repairs):
         raise ValueError("INCOMPLETE_STUDY")
@@ -691,7 +739,12 @@ def study(*, fleets, purposes, budgets, moves, repairs=(0,), rates="owner", work
         "solver": "DISABLED",
         "peak_rss_mb": max(r["peak_rss_mb"] for r in rows),
         "workers": min(workers, len(tasks)),
-        "elapsed_ms": (perf_counter_ns() - started) // 1_000_000,
+        "elapsed_ms": (
+            (perf_counter_ns() - started) // 1_000_000
+            if not recovery
+            else sum(s["observed_ms"] for s in recovery["sessions"])
+        ),
+        **({"checkpoint": recovery} if recovery else {}),
         "fleets": list(meta.values()),
         "runs": rows,
         "decision": doubling_rule(rows, meta.values(), rates),

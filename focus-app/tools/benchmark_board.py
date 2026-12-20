@@ -22,11 +22,11 @@ from focus.data.sql import SqlError
 from focus.data.sql_store import SqlStore, dashboard_reads
 from focus.ids import require_id
 from focus.publication.dispatch import _dispatch_batches
-from focus.simulation.benchmark_pipeline import BOARD_PERSONA as _PERSONA
-from focus.simulation.benchmark_pipeline import BOARD_TEAM as TEAM
+from focus.simulation.benchmark_pipeline import BOARD_PERSONA, BOARD_TEAM, board_identity
 from focus.validation.dispatch import DISPATCH_CHECKS
 from tools.benchmark_display import _browser, _require, _verify_reader
 
+TEAM, _PERSONA = BOARD_TEAM, BOARD_PERSONA
 _ROWS = """rs => rs.map(r => ({
     id: r.dataset.assignmentId, job: r.dataset.jobId, line: Number(r.dataset.line),
     rank: Number(r.querySelector('[data-field=rank]').innerText),
@@ -49,6 +49,7 @@ def _ready(report, scope):
 
 def _sql_board_rows(store, scope, pid, shift, manifest_sha):
     """Hash the entire signed projection while retaining only the lead's shift."""
+    team, _ = board_identity(scope)
     require_id(pid, "PLN")
     actions = {}
     crew = []
@@ -61,7 +62,7 @@ def _sql_board_rows(store, scope, pid, shift, manifest_sha):
             # The manifest's canonical table order visits assignments before crew.
             for row in projections._sql_group(cur, store, pid, name):
                 if name == "PlanAssignment":
-                    if row["Team"] == TEAM and row["ShiftId"] == shift:
+                    if row["Team"] == team and row["ShiftId"] == shift:
                         actions[row["AssignmentId"]] = row
                 elif name == "PlanCrewMember" and row["AssignmentId"] in actions:
                     crew.append(row)
@@ -74,12 +75,13 @@ def _sql_board_rows(store, scope, pid, shift, manifest_sha):
     return _plain(_without_nulls({"PlanAssignment": actions.values(), "PlanCrewMember": crew}))
 
 
-def check_dispatch(services, report, receipts):
+def check_dispatch(services, report, receipts, *, prior=None):
     """App credentials only. Retain no raw assignments or names in the receipt."""
     cfg = services.settings
     _require(cfg.mode == "fixture" and cfg.role == "app", "DISPOSABLE_REPLICA_REQUIRED")
     scope = cfg.scope_key
     _ready(report, scope)
+    team, _ = board_identity(scope)
     signed = receipts["sign_accept_executable"]
     pid = report["executable_plan_id"]
     shift = report["window"]["target_shift_id"]
@@ -92,7 +94,7 @@ def check_dispatch(services, report, receipts):
     actions = {
         a["AssignmentId"]: a
         for a in rows["PlanAssignment"]
-        if a["Team"] == TEAM and a["ShiftId"] == shift
+        if a["Team"] == team and a["ShiftId"] == shift
     }
     crew = defaultdict(list)
     for m in rows["PlanCrewMember"]:
@@ -106,8 +108,10 @@ def check_dispatch(services, report, receipts):
         "BOARD_CREW_MISSING",
     )
     stamp = datetime.fromisoformat(signed["finalized_at_utc"])
-    ((record, goals),) = finalized_goals(plans.store, scope, stamp)
-    (goal,) = (g for g in goals if g.team == TEAM and g.shift_id == shift)
+    from tools.benchmark_cycle import current_goals
+
+    record, goals = current_goals(finalized_goals(plans.store, scope, stamp), prior)
+    (goal,) = (g for g in goals if g.team == team and g.shift_id == shift)
     _require(
         record.plan_id == signed["plan_id"] == pid
         and record.manifest == signed["manifest_sha"]
@@ -116,7 +120,7 @@ def check_dispatch(services, report, receipts):
         "BOARD_GOAL_MISMATCH",
     )
     ids = sorted(actions)
-    checks = _dispatch_batches(services, pid, ids, frozenset({TEAM}))
+    checks = _dispatch_batches(services, pid, ids, frozenset({team}))
     store = DispatchStore(plans.store, scope)
     _require(sorted(c.assignment_id for c in checks) == ids, "BOARD_DISPATCH_INCOMPLETE")
     checks.sort(
@@ -133,7 +137,7 @@ def check_dispatch(services, report, receipts):
                 and (repair is None) == c.allowed
                 and c.validation_persisted
                 and c.plan_id == pid
-                and c.team == TEAM
+                and c.team == team
                 and c.shift_id == shift
                 and c.source_run_id == report["source_run_id"]
                 and c.checked_at >= stamp
@@ -160,8 +164,25 @@ def check_dispatch(services, report, receipts):
                 )
             )
     allowed = sum(c.allowed for c in checks)
+    headers = {}
+    if prior is not None:
+        old = prior["FORECAST"]
+        _require(
+            signed["head_version"] == 2
+            and datetime.fromisoformat(old["accepted_at_utc"])
+            <= datetime.fromisoformat(old["finalized_at_utc"])
+            < datetime.fromisoformat(signed["accepted_at_utc"]),
+            "BOARD_HISTORY_MISMATCH",
+        )
+        headers["prior_forecast"] = {
+            "plan_id": old["plan_id"],
+            "head_version": 1,
+            "accepted_at": old["accepted_at_utc"],
+            "manifest_ok": True,
+        }
     return {
-        "team": TEAM,
+        **headers,
+        "team": team,
         "shift_id": shift,
         "plan_id": pid,
         "source_run_id": report["source_run_id"],
@@ -182,24 +203,49 @@ def check_dispatch(services, report, receipts):
     }
 
 
+def _verify_heads(plans, expected):
+    """The prior forecast header stays visible until the next accepted publication."""
+    prior = expected.get("prior_forecast")
+    forecast = plans["FORECAST"]
+    current = plans["EXECUTABLE"]
+    _require(
+        current["head_version"] == (1 if prior is None else 2)
+        and current["manifest_ok"] is True
+        and forecast == prior
+        and (
+            prior is None
+            or (
+                forecast["manifest_ok"] is True
+                and forecast["head_version"] == 1
+                and forecast["plan_id"] != current["plan_id"]
+                and datetime.fromisoformat(forecast["accepted_at"])
+                < datetime.fromisoformat(current["accepted_at"])
+            )
+        ),
+        "BOARD_HISTORY_MISMATCH",
+    )
+
+
 def _verify_binding(ctx, result, report, expected):
+    team, persona = board_identity(report["scope"])
     user, scope = ctx["identity"], ctx["scope"]
     _require(
         ctx["mode"] == "fixture"
         and ctx["scope_key"] == report["scope"]
         and user["authenticated"] is True
-        and user["persona"] == _PERSONA
+        and user["persona"] == persona
         and set(user["grants"]) == {"reader", "team_lead"}
         and scope["all_teams"] is False
-        and scope["teams"] == [TEAM]
+        and scope["teams"] == [team]
         and scope["person"] is None,
         "RESTRICTED_LEAD_REQUIRED",
     )
+    _verify_heads(ctx["plans"], expected)
     plan = ctx["plans"]["EXECUTABLE"]
     data = result["data"]
     _require(
-        ctx["plans"]["FORECAST"] is None
-        and plan["manifest_ok"] is True
+        expected["team"] == team
+        and all(a["criticality"] is None for a in data["actions"])
         and result["status"] == "ready"
         and result["purpose"] == "EXECUTABLE"
         and result["manifest"]["verified"] is True
@@ -213,7 +259,7 @@ def _verify_binding(ctx, result, report, expected):
         == report["executable_plan_id"]
         == plan["plan_id"]
         == expected["plan_id"]
-        and data["team"] == TEAM
+        and data["team"] == team
         and data["shift_id"] == expected["shift_id"] == report["window"]["target_shift_id"],
         "BOARD_BINDING_MISMATCH",
     )
@@ -221,7 +267,7 @@ def _verify_binding(ctx, result, report, expected):
     _require(
         goal
         and goal["plan_id"] == data["plan_id"]
-        and goal["team"] == TEAM
+        and goal["team"] == team
         and goal["shift_id"] == data["shift_id"]
         and len(goal["units"]) == expected["goal_units"]
         and content_sha256((goal["goal_id"], goal["b0"], sorted(u["unit_id"] for u in goal["units"])))
@@ -232,6 +278,7 @@ def _verify_binding(ctx, result, report, expected):
 
 
 def _verify_rows(data, rendered, expected):
+    team = expected["team"]
     _require(
         data["counts"] == expected["counts"]
         and len(rendered) == len(data["actions"]) == expected["checked"] > 0,
@@ -241,7 +288,7 @@ def _verify_rows(data, rendered, expected):
     for a, row in zip(data["actions"], rendered, strict=True):
         members = [[m["person_id"], m["display_name"]] for m in a["crew"]]
         _require(
-            a["team"] == TEAM
+            a["team"] == team
             and a["shift_id"] == expected["shift_id"]
             and not a["conditional"]
             and len(members) == a["crew_count"] > 0
@@ -288,15 +335,16 @@ def observe_board(services, report, expected):
     web = replace(cfg, role="web", inprocess_worker=False, sign_key_ref=None, sign_key_id=None)
     # A single server-owned lead for the generated team. Only this disposable
     # process sees it. No session injection or changes to the normal demo roles.
-    lead = security._demo(_PERSONA, "team_lead", team=TEAM)
+    team, persona = board_identity(cfg.scope_key)
+    lead = security._demo(persona, "team_lead", team=team)
     with (
-        patch.object(security, "DEMO_PERSONAS", MappingProxyType({_PERSONA: lead})),
+        patch.object(security, "DEMO_PERSONAS", MappingProxyType({persona: lead})),
         _browser(replace(services, settings=web)) as (page, origin, api),
     ):
-        endpoint = "team-lead?team=" + TEAM
+        endpoint = "team-lead?team=" + team
         _require(page.request.get(api + endpoint).status == 401, "ANONYMOUS_ACCESS")
         login = page.request.post(
-            origin + "/auth/demo-login", form={"persona": _PERSONA}, max_redirects=0
+            origin + "/auth/demo-login", form={"persona": persona}, max_redirects=0
         )
         _require(login.status == 303, "LEAD_SIGNIN_FAILED")
         with (
@@ -331,7 +379,9 @@ def observe_board(services, report, expected):
         _require(
             limited["economics_visible"] is False
             and limited["forecast_plan_id"] is None
+            and limited["outcome_purpose"] == "EXECUTABLE"
+            and limited["executable_plan_id"] == expected["plan_id"]
             and all(a.get("controllable_cost_cents") is None for a in limited["aircraft"]),
             "BOARD_ECONOMICS_LEAK",
         )
-    return dict(expected, synthetic=True, persona=_PERSONA, observed_utc=seen)
+    return dict(expected, synthetic=True, persona=persona, observed_utc=seen)

@@ -1,0 +1,16 @@
+{
+  "commit": "1580252453eeee154c7b35d8dd73d2bd830d0209",
+  "junit_sha256": "5a9ee4abba586c5661a33194784f24d6b0ecc8c1d04fad9387e1710d0ea8fea0",
+  "seconds": "23.827",
+  "synthetic": true,
+  "totals": {
+    "passed": 4
+  },
+  "version": 1,
+  "files": {
+    "tests/bench/test_benchmark_display.py": {"functions": {"test_manager_browser_verifies_table_and_signed_binding": {"passed": 1}}, "sha256": "99e2ab29bc7b2ef694368bd18f32ff42da16590804a21359321f11bcf1d53577"},
+    "tests/integration/test_dispatch_replay.py": {"functions": {"test_scoped_sql_rereads_digest_and_rejects_wire_change": {"passed": 1}}, "sha256": "db0c3cbe2684351812225d7b9a822137598ddcda56207bc20c317a9a43cccc31"},
+    "tests/unit/test_explanations.py": {"functions": {"test_bcai_adapter": {"passed": 1}}, "sha256": "7528f972f75e70f034f26459bc0d5377381c69df22cb66e419656ac1b2858870"},
+    "tests/unit/test_policy_registry.py": {"functions": {"test_every_key_has_one_consumer_module_that_reads_it": {"passed": 1}}, "sha256": "4f105de2f9ed079aa53ee83fe60468d2c15f23bdf341301b89f1511ac504aab8"}
+  }
+}

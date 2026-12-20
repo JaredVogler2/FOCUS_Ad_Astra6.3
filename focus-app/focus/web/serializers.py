@@ -422,8 +422,6 @@ def _visible_page(response, window):
 def read_view(ctx, op, params):
     check_scope(ctx.identity, params)
     scope = ctx.identity.scope
-    if params.get("level") == "team" and "node" in params:
-        check_scope(ctx.identity, {"team": params["node"]})
     if op.name in _NEED_SCOPE and not (scope.all_teams or scope.teams):
         code = "NO_TEAM_SCOPE" if scope.person else "AGGREGATES_ONLY"
         return envelope(

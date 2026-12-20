@@ -117,14 +117,14 @@ def read_sim(path, *, calibration=False):
     from contextlib import closing
     from pathlib import Path
 
-    from focus.codec import strict_loads
     from focus.sim.db import SCHEMA_VERSION
-    from tools.scoring_lab.components import extended
+    from tools.scoring_lab.audit import check_measurements
 
     with closing(sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA query_only=ON")
         db.execute("PRAGMA trusted_schema=OFF")
+        db.execute("BEGIN")
         if db.execute("pragma user_version").fetchone()[0] != SCHEMA_VERSION:
             raise ValueError("SIMULATION_SCHEMA_OUTDATED")
         runs = list(db.execute("select * from sim_run"))
@@ -137,7 +137,12 @@ def read_sim(path, *, calibration=False):
             raise ValueError("SIMULATION_INCOMPLETE")
         run_sha = runs[0]["policy_sha"]
         policy = simulation_policy(run_sha) if calibration else grading()
-        if run_sha != policy.semantic_sha:
+        if (
+            run_sha != policy.semantic_sha
+            or db.execute(
+                "SELECT 1 FROM perf_team_shift WHERE policy_sha IS NOT ? LIMIT 1", (run_sha,)
+            ).fetchone()
+        ):
             raise ValueError("MIXED_POLICY")
         if db.execute(
             "SELECT 1 FROM plan_goal WHERE grading_policy_id IS NOT ? LIMIT 1", (policy.policy_id,)
@@ -149,93 +154,101 @@ def read_sim(path, *, calibration=False):
             0
         ]:
             raise ValueError("UNBOUND_SHIFT")
-        must_wait = {
-            (r["blocking_team"], r["shift_id"]): F(r["minutes"])
-            for r in db.execute("""
-            select w.blocking_team,w.shift_id,sum(w.person_minutes) as minutes
-            from exec_wait w
-            where w.root_cause='TEAM' and w.blocking_team<>w.team
-              and exists (select 1 from perf_unit u where u.team=w.blocking_team and u.shift_id=w.shift_id
-                   and u.phase_id=w.blocking_phase and u.tier='MUST')
-            group by w.blocking_team,w.shift_id""")
+        check_measurements(db, runs[0], policy_sha=control_policies().planning.semantic_sha)
+        yield from _team_rows(db, runs[0]["scope"], policy)
+
+
+def _team_rows(db, scope, policy):
+    from focus.codec import strict_loads
+    from tools.scoring_lab.components import extended
+
+    must_wait = {
+        (r["blocking_team"], r["shift_id"]): F(r["minutes"])
+        for r in db.execute("""
+        select w.blocking_team,w.shift_id,sum(w.person_minutes) as minutes
+        from exec_wait w
+        where w.root_cause='TEAM' and w.blocking_team<>w.team
+          and exists (select 1 from perf_unit u where u.team=w.blocking_team and u.shift_id=w.shift_id
+               and u.phase_id=w.blocking_phase and u.tier='MUST')
+        group by w.blocking_team,w.shift_id""")
+    }
+    for row in db.execute("""select t.*,s.start,s.cutoff,p.finalized_at from perf_team_shift t
+        join sim_shift s on s.shift_id=t.shift_id left join plan_run p on p.plan_id=t.plan_id
+        order by t.production_day,t.shift_number,t.team"""):
+        key = (row["team"], row["shift_id"])
+        stops = {
+            u["phase_id"]: u["evidence_ref"]
+            for u in db.execute(
+                "select * from exec_defect where team=? and shift_id=? and kind='STOPPED'", key
+            )
         }
-        for row in db.execute("""select t.*,s.start,s.cutoff,p.finalized_at from perf_team_shift t
-            join sim_shift s on s.shift_id=t.shift_id left join plan_run p on p.plan_id=t.plan_id
-            order by t.production_day,t.shift_number,t.team"""):
-            key = (row["team"], row["shift_id"])
-            stops = {
-                u["phase_id"]: u["evidence_ref"]
-                for u in db.execute(
-                    "select * from exec_defect where team=? and shift_id=? and kind='STOPPED'", key
-                )
-            }
-            units = tuple(
-                UnitFact(
-                    u["unit_id"],
-                    u["line"],
-                    F(u["spm"]),
-                    u["tier"],
-                    u["status"],
-                    bool(u["relieved"]),
-                    bool(u["silent"]),
-                    tuple(strict_loads(u["claim_causes"] or "[]")),
-                    bool(u["oos_charged"]),
-                    u["origin"],
-                    u["stop_kind"],
-                    bool(u["skipped_by_choice"]),
-                    (stops[u["phase_id"]],) if stops.get(u["phase_id"]) else (),
-                )
-                for u in db.execute(
-                    "select * from perf_unit where team=? and shift_id=? order by unit_id", key
-                )
+        units = tuple(
+            UnitFact(
+                u["unit_id"],
+                u["line"],
+                F(u["spm"]),
+                u["tier"],
+                u["status"],
+                bool(u["relieved"]),
+                bool(u["silent"]),
+                tuple(strict_loads(u["claim_causes"] or "[]")),
+                bool(u["oos_charged"]),
+                u["origin"],
+                u["stop_kind"],
+                bool(u["skipped_by_choice"]),
+                (stops[u["phase_id"]],) if stops.get(u["phase_id"]) else (),
             )
-            off = tuple(
-                OffplanFact(
-                    u["line"],
-                    number(u["spm"]),
-                    None if u["oos_by_choice"] is None else bool(u["oos_by_choice"]),
-                )
-                for u in db.execute(
-                    "select * from perf_offplan where team=? and shift_id=? order by phase_id", key
-                )
+            for u in db.execute(
+                "select * from perf_unit where team=? and shift_id=? order by unit_id", key
             )
-            raw = strict_loads(row["stored"])
-            harm = HarmFacts(
-                number(row["blocked_minutes_imposed"]),
-                number(row["output_spm"]),
-                number(row["rework_created_spm"]),
-                row["defect_escapes"],
-                row["oos_starts"],
-                number(row["worked_minutes"]),
-                number(row["hard_worked_minutes"]),
-                number(row["delta_late_cost_cents"]),
-                must_wait.get(key, F()),
-                len(stops),
+        )
+        off = tuple(
+            OffplanFact(
+                u["line"],
+                number(u["spm"]),
+                None if u["oos_by_choice"] is None else bool(u["oos_by_choice"]),
             )
-            start, cut, final = map(_time, (row["start"], row["cutoff"], row["finalized_at"]))
-            facts = TeamShiftFacts(
-                "sim",
-                runs[0]["scope"],
-                *key,
-                date.fromisoformat(row["production_day"]),
-                row["shift_number"],
-                row["team_size"],
-                number(row["available_spm"]),
-                {k: number(raw[k]) for k in FIELDS},
-                row["stored_status"],
-                Decimal(row["stored_score"]) if row["stored_score"] is not None else None,
-                row["policy_sha"],
-                units,
-                off,
-                {
-                    int(k): number(v)
-                    for k, v in strict_loads(row["criticality"] or "{}").items()
-                    if v is not None
-                },
-                row["archetype"],
-                harm,
-                final > start if final and start else None,
-                int((start - cut).total_seconds() / 60) if start and cut else None,
+            for u in db.execute(
+                "select * from perf_offplan where team=? and shift_id=? order by phase_id", key
             )
-            extended(facts, policy)
-            yield facts
+        )
+        raw = strict_loads(row["stored"])
+        harm = HarmFacts(
+            number(row["blocked_minutes_imposed"]),
+            number(row["output_spm"]),
+            number(row["rework_created_spm"]),
+            row["defect_escapes"],
+            row["oos_starts"],
+            number(row["worked_minutes"]),
+            number(row["hard_worked_minutes"]),
+            number(row["delta_late_cost_cents"]),
+            must_wait.get(key, F()),
+            len(stops),
+        )
+        start, cut, final = map(_time, (row["start"], row["cutoff"], row["finalized_at"]))
+        facts = TeamShiftFacts(
+            "sim",
+            scope,
+            *key,
+            date.fromisoformat(row["production_day"]),
+            row["shift_number"],
+            row["team_size"],
+            number(row["available_spm"]),
+            {k: number(raw[k]) for k in FIELDS},
+            row["stored_status"],
+            Decimal(row["stored_score"]) if row["stored_score"] is not None else None,
+            row["policy_sha"],
+            units,
+            off,
+            {
+                int(k): number(v)
+                for k, v in strict_loads(row["criticality"] or "{}").items()
+                if v is not None
+            },
+            row["archetype"],
+            harm,
+            final > start if final and start else None,
+            int((start - cut).total_seconds() / 60) if start and cut else None,
+        )
+        extended(facts, policy)
+        yield facts

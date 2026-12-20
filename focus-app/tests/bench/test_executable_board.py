@@ -1,6 +1,5 @@
 """A lead sees a checked, scoped board before forecast. Manager evidence stays separate."""
 
-
 import pytest
 
 from focus.codec import content_sha256
@@ -63,6 +62,7 @@ def test_render_and_api_must_match_the_independent_dispatch_projection():
     }
     expected = {
         "shift_id": "S1",
+        "team": board.TEAM,
         "checked": 1,
         "counts": {"actions": 1},
         "actions_sha": content_sha256(
@@ -98,3 +98,52 @@ def test_render_and_api_must_match_the_independent_dispatch_projection():
     tampered = dict(data, actions=[dict(action, dispatchable=True, reasons=[])])
     with pytest.raises(ValueError, match="BOARD_DISPATCH_MISMATCH"):
         board._verify_rows(tampered, [dict(row, state="dispatchable", reasons=[])], expected)
+
+
+def test_only_the_registered_shift_pilot_can_sign_in_as_lead_nine():
+    scope = "SITE=DEMO;PROGRAM=787:shift-389:lead09:" + "ab" * 16 + ":0"
+    assert board.board_identity(scope) == ("PROD-09", "lead-prod-09")
+    for other in (
+        scope + ":suffix",
+        scope.replace("389", "135000"),
+        scope.replace(":lead09", ""),
+        scope.upper(),
+        "fixture",
+    ):
+        assert board.board_identity(other) == ("PROD-01", "lead-prod-01")
+
+
+def test_board_requires_exact_header_of_separately_verified_prior_forecast():
+    prior = {
+        "plan_id": "old",
+        "head_version": 1,
+        "manifest_ok": True,
+        "accepted_at": "2026-10-26T09:45:00Z",
+    }
+    current = dict(prior, plan_id="new", head_version=2, accepted_at="2026-10-26T18:15:00Z")
+    heads = {"EXECUTABLE": current, "FORECAST": prior}
+    proof = {"prior_forecast": prior}
+    board._verify_heads(heads, proof)
+    first = dict(heads, EXECUTABLE=dict(current, head_version=1), FORECAST=None)
+    board._verify_heads(first, {})
+    for actual, expected in (
+        (heads, {}),
+        (first, proof),
+        (dict(first, FORECAST=prior), {}),
+        (dict(heads, FORECAST=None), proof),
+        (dict(heads, EXECUTABLE=dict(current, manifest_ok=False)), proof),
+        (dict(heads, EXECUTABLE=dict(current, head_version=1)), proof),
+        (dict(heads, EXECUTABLE=dict(current, accepted_at=prior["accepted_at"])), proof),
+        (dict(heads, EXECUTABLE=dict(current, plan_id=prior["plan_id"])), proof),
+        *(
+            (dict(heads, FORECAST=dict(prior, **change)), proof)
+            for change in (
+                {"plan_id": "unrelated"},
+                {"manifest_ok": False},
+                {"head_version": 2},
+                {"accepted_at": current["accepted_at"]},
+            )
+        ),
+    ):
+        with pytest.raises(ValueError, match="BOARD_HISTORY_MISMATCH"):
+            board._verify_heads(actual, expected)

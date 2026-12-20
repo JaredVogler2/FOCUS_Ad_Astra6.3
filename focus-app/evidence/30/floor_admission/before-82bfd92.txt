@@ -1,0 +1,7 @@
+current 42
+delete from plan_validation admitted 42
+update plan_run set required_skips=1 admitted 42
+update plan_run set violations=1 admitted 42
+update sim_shift set plan_status="INVALID" admitted 42
+delete from perf_team_shift where rowid=1 admitted 41
+update plan_run set valid=0 admitted 42

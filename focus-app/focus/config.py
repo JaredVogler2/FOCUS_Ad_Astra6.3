@@ -398,6 +398,17 @@ def _ephemeral_secret() -> Secret:
     return Secret(secrets.token_hex(32))
 
 
+def benchmark_hash_seed() -> str | None:
+    """Declared Python startup seed for offline replay provenance only."""
+    seed = os.environ.get("PYTHONHASHSEED")
+    if seed in (None, "", "random"):
+        return seed
+    numeric = seed.lstrip("0") or "0"
+    if not re.fullmatch(r"[0-9]+", seed) or len(numeric) > 10 or int(numeric) > 2**32 - 1:
+        raise ValueError("INVALID_BENCHMARK_HASH_SEED")
+    return seed
+
+
 def disposable_benchmark_environment() -> dict[str, str]:
     """Forward only harness settings to the isolated installer, never live settings."""
     names = (

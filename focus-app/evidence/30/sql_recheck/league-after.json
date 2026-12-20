@@ -1,0 +1,73 @@
+{
+  "case": "test_sql_and_fixture_repositories_agree",
+  "dashboard": {
+    "choice": {
+      "combinations": 40,
+      "widths": 7
+    },
+    "chromium": "156.0.8078.79",
+    "cs722": {
+      "scenarios": 5,
+      "successive_shifts": 6,
+      "widths": 7
+    },
+    "full_fleet": {
+      "jobs": 214697,
+      "lines": 50,
+      "receipt": true,
+      "widths": 7
+    },
+    "game": {
+      "revision_width_checks": 63,
+      "revisions": 9,
+      "roles": 14,
+      "teams": 6,
+      "weeks": 8
+    },
+    "history": {
+      "median_ms": 16.3,
+      "p95_ms": 51.4,
+      "team_shifts": 15912,
+      "trials": 30
+    },
+    "layout_checks": 98,
+    "observation_teams": 3,
+    "points": {
+      "scenarios": 9,
+      "widths": 7
+    },
+    "readiness": {
+      "profiles": 2,
+      "runs": 6,
+      "widths": 7
+    },
+    "recognition": {
+      "events": 30,
+      "roles": 14,
+      "sample_width_checks": 14
+    },
+    "requests": 0,
+    "shift_results": {
+      "roles": 14,
+      "sample_width_checks": 14,
+      "team_shifts": 4
+    }
+  },
+  "files": {
+    "docs/execution/dashboard/index.html": "72ad3ca9e2453d91a757ea08b5a2567a71a4b3f9ae470ad2bf8b188902502e3f",
+    "evidence/24/game.json": "4fb05098b8af71b8e5da84a88ac5ba90be234b2e8c10ea6a9f2b7f53067dc093",
+    "evidence/24/parity.json": "605c767275c6891e0a061cb49f0eb63001e314587d708f8c4b889055fab5c258",
+    "evidence/24/store.json": "c090dc979cd7bcbe3da0fbf507dd6671758f44057f2de5981f0c456dfd0879cb",
+    "tests/integration/test_gridiron_evidence_sql.py": "cba919a57f09f11e75e47afa9cfc5fa97a43865c4eef199c982cdbab6414d6aa"
+  },
+  "junit_sha": "6d04ebdff35276dd42d80f672753b1148e7a666b3620a12f07dd4f166d78f7c2",
+  "suite": {
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "1",
+    "time": "78.274"
+  },
+  "synthetic": true,
+  "working_diff_base": "97105be0773c7d8a96d8265c427f0c2762fcff62"
+}

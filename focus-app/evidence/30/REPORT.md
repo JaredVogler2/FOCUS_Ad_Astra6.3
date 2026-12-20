@@ -1,10 +1,30 @@
 # Fleet scale and performance engineering
 
-**In progress · Synthetic data only · December 14, 2026**
+**Normal pre-shift timing** runs from the earlier of first pull or cutoff through the first verified lead board. The target is 900 seconds. [Initial construction, exceptional recovery and the delivery forecast](shift_refresh/README.md) are timed separately. The 20-minute operating window remains a separate check. The full-size normal cycle is unverified.
+
+**In progress · Synthetic data only · December 20, 2026**
 
 Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900 seconds and the [CS722 risk view](https://focus-ad-astra.vercel.app/#risk) for workload and forecast coverage.
 
 ## Latest checks
+
+[All 212 Chromium tests](role_matrix/README.md#clean-browser-run) passed on clean `802f0c7`. Across 760 signed-in visits, the same 95 role and view combinations agreed at four widths in iOS and Classic. These synthetic checks include delayed job details and revoked access. The full-fleet display timing targets remain open.
+
+The [offline scheduling study](algorithm_discovery/README.md) rechecked 220 plans across 50 alternating pairs and their controls and replays. The candidate ranked work differently but selected the same decisions. Three of ten timing gates passed. Neither primary forecast qualified. The incumbent stays in place.
+
+[Six SQL display trials](resident_cut/README.md#six-sql-trials-on-december-20) reduced app reconstruction from three calls to one on a 2,897-job demonstration. All 12 deadline stops and two distinct forecast decisions remain visible. Lead displays took 343.773–397.270 s and management took 516.525–585.817 s. Both experiments remain disabled.
+
+The [150,000-job upper bound](scale_recheck/README.md#released-volumes) finished file scheduling after 3,445.284 s. It retained all 103,598 blocked jobs, 40 unknown executable deliveries and conditional forecasts for all 50 lines. Both searches ran out of time before a move. All required validation ran. Keep this result outside speed baselines. The [clean calibration check](floor_admission/README.md#clean-recheck) reproduced the original 42 team observations and rejected six corrupted copies.
+
+The [released 135,000-job trial](released_fleet/README.md) missed the lead target during SQL admission. Storing the snapshot alone took 517.562 s. A separate configured file worker completed in 1,882.604 s with both searches out of time. The independently checked scheduling results have no violations or required skips. Neither run qualifies for speed comparison. The [35-table trial](checked_jobs/README.md) and [verified refresh](verified_refresh/README.md) remain disabled.
+
+[The verification index](../../docs/execution/SYNTHETIC_INDEX.md) connects 70 requirements and 183 cases (182 in the source plus approved A148) to source, test files, reports and remaining checks. This is a structural check, with no automatic promotion of fixture claims.
+
+[Pull-to-display verification](pull_to_display/README.md) adds a clean SQL Server 2022 and Chromium control, an offline interval audit and the optional lead observer for pipeline workloads. The 135,000-job policy baseline remains unverified.
+
+**December 20, 2026 · A69 browser regression.** Draft PR #1 and the clean remote branch agreed at 2f87078. GitHub UI job 155905896592 failed, its paired job passed and the failing log download was denied. The parity readers could capture different loading states. Chromium passed 20 checks including the four-width matrix, delayed rows, stale data, denial and retry. Three delayed or cancelled reads passed separately. No scoring or scheduling changes. Run `python -m pytest -xq tests/ui/test_layout_parity.py tests/ui/test_views.py tests/ui/test_pooled.py` with locked Playwright Chromium. [Regression test](../../tests/ui/test_layout_parity.py) and [matrix](../../tests/ui/check_workflows.py). Scope is the closed fixture. Full role and scale coverage remains open.
+
+[Released workloads and paired timing](released_fleet/README.md) cover four 50-aircraft cuts, two 135,000-job file runs, an input profile and three series comparing repeated scheduler passes. The default search timed out during forecasting. A fixed-work diagnostic finished both validations in 1,334.182 seconds, before publication or display. Retain the current scheduler. The new file-capture and scheduling experiments operate only on synthetic inputs.
 
 * [The signed-in lead and manager screens](board_time/README.md) showed **44 crew assignments in 1.424 s** and **50 aircraft in 3.241 s** from navigation. From the data cut, those screens were verified at 296.420 s and 453.339 s. This synthetic cycle covered 11,588 released jobs, including 1,646 dated shortages. The full-density deadline remains open.
 

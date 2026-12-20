@@ -12,6 +12,7 @@ from types import MappingProxyType
 
 from focus.clock import Clock, SystemClock
 from focus.codec import canonical_bytes, content_sha256, strict_loads
+from focus.data import capture_once
 from focus.data.discovery_store import ObservedColumn
 from focus.data.registry import (
     REGISTRY,
@@ -115,7 +116,7 @@ def _certified(receipt, spec, cutoff, *, fixture, all_future):
 
 
 def _finish(spec, at, query_sha, receipt, result, observed, certified, conversions=None):
-    status = "ROWS" if result.rows else "CERTIFIED_EMPTY" if certified else "EMPTY_UNCERTIFIED"
+    status = "ROWS" if result.count else "CERTIFIED_EMPTY" if certified else "EMPTY_UNCERTIFIED"
     return CaptureResult(
         dataset=spec.name,
         status=status,
@@ -140,23 +141,31 @@ class _Rows:
         self.errors = []
         self.rows = []
 
+    @property
+    def count(self):
+        return len(self.rows)
+
     def add(self, row, issues):
-        for issue in issues:
-            if issue.fatal:
-                raise _Invalid("SOURCE_VALUE_INVALID", f"{len(self.rows)}: {issue.column}")
-            self.errors.append(
-                MappingProxyType(
-                    {
-                        "dataset": self.spec.name,
-                        "ordinal": len(self.rows),
-                        "column": issue.column,
-                        "code": issue.code,
-                        "reason": "SOURCE_ROW_INVALID",
-                    }
-                )
-            )
+        _check_issues(self.spec, self.errors, issues, self.count)
         self.hasher.add(row)
         self.rows.append(self.packer.pack(row))
+
+
+def _check_issues(spec, errors, issues, ordinal):
+    for issue in issues:
+        if issue.fatal:
+            raise _Invalid("SOURCE_VALUE_INVALID", f"{ordinal}: {issue.column}")
+        errors.append(
+            MappingProxyType(
+                {
+                    "dataset": spec.name,
+                    "ordinal": ordinal,
+                    "column": issue.column,
+                    "code": issue.code,
+                    "reason": "SOURCE_ROW_INVALID",
+                }
+            )
+        )
 
 
 class _Invalid(ValueError):
@@ -302,12 +311,17 @@ class FixtureDatasetReader:
                 if spec.filter_scope and row.get("ScopeKey", row.get("SCOPE_KEY")) != self.scope_key:
                     continue
                 records.append((result.packer.pack(row), issues))
-            for row, issues in _fixture_order(spec, records):
-                result.add(row, issues)
+            ordered = _fixture_order(spec, records)
+            trial = capture_once.current.get()
+            if trial is None:
+                for row, issues in ordered:
+                    result.add(row, issues)
+            else:
+                prepared = trial.prepare(result, ordered)
             certified = _certified(
                 receipt, spec, cutoff, fixture=True, all_future=bool(source) and future == len(source)
             )
-            return _finish(
+            capture = _finish(
                 spec,
                 at,
                 query_sha,
@@ -317,6 +331,9 @@ class FixtureDatasetReader:
                 certified,
                 zone.counter.snapshot(),
             )
+            if trial is not None and prepared is not None:
+                trial.pending = (capture, prepared)
+            return capture
         except FileNotFoundError:
             return _failure(spec, at, "DATASET_MISSING")
         except _Invalid as exc:
@@ -365,6 +382,9 @@ class SqlDatasetReader:
         self.clock = clock or SystemClock()
 
     def capture(self, spec: DatasetSpec, conn, cutoff_utc: datetime, stage_entry=None) -> CaptureResult:
+        return self._capture(spec, conn, cutoff_utc, stage_entry)
+
+    def _capture(self, spec, conn, cutoff_utc, stage_entry, *, sink=None):
         cutoff = as_utc(cutoff_utc)
         at = self.clock.now()
         query_sha = _EMPTY
@@ -378,7 +398,7 @@ class SqlDatasetReader:
             landing = spec.layer in ("LANDING", "FEED")
             with landing_snapshot_transaction(conn) if landing else nullcontext():
                 receipt = _producer(conn, self.catalog, spec) if landing else dict(stage_entry or {})
-                result = _Rows(spec)
+                result = _Rows(spec) if sink is None else sink(spec, receipt)
                 with open_source_query(conn, spec, cutoff, self.catalog, self.scope_key) as cur:
                     fields = tuple(
                         ObservedColumn(c.name, c.sql_type, c.nullable) for c in describe_result(cur)
@@ -389,8 +409,8 @@ class SqlDatasetReader:
                     convert = capture_converter()
                     for batch in fetch_batches(cur, batch_size=5000):
                         for raw in batch:
-                            result.add(*canonical_row(spec, raw, len(result.rows), convert=convert))
-                if spec.feed_kind == "SNAPSHOT" and receipt["rows_published"] != len(result.rows):
+                            result.add(*canonical_row(spec, raw, result.count, convert=convert))
+                if spec.feed_kind == "SNAPSHOT" and receipt["rows_published"] != result.count:
                     raise _Invalid("RECEIPT_ROWCOUNT_MISMATCH")
             certified = _certified(receipt, spec, cutoff, fixture=False, all_future=False)
             return _finish(spec, at, query_sha, receipt, result, fields, certified)

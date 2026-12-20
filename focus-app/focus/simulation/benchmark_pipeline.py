@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta
@@ -20,7 +21,7 @@ from focus.native import resolve_engine
 from focus.orchestration import PLAN_STEPS
 from focus.pipeline_status import _engineering, step_budgets
 from focus.policy import load_policy_set
-from focus.simulation import snapshot_timing
+from focus.simulation import benchmark_delivery, snapshot_timing
 from focus.simulation.benchmark_failures import config
 from focus.simulation.benchmark_receipts import (
     PURPOSES,
@@ -32,6 +33,7 @@ from focus.simulation.benchmark_receipts import (
     experiment,
     provenance,
 )
+from focus.simulation.released_fleet import SQL_WORKLOADS
 from focus.simulation.scheduler_benchmark import ACQUISITION_STAGES
 from focus.validation.plan import ARTIFACT_CHECKS, REQUIRED_CHECKS
 from focus.web.api import command_budget_allowed
@@ -227,7 +229,7 @@ def run_pipeline(args, size):
         "runtime_limit_seconds_per_sample": args.runtime_limit,
     }
     result = _measure(args, size, policy)
-    if args.workload in ("staggered", "dated", "dated-demo", "dated-722", "dated-722-demo"):
+    if args.workload != "production":
         base["release_window"] = result["release_window"]
     samples = result["samples"]
     _sample_ids(samples)
@@ -235,7 +237,11 @@ def run_pipeline(args, size):
         all(
             (field in sample) == getattr(args, flag, False)
             for sample in samples
-            for field, flag in (("binary_source", "binary_source"), ("app_reuse", "resident_app"))
+            for field, flag in (
+                ("binary_source", "binary_source"),
+                ("app_reuse", "resident_app"),
+                ("executable_board", "observe_board"),
+            )
         )
     )
     if args.engine == "native" and any(
@@ -273,16 +279,24 @@ def display_engineering(report, receipts, observed):
     )
 
 
+def board_identity(scope):
+    """Register the reduced shift pilot separately. The plan never selects the lead."""
+    if re.fullmatch(r"SITE=DEMO;PROGRAM=787:shift-389:lead09:[0-9a-f]{32}:0", scope):
+        return "PROD-09", "lead-prod-09"
+    return BOARD_TEAM, BOARD_PERSONA
+
+
 def validate_board(sample):
     """Reconcile the separate board deadline and the one shared monotonic clock."""
     b = sample["executable_board"]
     report, receipts, timings = sample["report"], sample["receipts"], sample["timings"]
     sign = receipts["sign_accept_executable"]
     counts = b["counts"]
+    team, persona = board_identity(report["scope"])
     _require(
         b["synthetic"] is True
-        and b["persona"] == BOARD_PERSONA
-        and b["team"] == BOARD_TEAM
+        and b["persona"] == persona
+        and b["team"] == team
         and b["shift_id"] == report["window"]["target_shift_id"]
         and b["plan_id"] == report["executable_plan_id"] == sign["plan_id"]
         and b["manifest_sha"] == sign["manifest_sha"]
@@ -446,7 +460,7 @@ def _check_objective(solved, counts, purpose):
     )
 
 
-def _check_dated(sample, expected_shortages):
+def _check_dated(sample, expected_shortages, *, verified_complete=0):
     """All visible work must have a conditional forecast. Delivery dates never authorize dispatch."""
     receipts = sample["receipts"]
     source = receipts["acquire_admit"]
@@ -455,21 +469,27 @@ def _check_dated(sample, expected_shortages):
     forecast = receipts["schedule_forecast"]
     objective = forecast["objective"]
     counts = sample["fleet_counts"]
+    dispositions = {"CONDITIONAL": counts["open_jobs"]}
+    if verified_complete:
+        dispositions["VERIFIED_COMPLETE"] = verified_complete
     _require(
-        shortages == expected_shortages
+        _integer(verified_complete)
+        and counts["open_jobs"] + verified_complete == counts["all_jobs"]
+        and shortages == expected_shortages
         and shortages["status"] == "ROWS"
         and _integer(shortages["rows"], 1)
         and not source["readiness_gaps"].get("PART_RELEASE_UNKNOWN")
         and not executable["objective"]["unplanned_open_jobs_by_reason"].get("PART_RELEASE_UNKNOWN")
         and not executable["dispositions"].get("CONDITIONAL")
-        and forecast["dispositions"] == {"CONDITIONAL": counts["open_jobs"]}
+        and forecast["dispositions"] == dispositions
         and not objective["unplanned_open_jobs_by_reason"]
         and objective["unplanned_open_jobs"] == objective["finish_unknown"] == 0
         and objective["finish_conditional"] == objective["cost_known"] == counts["aircraft"]
     )
 
 
-def _check_plan(sample, purpose, cfg):
+def _check_plan(sample, purpose, cfg, *, expected_mode="FULL_SOLVE", expected_version=1):
+    _require(expected_mode in ("FULL_SOLVE", "REPAIR") and expected_version in (1, 2))
     suffix = purpose.lower()
     receipts = sample["receipts"]
     counts = sample["fleet_counts"]
@@ -484,7 +504,7 @@ def _check_plan(sample, purpose, cfg):
         solved["status"] == "ok"
         and solved["purpose"] == purpose
         and solved["global_optimality_proven"] is False
-        and solved["mode_ran"] == "FULL_SOLVE"
+        and solved["mode_ran"] == expected_mode
         and solved["source_run_id"] == source["source_run_id"]
         and solved["snapshot_id"] == source["snapshot_id"]
         and solved["jobs"]
@@ -499,7 +519,7 @@ def _check_plan(sample, purpose, cfg):
         and staged["status"] == "READBACK"
         and staged["content_sha"] == validated["content_sha"] == signed["content_sha"]
         and signed["current"] is True
-        and signed["head_version"] == 1
+        and signed["head_version"] == expected_version
         and signed["plan_id"] == projected["plan_id"] == sample["report"][suffix + "_plan_id"]
         and signed["manifest_sha"] == projected["manifest_sha"] == projected["rehashed_sha"]
         and projected["verified"] is True
@@ -514,8 +534,13 @@ def _check_plan(sample, purpose, cfg):
             and solved["search"] == sample["search"]
         )
     else:
+        expected = counts["aircraft"]
+        if expected_version == 2:
+            expected = benchmark_delivery.checked_count(
+                sample["delivery_history"], signed["plan_id"], expected
+            )
         _require(
-            signed["delivery_observations"] == counts["aircraft"]
+            signed["delivery_observations"] == expected
             and signed["delivery_receipt"] == "RECORDED"
             and signed["goals"] == signed["units"] == 0
         )
@@ -546,7 +571,9 @@ def _check_plan(sample, purpose, cfg):
     allowance = Decimal(stats["budget_seconds"]) * Decimal(stats["first_pass_budget_share"]) * 1000
     fraction = Decimal(stats["search_ms"]) / max(1, stats["first_pass_ms"] + stats["search_ms"])
     _require(
-        (stats["first_pass_ms"] > allowance) == ("FIRST_PASS_OVER_BUDGET" in stats["flags"])
+        (expected_mode == "FULL_SOLVE" and stats["first_pass_ms"] > allowance)
+        == ("FIRST_PASS_OVER_BUDGET" in stats["flags"])
+        and (expected_mode == "REPAIR") == (stats["stop_reason"] == "REPAIR")
         and stats["search_share"] == format(fraction, ".6f")
         and (cfg["solver"] != "off" or solved["solver"]["status"] == "DISABLED")
     )
@@ -746,6 +773,27 @@ def _check_app_reuse(sample):
     )
 
 
+def _check_scopes(doc, revision):
+    """Prevent relabeling a historical run or substituting another sample's fleet."""
+    size = doc["fleet_counts"]["aircraft"]
+    profile = doc["fleet"].removesuffix(f"_{size}")
+    released = profile in SQL_WORKLOADS
+    if profile.startswith("released-"):
+        _require(released and size == 50 and SQL_WORKLOADS[profile] == doc["fleet_counts"]["all_jobs"])
+    dated = profile.startswith("dated")
+    prefix = doc["samples"][0]["report"]["scope"].rsplit(":", 1)[0]
+    for sample in doc["samples"]:
+        scope = sample["report"]["scope"]
+        _require((":released-" in scope) == released and (":dated-" in scope) == dated)
+        if released or dated:
+            _require(
+                revision >= 2
+                and scope.rsplit(":", 2)[0].endswith(f":{profile}-{size}-{doc['seed']}")
+                and scope == f"{prefix}:{sample['sample']}"
+            )
+    return released or dated
+
+
 def validate_pipeline(doc):
     """Reconcile stored SQL artifacts, timer boundaries, retries and aggregate results."""
     samples = doc["samples"]
@@ -788,25 +836,11 @@ def validate_pipeline(doc):
     _require(variant["revision_sha"] == content_sha256((doc["policy"][key], overrides)))
     _require(all(doc["config"][k] == v for k, v in overrides.items()))
     _require(variant["mode"] == ("RESEARCH_OVERRIDE" if overrides else "POLICY_DEFAULTS"))
-    # Pipeline identifiers include the scope. A caller cannot turn a historical
-    # staggered run into a dated trial just by replacing the release window.
-    size = doc["fleet_counts"]["aircraft"]
     demo = doc["fleet"] in ("dated-demo_50", "dated-722-demo_50")
     cs722 = doc["fleet"] in ("dated-722_50", "dated-722-demo_50")
-    profile = "dated-demo" if demo else "dated"
-    if cs722:
-        profile = "dated-722-demo" if demo else "dated-722"
-    dated = doc["fleet"] == f"{profile}_{size}"
+    dated = _check_scopes(doc, revision)
     decisions = {}
     for sample in samples:
-        scope = sample["report"]["scope"]
-        _require((":dated-" in scope) == dated)
-        if dated:
-            _require(
-                revision >= 2
-                and scope.rsplit(":", 2)[0].endswith(f":{profile}-{size}-{doc['seed']}")
-                and scope == samples[0]["report"]["scope"].rsplit(":", 1)[0] + f":{sample['sample']}"
-            )
         # Revision 1 measured goal and unit counts. Revision 2 additionally
         # verifies the signed frozen membership and records the pacing policy.
         if revision >= 2:

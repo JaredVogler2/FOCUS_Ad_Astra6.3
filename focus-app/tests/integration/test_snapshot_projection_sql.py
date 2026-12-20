@@ -231,3 +231,68 @@ def test_projection_transaction_and_verify(store, monkeypatch):
     with pytest.raises(SqlError, match="PROJECTION_READBACK_MISMATCH"):
         repo.insert_with_projections(snapshot, rows, manifest)
     assert repos.sources.head(ctx.run.scope) is None
+
+
+def test_checked_job_precommit_interruption_replays_only_once(store, monkeypatch):
+    """Both a prior durable cut and a sealed retry survive an interrupted transaction."""
+    from focus.data import sql
+
+    prior, prior_ctx = _capture(store)
+    anchor = build_snapshot(admit(prior_ctx, steps=()))
+    previous = _rows(anchor)
+    first = _complete(prior.sources, anchor, previous)
+    prior.snapshots.insert_with_projections(anchor, previous, first)
+    trusted = prior.snapshots.get_verified(anchor.id, first)
+    repos, ctx = _capture(store)
+    snapshot = build_snapshot(admit(ctx, steps=()))
+    rows = _rows(snapshot)
+    sparse = rows[JOB][0] | {"Description": "É 🛩 漢  ", "ActualStartUtc": NOW, "Revision": None}
+    full = {column.name: sparse.get(column.name) for column in projections._fields(JOB)}
+    sid = snapshot.id
+    manifest = _complete(repos.sources, snapshot, {**rows, JOB: [full]})
+    if isinstance(store, SqlStore):
+        rows[JOB] = projections._DenseRows(sid, 1, lambda *, ordered: iter([full.copy()]))
+    else:
+        rows[JOB] = [full]
+    repo = repos.snapshots
+    with (
+        projections.stream_projection_trial(jobs=True, readback=True),
+        sql.snapshot_insert_trial(lookahead=True),
+    ):
+        with monkeypatch.context() as patch:
+            if isinstance(store, SqlStore):
+                write = projections.write_projections
+
+                def interrupt(cur, *args):
+                    write(cur, *args)
+                    counts = projections.sql_projection_counts(cur, store.catalog, sid)
+                    assert len(counts) == 35
+                    assert {k: n for k, n in counts.items() if n} == {JOB: 1, AIRCRAFT: 1}
+                    raise RuntimeError("before commit")
+
+                patch.setattr(projections, "write_projections", interrupt)
+            else:
+                verify = projections.verify_projections
+
+                def interrupt(*args):
+                    verify(*args)
+                    raise RuntimeError("before commit")
+
+                patch.setattr(projections, "verify_projections", interrupt)
+            with pytest.raises(RuntimeError, match="before commit"):
+                repo.insert_with_projections(snapshot, rows, manifest)
+        assert repo.get(sid) is None and repo.projection_counts(sid) == {}
+        assert repos.sources.head(ctx.run.scope) is None
+        assert repos.sources.read_run(ctx.run.id).status == "COMPLETE"
+        assert prior.snapshots.get_verified(anchor.id, first) == trusted
+        with sql.observe_bulk_inserts() as inserted:
+            assert repo.insert_with_projections(snapshot, rows, manifest) == sid
+        if isinstance(store, SqlStore):
+            assert len(inserted) == 2
+        assert repo.get_verified(sid, manifest).id == sid
+        with sql.observe_bulk_inserts() as retried:
+            assert repo.insert_with_projections(snapshot, rows, manifest) == sid
+        assert not retried
+        assert repo.projection_counts(sid) == {JOB: 1, AIRCRAFT: 1}
+    assert repo.get_verified(sid, manifest).id == sid
+    assert prior.snapshots.get_verified(anchor.id, first) == trusted

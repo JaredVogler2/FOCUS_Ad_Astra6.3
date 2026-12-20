@@ -1,12 +1,15 @@
 """Reproducible, cacheable synthetic trials. Independent workers own separate DBs."""
 
 import json
+import sqlite3
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import closing, contextmanager
 from dataclasses import replace
 from hashlib import file_digest, sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
+from uuid import uuid4
 
 import yaml
 
@@ -96,6 +99,11 @@ def _proof(row):
         "database_sha": row["database_sha"],
         "decision_digests": row["measurements"]["decision_digests"],
         "run_id": row["measurements"]["run_id"],
+        **(
+            {"work_sha": digest(row["measurements"]["fixed_work"])}
+            if "work_guard_seconds" in row
+            else {}
+        ),
     }
 
 
@@ -192,13 +200,27 @@ def load_spec(path):
     return _validate_spec(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
 
 
-def jobs(spec, *, reduced=False):
+def jobs(spec, *, reduced=False, work_guard_seconds=None):
     from focus.sim.runner import teams
 
     _validate_spec(spec)
     policies = control_policies()
     require_baseline(policies.grading)
     context = provenance()
+    if work_guard_seconds is not None:
+        from focus.engine.max.optimizer.orchestrator import _budget
+        from focus.engine.max.optimizer.solver import policy_enabled
+
+        if (
+            reduced
+            or type(work_guard_seconds) is not int
+            or not 1 <= work_guard_seconds < 2**31
+            or work_guard_seconds
+            < max(_budget(policies.planning, p) for p in ("EXECUTABLE", "FORECAST"))
+            or policy_enabled(policies.planning)
+        ):
+            raise ValueError("INVALID_WORK_GUARD")
+        context["work_guard_seconds"] = work_guard_seconds
     lab_root = Path(__file__).parent
     context["lab_sha"] = digest(
         {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(lab_root.glob("*.py"))}
@@ -243,6 +265,74 @@ def jobs(spec, *, reduced=False):
                     yield row
 
 
+def _failed_plans(path):
+    """Read the last committed plan counters before discarding a rejected private DB."""
+    if not path.is_file():
+        return None
+    try:
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA query_only=ON")
+            db.row_factory = sqlite3.Row
+            return [
+                dict(row)
+                for row in db.execute("""
+                SELECT p.rowid AS ordinal, p.purpose, p.mode, p.stop_reason, p.valid,
+                       p.violations, p.required_skips, v.repeatable, p.decision_digest
+                  FROM plan_run p LEFT JOIN plan_validation v USING(plan_id, validation_id)
+                 ORDER BY p.rowid LIMIT 720
+            """)
+            ]
+    except sqlite3.Error:
+        # A failed create or interrupted DB is not evidence of an empty study.
+        return None
+
+
+@contextmanager
+def _attempt(dest, key, row, replay):
+    """Failure reports cannot be loaded as study results. Never log exception text."""
+    with TemporaryDirectory(dir=dest) as temp:
+        path = Path(temp) / "facts.db"
+        started = perf_counter_ns()
+        try:
+            yield path, started
+        except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
+            known = {"UNVALIDATED_SIMULATION", "FACTS_SHA_MISMATCH", "NO_MEASURABLE_TEAM_SHIFTS"}
+            code = str(exc) if str(exc) in known else "LAB_ATTEMPT_FAILED"
+            report = {
+                name: row[name]
+                for name in (
+                    "commit",
+                    "dirty",
+                    "lab_sha",
+                    "source_sha",
+                    "spec_sha",
+                    "experiment",
+                    "reduced_diagnostic",
+                    "run_seed",
+                    "fleet_seed",
+                    "days",
+                    "policy",
+                    "hardware",
+                )
+            }
+            report.update(
+                cache_key=key,
+                admitted=False,
+                reason=code,
+                replay=replay,
+                work_guard_seconds=row.get("work_guard_seconds"),
+                elapsed_ms=(perf_counter_ns() - started) // 1_000_000,
+                peak_rss_mb=peak_rss_mb(),
+                plans=_failed_plans(path),
+            )
+            try:
+                write(dest / f"rejection-{uuid4().hex}.json", report)
+            except OSError as failure:
+                raise exc from failure
+            raise
+
+
 def _execute(task):
     from focus.sim.runner import simulate
 
@@ -262,14 +352,14 @@ def _execute(task):
             raise ValueError("LAB_CACHE_MISMATCH")
         if not rerun:
             return previous
-    with TemporaryDirectory(dir=dest) as temp:
-        path = Path(temp) / "facts.db"
-        started = perf_counter_ns()
+    with _attempt(dest, key, row, previous is not None) as (path, started):
         options = (
             {"max_moves": 0, "max_repairs": 0, "purposes": ("EXECUTABLE",)}
             if row["reduced_diagnostic"]
             else {}
         )
+        if "work_guard_seconds" in row:
+            options["work_guard_seconds"] = row["work_guard_seconds"]
         summary = simulate(
             path,
             days=row["days"],
@@ -315,12 +405,15 @@ def _execute(task):
     return result
 
 
-def simulate(spec, root, workers=1, *, reduced=False, rerun=False):
+def simulate(spec, root, workers=1, *, reduced=False, rerun=False, work_guard_seconds=None):
     if reduced and spec["id"] not in ("tiny", "smoke"):
         raise ValueError("REDUCED_DIAGNOSTIC_ONLY")
     if type(workers) is not int or not 1 <= workers <= 32:
         raise ValueError("INVALID_WORKER_COUNT")
-    tasks = [(r, Path(root), rerun) for r in jobs(spec, reduced=reduced)]
+    tasks = [
+        (r, Path(root), rerun)
+        for r in jobs(spec, reduced=reduced, work_guard_seconds=work_guard_seconds)
+    ]
     if workers == 1:
         return list(map(_execute, tasks))
     with ProcessPoolExecutor(max_workers=workers) as pool:

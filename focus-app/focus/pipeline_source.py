@@ -48,9 +48,14 @@ def _code_ref(settings) -> str:
     return settings.ci_code_ref
 
 
+def cut_lead_minutes(policy: Policy) -> int:
+    """Use the same local shift boundary for scheduling and source experiments."""
+    return policy.int("pipeline.cut_lead_before_shift_minutes")
+
+
 def next_cut_utc(request: PipelineRequest, policy: Policy) -> datetime:
     """Next scheduled plant cut from local shift templates, including DST changes."""
-    lead = policy.int("pipeline.cut_lead_before_shift_minutes")
+    lead = cut_lead_minutes(policy)
     day = request.shift_date
     shifts = shifts_between(day, day + timedelta(days=1), ShiftPolicy.from_policy(policy), policy.scope)
     start = to_minute(request.shift_start)

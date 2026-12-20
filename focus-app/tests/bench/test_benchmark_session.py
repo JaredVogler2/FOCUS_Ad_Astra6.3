@@ -52,13 +52,16 @@ def _child(monkeypatch, code):
 # Exercise real pipes, framing and the worker loop with the database boundary replaced.
 _STUB = """
 import os
-from types import SimpleNamespace
+from dataclasses import replace
+from focus.config import load_settings
+from focus.runtime import build_services
 from focus.data import snapshot_store
 from tools import benchmark_cycle, benchmark_session
 def services(params):
     assert params['role'] == os.environ['FOCUS_ROLE'] == 'app'
     assert params['password'].endswith('-test-password')
-    return SimpleNamespace(settings=SimpleNamespace(mode='fixture',role='app'))
+    settings = replace(load_settings({}), role='app', scope_key=params['scope'])
+    return build_services(settings)
 def worker(params, *, services):
     slot = snapshot_store._cycle.get()
     assert slot.services is services and 'password' not in params

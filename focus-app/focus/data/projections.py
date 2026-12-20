@@ -24,7 +24,15 @@ from focus import frame_kernel
 from focus.codec import _plain, canonical_bytes, content_sha256, encode_plain, require_hashes
 from focus.data import snapshot_progress
 from focus.data.fixture_pages import SnapshotPages
-from focus.data.sql import SqlCatalog, SqlError, _converter, _ScalarRows, bulk_insert
+from focus.data.sql import (
+    Column,
+    SqlCatalog,
+    SqlError,
+    _converter,
+    _JobBindings,
+    _ScalarRows,
+    bulk_insert,
+)
 from focus.data.work_projection import (
     S05_INSERT_ORDER,
     census_aircraft,
@@ -35,7 +43,17 @@ from focus.ids import require_id
 
 _ROOT = Path(__file__).resolve().parents[2]
 _MISMATCH = "PROJECTION_READBACK_MISMATCH"
-_stream_trial = ContextVar("stream_projection_trial", default=False)
+
+
+@dataclass(frozen=True, slots=True)
+class _StreamTrial:
+    scalars: bool
+    jobs: bool
+    readback: bool
+
+
+_OFF = _StreamTrial(False, False, False)
+_stream_trial = ContextVar("stream_projection_trial", default=_OFF)
 _STREAM_TABLES = frozenset(
     {
         "focus.SnapshotEdge",
@@ -48,9 +66,11 @@ _STREAM_TABLES = frozenset(
 
 
 @contextmanager
-def stream_projection_trial():
+def stream_projection_trial(*, scalars=True, jobs=False, readback=False):
     """Opt in to checking dense SQL rows during the caller's atomic write."""
-    token = _stream_trial.set(True)
+    if any(type(flag) is not bool for flag in (scalars, jobs, readback)):
+        raise ValueError("INVALID_PROJECTION_TRIAL")
+    token = _stream_trial.set(_StreamTrial(scalars, jobs, readback))
     try:
         yield
     finally:
@@ -810,19 +830,47 @@ def _insert_rows(table, records, snapshot_id, catalog=None):
     return _bound_rows(table, records, snapshot_id)
 
 
+@dataclass(frozen=True, slots=True)
+class _StreamLayout:
+    fields: tuple[Column, ...]
+    names: tuple[str, ...]
+    casts: tuple[Callable, ...]
+    key: Callable
+    wire: tuple[int, ...]
+    walls: tuple[str, ...]
+
+
+@cache
+def _stream_layout(revision, table):
+    """Cache schema only. Each checked stream owns its cut, manifest and digest."""
+    if revision != _catalog().spec_sha256:
+        raise SqlError("SCHEMA_DRIFT")
+    names, casts = _layout(table)
+    _, _, key, wire = _manifest_layout(table)
+    walls = tuple(name for name, _, wall in _binding_columns(table) if wall)
+    return _StreamLayout(_fields(table), names, casts, key, wire, walls)
+
+
 @dataclass(slots=True)
 class _CheckedStream:
     """One independent check over the exact immutable tuples supplied to SQL."""
 
     source: _DenseRows
     expected: TableDigest
+    layout: _StreamLayout = field(init=False)
     verified: bool = field(default=False, init=False)
 
+    def __post_init__(self):
+        # A stream's manifest selects its layout. Historical two-argument
+        # consumers must use the same checked catalog as the SQL writer.
+        self.layout = _stream_layout(_catalog().spec_sha256, self.expected.table)
+
+    def bindings(self):
+        return _ScalarRows(self.expected.table, self.layout.fields, self.rows())
+
     def rows(self):
-        table = self.expected.table
         sid = self.source.sid
-        names, casts = _layout(table)
-        key = _manifest_layout(table)[2]
+        names, casts, key = self.layout.names, self.layout.casts, self.layout.key
         digest = sha256()
         previous = None
         count = 0
@@ -843,10 +891,53 @@ class _CheckedStream:
             digest.update(b"\n")
             count += 1
             yield row
+        self.finish(count, digest)
+
+    def finish(self, count, digest):
         if count != self.expected.rows or digest.hexdigest() != self.expected.sha256:
             raise SqlError(_MISMATCH)
         # Reached only when the consumer requests EOF, including for an empty table.
         self.verified = True
+
+
+class _CheckedJobs(_CheckedStream):
+    """Check joined dense job mappings while preparing the driver's input."""
+
+    __slots__ = ()
+
+    def bindings(self):
+        return _JobBindings(self.layout.fields, self.rows())
+
+    def rows(self):
+        sid = self.source.sid
+        layout = self.layout
+        digest = sha256()
+        previous = None
+        count = 0
+        for row in self.source.iter_rows(ordered=True):
+            # _job_rows emits all columns, including explicit nullable values.
+            if type(row) is not dict or tuple(row) != layout.names:
+                raise SqlError("ROW_SHAPE_MISMATCH")
+            if type(row["SnapshotId"]) is not str or row["SnapshotId"] != sid:
+                raise SqlError("BATCH_SCOPE_MISMATCH")
+            values = [cast(v) for cast, v in zip(layout.casts, row.values(), strict=True)]
+            current = layout.key(values)
+            if previous is not None and current <= previous:
+                raise SqlError("DUPLICATE_PROJECTION_KEY")
+            previous = current
+            # SQL binds typed instants and dates. The hash uses canonical JSON.
+            bound = dict(zip(layout.names, values, strict=True))
+            for name in layout.walls:
+                if bound[name] is not None:
+                    bound[name] = datetime.fromisoformat(bound[name]).replace(tzinfo=UTC)
+            for i in layout.wire:
+                value = values[i]
+                values[i] = str(value) if isinstance(value, UUID) else _plain(value)
+            digest.update(encode_plain(values))
+            digest.update(b"\n")
+            count += 1
+            yield bound
+        self.finish(count, digest)
 
 
 def _stream_checks(rows, manifest, sid, catalog):
@@ -861,17 +952,31 @@ def _stream_checks(rows, manifest, sid, catalog):
         or manifest.deferred_tables != tuple(sorted(_keys().keys() - rows.keys()))
     ):
         raise SqlError(_MISMATCH)
+    trial = _stream_trial.get()
     checks = {}
     upfront = {}
     expected = []
     for entry in manifest.tables:
         table = entry.table
         records = rows[table]
-        if (
-            table in _STREAM_TABLES
-            and type(records) is _DenseRows
+        dense = type(records) is _DenseRows
+        scalar = (
+            trial.scalars
+            and dense
+            and table in _STREAM_TABLES
             and records.scalar_table == table
             and not _binding_columns(table)
+        )
+        jobs = (
+            trial.jobs
+            and dense
+            and table == "focus.SnapshotJob"
+            and records.scalar_table is None
+            and _keys()[table] == ("SnapshotId", "JobId")
+        )
+        if (
+            (scalar or jobs)
+            and catalog.spec_sha256 == _catalog().spec_sha256
             and catalog.bulk_columns(table) == _fields(table)
         ):
             if (
@@ -881,7 +986,7 @@ def _stream_checks(rows, manifest, sid, catalog):
                 or records.size != entry.rows
             ):
                 raise SqlError(_MISMATCH)
-            checks[table] = _CheckedStream(records, entry)
+            checks[table] = (_CheckedJobs if jobs else _CheckedStream)(records, entry)
         else:
             upfront[table] = records
             expected.append(entry)
@@ -895,7 +1000,8 @@ def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
     catalog = catalog or _catalog()
     require_id(snapshot_id, "SNP")
     checks = {}
-    if _stream_trial.get() and type(rows) is dict:
+    trial = _stream_trial.get()
+    if (trial.scalars or trial.jobs) and type(rows) is dict:
         rows = rows.copy()
         checks = _stream_checks(rows, manifest, snapshot_id, catalog)
     elif projection_manifest(rows) != manifest:
@@ -905,7 +1011,7 @@ def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
         if table in rows:
             check = checks.get(table)
             values = (
-                _ScalarRows(table, _fields(table), check.rows())
+                check.bindings()
                 if check is not None
                 else _insert_rows(table, rows[table], snapshot_id, catalog)
             )
@@ -924,16 +1030,22 @@ def write_projections(cursor, snapshot_id, rows, manifest, catalog=None):
 
 
 def sql_projection_counts(cursor, catalog, snapshot_id) -> dict[str, int]:
+    return _sql_counts(cursor, catalog, snapshot_id, tuple(_keys()))
+
+
+def _sql_counts(cursor, catalog, snapshot_id, names):
     require_id(snapshot_id, "SNP")
+    if not names:
+        return {}
     # Count deferred tables too. A stale or injected row must not be invisible.
     queries = [
-        f"(SELECT COUNT_BIG(*) FROM {catalog.resolve(name)} WHERE SnapshotId=%s)" for name in _keys()
+        f"(SELECT COUNT_BIG(*) FROM {catalog.resolve(name)} WHERE SnapshotId=%s)" for name in names
     ]
     cursor.execute("SELECT " + ",".join(queries), (snapshot_id,) * len(queries))
     counts = cursor.fetchone()
-    if not counts or len(counts) != len(_keys()):
+    if not counts or len(counts) != len(names):
         raise SqlError(_MISMATCH)
-    return dict(zip(_keys(), counts, strict=True))
+    return dict(zip(names, counts, strict=True))
 
 
 def _check_durations(conn, snapshot_id, tables, catalog=None):
@@ -1071,8 +1183,13 @@ def _verify_sql(cursor, catalog, snapshot_id, manifest):
     if not header_row or header_row[0] != manifest.sha256 or header_row[1] == "SCENARIO":
         raise SqlError(_MISMATCH)
     counts = {item.table: item.rows for item in manifest.tables}
-    actual = sql_projection_counts(cursor, catalog, snapshot_id)
-    if any(actual[name] != counts.get(name, 0) for name in _keys()):
+    if _stream_trial.get().readback:
+        # Nonempty tables are always counted below, including binary fallback.
+        absent = tuple(name for name in _keys() if not counts.get(name))
+        actual = _sql_counts(cursor, catalog, snapshot_id, absent)
+    else:
+        actual = sql_projection_counts(cursor, catalog, snapshot_id)
+    if any(count != counts.get(name, 0) for name, count in actual.items()):
         raise SqlError(_MISMATCH)
     _check_durations(cursor, snapshot_id, counts, catalog)
     for item in manifest.tables:

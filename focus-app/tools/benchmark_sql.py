@@ -13,6 +13,7 @@ from time import perf_counter_ns
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.simulation.benchmark_failures import Progress, error_code
+from focus.simulation.released_fleet import SQL_WORKLOADS
 from tools.benchmark_cycle import execute
 from tools.benchmark_replica import replica, sample_config
 
@@ -32,6 +33,7 @@ def measure(options):
         "dated-demo",
         "dated-722",
         "dated-722-demo",
+        *SQL_WORKLOADS,
     ):
         raise ValueError("BENCHMARK_INVALID")
     release = {}
@@ -42,6 +44,8 @@ def measure(options):
             kwargs["cs722"] = True
         if workload in ("dated-demo", "dated-722-demo"):
             kwargs["demo"] = True
+        if workload in SQL_WORKLOADS:
+            kwargs.update(cs722=True, released_jobs=SQL_WORKLOADS[workload])
     with (
         TemporaryDirectory(dir=path.parent) as root,
         replica(Path(root), options["size"], options["seed"], **kwargs) as (

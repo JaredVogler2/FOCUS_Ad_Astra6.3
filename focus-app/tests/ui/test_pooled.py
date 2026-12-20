@@ -69,20 +69,27 @@ def test_pooled_score_matches_shift_and_rollup(page, pooled_host):
         previous = metrics
 
 
-def _open_period(page, url):
+@pytest.fixture(params=[(width, layout) for width in (375, 390, 820, 1280) for layout in LAYOUTS])
+def period_layout(request, page):
+    width, layout = request.param
+    page.set_viewport_size({"width": width, "height": 900})
+    return layout
+
+
+def _open_period(page, url, layout):
     assert (
         page.request.post(url + "/auth/demo-login", form={"persona": "manager"}, max_redirects=0).status
         == 303
     )
-    page.goto(url + "/dashboard#rollups?level=business_unit&period=shift&date=2026-10-26&shift=1")
+    page.goto(url + layout + "#rollups?level=business_unit&period=shift&date=2026-10-26&shift=1")
     return _loaded(page, "rollups")
 
 
-def test_summary_precedes_slow_jobs_and_keeps_filter_edits(page, pooled_host):
+def test_summary_precedes_slow_jobs_and_keeps_filter_edits(page, pooled_host, period_layout):
     waiting = []
     page.route("**/api/v1/performance/jobs?*", lambda route: waiting.append(route))
     with page.expect_request("**/api/v1/performance/jobs?*"):
-        view = _open_period(page, pooled_host)
+        view = _open_period(page, pooled_host, period_layout)
     expect(view.locator(".period-value")).to_have_text("60.0")
     expect(view).to_have_attribute("data-job-state", "loading")
     expect(view.get_by_test_id("performance-jobs")).to_have_count(0)
@@ -94,11 +101,11 @@ def test_summary_precedes_slow_jobs_and_keeps_filter_edits(page, pooled_host):
     expect(view.get_by_test_id("period-result")).to_contain_text("2026-10-26")
 
 
-def test_changed_period_cancels_old_job_page(page, pooled_host):
+def test_changed_period_cancels_old_job_page(page, pooled_host, period_layout):
     waiting = []
     page.route("**/api/v1/performance/jobs?*", lambda route: waiting.append(route), times=1)
     with page.expect_request("**/api/v1/performance/jobs?*"):
-        view = _open_period(page, pooled_host)
+        view = _open_period(page, pooled_host, period_layout)
     expect(view).to_have_attribute("data-job-state", "loading")
     view.get_by_label("Shift", exact=True).select_option("2")
     with page.expect_event("requestfailed", predicate=lambda req: req == waiting[0].request):
@@ -109,7 +116,7 @@ def test_changed_period_cancels_old_job_page(page, pooled_host):
     expect(view.locator(".period-value, [role=alert]")).to_have_count(0)
 
 
-def test_job_failure_retains_summary_and_retries_just_details(page, pooled_host):
+def test_job_failure_retains_summary_and_retries_just_details(page, pooled_host, period_layout):
     summaries = []
     page.on("request", lambda req: summaries.append(req) if "/performance/rollup?" in req.url else None)
     page.route(
@@ -119,7 +126,7 @@ def test_job_failure_retains_summary_and_retries_just_details(page, pooled_host)
         ),
         times=1,
     )
-    view = _open_period(page, pooled_host)
+    view = _open_period(page, pooled_host, period_layout)
     expect(view.get_by_role("alert")).to_contain_text("Job outcomes unavailable")
     expect(view.locator(".period-value")).to_have_text("60.0")
     view.get_by_role("button", name="Retry jobs").click()
@@ -128,21 +135,28 @@ def test_job_failure_retains_summary_and_retries_just_details(page, pooled_host)
     assert len(summaries) == 1
 
 
-def test_lost_access_while_loading_jobs_clears_the_entire_result(page, pooled_host):
-    page.route(
-        "**/api/v1/performance/jobs?*",
-        lambda route: route.fulfill(
-            status=403, json={"error": {"code": "FORBIDDEN", "message": "Access revoked."}}
-        ),
-    )
-    view = _open_period(page, pooled_host)
-    expect(view.get_by_role("alert")).to_contain_text("FORBIDDEN")
+@pytest.mark.parametrize("status,code", [(401, "UNAUTHENTICATED"), (403, "FORBIDDEN")])
+def test_lost_access_while_loading_jobs_clears_the_entire_result(
+    page, pooled_host, period_layout, status, code
+):
+    pending = []
+    page.route("**/api/v1/performance/jobs?*", lambda route: pending.append(route))
+    with page.expect_request("**/api/v1/performance/jobs?*"):
+        view = _open_period(page, pooled_host, period_layout)
+    expect(view).to_have_attribute("data-job-state", "loading")
+    expect(view.locator(".period-value")).to_have_text("60.0")
+    assert view.get_attribute("data-revision-stamp")
+    assert len(pending) == 1
+    pending.pop().fulfill(status=status, json={"error": {"code": code, "message": "Access revoked."}})
+    expect(view.get_by_role("alert")).to_contain_text(code)
+    expect(view).to_have_attribute("data-job-state", "error")
+    assert view.get_attribute("data-revision-stamp") is None
     expect(view.locator("[data-metric], .period-value, table")).to_have_count(0)
     expect(view.get_by_role("button", name="Retry jobs")).to_have_count(0)
 
 
 @pytest.mark.parametrize("change", ["revision_stamp", "team_shifts", "policy_id"])
-def test_changed_jobs_invalidate_the_summary(page, pooled_host, change):
+def test_changed_jobs_invalidate_the_summary(page, pooled_host, change, period_layout):
     def changed(route):
         result = route.fetch().json()
         if change == "policy_id":
@@ -152,7 +166,7 @@ def test_changed_jobs_invalidate_the_summary(page, pooled_host, change):
         route.fulfill(json=result)
 
     page.route("**/api/v1/performance/jobs?*", changed)
-    view = _open_period(page, pooled_host)
+    view = _open_period(page, pooled_host, period_layout)
     expect(view).to_have_attribute("data-job-state", "stale")
     expect(view).to_contain_text("CURSOR_STALE")
     expect(view.get_by_role("button", name="Refresh")).to_be_visible()

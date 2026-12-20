@@ -9,11 +9,13 @@ from __future__ import annotations
 
 from urllib.parse import urlsplit
 
+import pytest
 from playwright.sync_api import expect
 
 from focus.web.views import SUPPLEMENTARY, VIEWS
 from tests.ui.test_shell import (
     AS_OF,
+    LAYOUTS,
     PLAN,
     _action,
     _context,
@@ -195,8 +197,11 @@ def _read(route, records, expected, state):
     return route.fulfill(json=_reply(data, status=state, reasons=reasons))
 
 
-def test_every_view_every_state(page, address):
+@pytest.mark.parametrize("layout", LAYOUTS)
+@pytest.mark.parametrize("width", (375, 390, 820, 1280))
+def test_every_view_every_state(page, address, width, layout):
     """Check seven observable states for each of 25 views, including a paused GET."""
+    page.set_viewport_size({"width": width, "height": 900})
     assert set(ENDPOINT) == {view.id for view in VIEWS + SUPPLEMENTARY}
     assert len(ENDPOINT) == 25
     records = _payloads()
@@ -220,7 +225,7 @@ def test_every_view_every_state(page, address):
         assert response.status == 303
         current["persona"] = persona
         # Changing only the fragment would retain the previous persona's context.
-        page.goto(address + "/dashboard?session=" + persona + "#more")
+        page.goto(address + layout + "?session=" + persona + "#more")
         expect(page.locator("[data-view='more'] h1")).to_be_visible()
         for view, endpoint in ENDPOINT.items():
             if (view == "inbox") != (persona == "me"):
@@ -259,6 +264,9 @@ def test_every_view_every_state(page, address):
                     status,
                     root.inner_text()[:400],
                 )
+                assert not page.evaluate(
+                    "document.documentElement.scrollWidth > document.documentElement.clientWidth"
+                ), (view, status)
                 if status == "error":
                     alert = root.get_by_role("alert").first
                     expect(alert).to_be_visible()

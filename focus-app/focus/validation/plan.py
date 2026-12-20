@@ -121,16 +121,18 @@ def _unsigned(plan, record):
     yield b"}"
 
 
-def _hashes(plan, *, payload_stream=None, limit=512 << 20):
+def _hashes(plan, *, payload_stream=None, limit=512 << 20, _capture=None):
     """Independently reconstruct both hashes, limiting writes before buffering."""
     record, payload = sha256(), sha256()
     chunks = plan_wire.unsigned_chunks(plan.receipt, _unsigned(plan, record))
     if payload_stream is not None:
         chunks = plan_wire.bounded(chunks, limit)
+    # A local observer may stop retaining chunks. It never controls either digest.
+    sink = payload_stream if payload_stream is not None else _capture
     for chunk in chunks:
         payload.update(chunk)
-        if payload_stream is not None:
-            payload_stream.write(chunk)
+        if sink is not None:
+            sink.write(chunk)
     return payload.hexdigest(), record.hexdigest()
 
 
@@ -285,8 +287,11 @@ def validate(
     assignment_id=None,
     current_snapshot=None,
     at=None,
+    _capture=None,
 ) -> ValidationReceipt:
     """Check immutable planning decisions. Serialized artifacts require exact bytes and bindings."""
+    if _capture is not None and kind != "FINAL":
+        raise ValueError("UNEXPECTED_CANDIDATE_CAPTURE")
     if kind == "DISPATCH":
         from focus.validation.dispatch import validate_dispatch
 
@@ -317,6 +322,7 @@ def validate(
         incumbent=incumbent,
         inp=inp,
         diagnostics=diagnostics,
+        _capture=_capture,
     )
 
 
@@ -335,6 +341,7 @@ def _validate(
     artifact_violations=(),
     artifact_candidate_id=None,
     diagnostics=None,
+    _capture=None,
 ) -> ValidationReceipt:
     """Checks are additive. Timings in nanoseconds are kept out of deterministic receipts."""
     purpose = plan.purpose if purpose is None else purpose
@@ -352,7 +359,13 @@ def _validate(
         raise ValueError("MISSING_ARTIFACT_BINDING")
     mandatory = tuple(dict.fromkeys((*checks, *required)))
     start = perf_counter_ns()
-    plan_hash, digest = _hashes(plan)
+    if _capture is None:
+        plan_hash, digest = _hashes(plan)
+    else:
+        if kind != "FINAL" or artifact_sha is not None or stage_id is not None:
+            raise ValueError("UNEXPECTED_CANDIDATE_CAPTURE")
+        plan_hash, digest = _hashes(plan, _capture=_capture)
+        _capture.hashed(plan_hash, digest)
     if diagnostics is not None:
         diagnostics["hash_plan"] = perf_counter_ns() - start
     try:

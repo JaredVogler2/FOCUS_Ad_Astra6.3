@@ -1,0 +1,71 @@
+{
+  "commit": "d6fcc9788cb0d9319abb34fa2cb4b98a28bce5ad",
+  "cycles": {
+    "prior-prior": {
+      "acquisition_ms": {
+        "admission": 2323,
+        "capture": 4398,
+        "complete": 119,
+        "projection_rows": 2298,
+        "readback": 357,
+        "snapshot": 4867,
+        "store_snapshot": 29514,
+        "verify": 4989
+      },
+      "completed": "verify",
+      "elapsed_ms": 51285,
+      "error": "MISSING_TRIAL_EVIDENCE",
+      "failed_step": {
+        "error": "MISSING_TRIAL_EVIDENCE",
+        "step": "acquire_admit",
+        "where": [
+          [
+            "worker.py",
+            205
+          ],
+          [
+            "benchmark_cycle.py",
+            639
+          ],
+          [
+            "worker.py",
+            228
+          ],
+          [
+            "worker.py",
+            99
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "peak_rss_mb": {
+        "source": 589
+      },
+      "step": "acquire_admit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          850
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    }
+  },
+  "display_verified": false,
+  "jobs": 389,
+  "synthetic": true
+}

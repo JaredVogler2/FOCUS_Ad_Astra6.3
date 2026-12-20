@@ -284,6 +284,9 @@ def check_scope(identity: Identity, params: Mapping[str, Any]) -> None:
         and (not scope.all_teams or "mechanic" in identity.grants)
     ):
         raise ApiError("OUT_OF_SCOPE", "Person outside your scope.", 403)
+    # A team rollup identifies its team by node. Check it before preparing SQL reads.
+    if params.get("level") == "team" and "node" in params:
+        check_scope(identity, {"team": params["node"]})
     if isinstance(params.get("change"), Mapping):
         check_scope(identity, params["change"])
 

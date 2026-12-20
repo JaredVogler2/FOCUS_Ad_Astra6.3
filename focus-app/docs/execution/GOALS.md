@@ -1,12 +1,16 @@
 # Planning goals and assumptions
 
-This is the working brief for the December 14, 2026 checkpoint. It summarizes the [owner's instructions](OWNER_REQUIREMENTS.md), [implementation decisions](DECISIONS.md), [constraint catalog](../../../docs/reference/06_SCHEDULING_CONSTRAINTS.md) and [reviewed corrections](SPEC_CONFLICTS.md). See [progress](PROGRESS.md) and [status by stage](STATUS.json) for implemented scope.
+This is the working brief for the December 20, 2026 checkpoint. It summarizes the [owner's instructions](OWNER_REQUIREMENTS.md), [implementation decisions](DECISIONS.md), [constraint catalog](../../../docs/reference/06_SCHEDULING_CONSTRAINTS.md) and [reviewed corrections](SPEC_CONFLICTS.md). See [progress](PROGRESS.md) and [status by stage](STATUS.json) for implemented scope.
 
 ## What qualifies as success
 
-Run one coordinated planning cycle starting 20 minutes before each shift. Make the accepted executable plan available to the appropriate people by shift start. Measure at most **900 seconds** from the earlier of the initial data pull or cut to the first authorized, usable display. Count waiting, data transfer, calculation, scheduling, validation, staging, readback, signing, acceptance, recovery and display. Preserve a trace of every phase.
+Run one coordinated planning cycle starting 20 minutes before each shift. Make the accepted executable plan available to the appropriate people by shift start. For the **normal pre-shift cycle** measure at most **900 seconds** from the earlier of the first pull for this cut or the cutoff to the first verified, usable, signed-in lead board. Charge all remaining work, including reconciliation, full fallback, corrections, waits, transfer, scheduling, independent validation, staging, readback, signing, acceptance, publication, dispatch checks and rendering. Time initial snapshot construction and exceptional recovery as separate cases. Report delivery forecasting and the manager display separately, including time since the same cut. Preserve the trace of each phase. See the [December 20 owner clarification](../../evidence/30/shift_refresh/README.md).
 
 For the 50-aircraft test, include the dynamic set of aircraft with open work. Account for every relevant job through delivery, including jobs that cannot start. Publish only after independent reconstruction of checks G00–G32 with zero violations and zero required checks skipped. Record blockers and unknown completion dates so a partial result cannot look like a complete low-cost plan. [Acceptance cases](../../../docs/reference/13_ACCEPTANCE_CATALOG.md) define further gates.
+
+## Released workload for engineering trials · December 19, 2026
+
+Use [135,000 released jobs across 50 aircraft](../../evidence/30/released_fleet/README.md) for the primary test. Check 120,000 and 150,000 as the normal range and 200,000 as a stress case. Include baseline and written rework together. Compare daily completions to roughly 2,000 only after confirming the measure and production day boundary. Keep the historical 375,000 lifetime stress case separate. Production scope remains the full applicable census at each cut.
 
 ## Scheduling assumptions
 
@@ -61,6 +65,8 @@ The [full-density admission diagnostic](../../evidence/30/snapshot50/README.md) 
 The [six-shift regression](../../evidence/30/staggered/README.md#six-shifts-with-new-work) used 50 aircraft with reduced order volumes, operational feedback and the 30-calendar-day synthetic lead. It linked 536 performance units and 186 team-shift results to their frozen obligations. The [larger cut](../../evidence/30/staggered/README.md#full-50-aircraft-pre-shift-timing) missed the window before scheduling. Production-scale latency remains the main open performance question.
 
 The latest [complete-date cut](../../evidence/30/dated/README.md#full-density) forecast 214,697 jobs on 50 aircraft with 2,852 named people. [Review each line](https://focus-ad-astra.vercel.app/#fleet). All three full-scale SQL trials reached 900 s before scheduling. The smaller 3,040-job trials verified nine authenticated displays, including three recoveries. The [scale report](SCALE_REPORT.md) identifies the remaining work. This leaves full-volume latency, repeatability after realistic progress and full-volume publication unverified.
+
+The [14-day replay](../../evidence/30/floor_replay/README.md) matched all 68 tables and 84 decision digests on 50 aircraft at reduced inventory. Seven executable crew substitutions and one move were recorded. The last executable still had 31 unknown deliveries. Larger repeatable trials remain open.
 
 ## Work still needed
 

@@ -16,6 +16,7 @@ from focus.config import load_settings
 from focus.data.fixture_store import FixtureStore
 from focus.data.fullscale_fixture import FleetSpec, build_fleet
 from focus.data.runtime_store import RuntimeRepositories
+from focus.engine.max.optimizer.orchestrator import _budget
 from focus.performance.disruption import NOMINALLY_EXCUSABLE
 from focus.pipeline_source import create_request, next_cut_utc
 from focus.runtime import build_services
@@ -26,6 +27,8 @@ from focus.sim.feedback import attendance, supply
 from focus.sim.recognition import goals, grade
 from focus.sim.state import Replica, snapshot_at, stamp
 from focus.sim.traits import FloorSpec, TeamTraits
+from focus.simulation.release_window import reconcile
+from focus.simulation.released_fleet import TARGETS, expected_window, fleet_spec
 from focus.timebase import from_minute
 
 
@@ -75,6 +78,8 @@ def simulate(
     max_repairs=None,
     disruptions: dict[str, str] | None = None,
     grading_policy_id: str | None = None,
+    released_jobs: int | None = None,
+    work_guard_seconds: int | None = None,
 ):
     """One deterministic synthetic population, one private SQLite output."""
     traits = traits or {}
@@ -82,6 +87,7 @@ def simulate(
     if (
         type(days) is not int
         or not 1 <= days <= fleet.horizon_days
+        or (released_jobs is not None and fleet != fleet_spec(released_jobs))
         or type(seed) is not int
         or not -(2**63) <= seed < 2**63
         or planning not in {"auto", "repair", "full"}
@@ -95,6 +101,16 @@ def simulate(
     ):
         raise ValueError("INVALID_SIMULATION_DESIGN")
     options = {"max_moves": max_moves, "max_repairs": max_repairs}
+    # Offline work-bound study only. Do not reduce either configured work limit.
+    if work_guard_seconds is not None:
+        if (
+            type(work_guard_seconds) is not int
+            or not 1 <= work_guard_seconds < 2**31
+            or max_moves is not None
+            or max_repairs is not None
+        ):
+            raise ValueError("INVALID_WORK_GUARD")
+        options["budget_seconds"] = work_guard_seconds
     profile = dict(
         fleet=_fleet_profile(fleet), floor=asdict(floor), traits_enabled=bool(traits), **options
     )
@@ -112,6 +128,11 @@ def simulate(
             clock=FixedClock(fixture.cutoff),
         )
         policy = services.policies.planning
+        work_log = None
+        if work_guard_seconds is not None:
+            if any(work_guard_seconds < _budget(policy, k) for k in purposes):
+                raise ValueError("INVALID_WORK_GUARD")
+            work_log = []
         grading = services.policies.grading
         zone = site_timezone(policy)
         identity = _identity(
@@ -168,7 +189,7 @@ def simulate(
         history = []
         release_window = []
         progress = Progress()
-        forecast = {}
+        completed_by_day = {}
         start = cut.astimezone(replica.zone).date()
         shifts = shifts_between(
             start, start + timedelta(days=days - 1), ShiftPolicy.from_policy(policy), cfg.site
@@ -181,6 +202,15 @@ def simulate(
             upserts, removals = replica.pull(shift, cut, seed, floor)
             # Source and plan identities never depend on the twin's strategy label.
             snapshot = snapshot_at(replica, services, cut, _identity((fleet.seed, seed, shift.id)))
+            if released_jobs is not None and not release_window:
+                # The profile fixes the first cut only. New orders and floor events
+                # must be allowed to change every subsequent census.
+                if (
+                    len(snapshot.census.jobs) != released_jobs
+                    or len(snapshot.census.lines) != fleet.aircraft
+                ):
+                    raise ValueError("RELEASE_CENSUS_MISMATCH")
+                reconcile(snapshot, expected_window(released_jobs))
             if fleet.release_lead_days is not None:
                 # The scheduled cohorts and separately discovered defects can
                 # arrive at the same cut. Reconcile them against the source,
@@ -209,8 +239,20 @@ def simulate(
                     )
                 )
             execution = None
+            # A failed forecast cannot inherit criticality from the preceding cut.
+            forecast = {}
             for purpose in purposes:
-                output = schedule(con, services, snapshot, fixture, shift, purpose, planning, options)
+                output = schedule(
+                    con,
+                    services,
+                    snapshot,
+                    fixture,
+                    shift,
+                    purpose,
+                    planning,
+                    options,
+                    work_log=work_log,
+                )
                 if purpose == "EXECUTABLE" and output:
                     execution = output
                     history.append(execution.history)
@@ -239,6 +281,7 @@ def simulate(
             late, absent = attendance(replica, shift, seed, floor)
             capacity(con, shift, replica, absent, by_team)
             records = []
+            finished_before = len(progress.finished_jobs)
             if execution:
                 records = Floor(
                     replica,
@@ -253,6 +296,16 @@ def simulate(
                     late,
                     disruptions,
                 ).run()
+            if released_jobs is not None and "EXECUTABLE" in purposes:
+                # Count each job once, after required QA. A day with a rejected
+                # executable plan cannot supply a complete throughput observation.
+                day = shift.start_date.isoformat()
+                prior = completed_by_day.get(day, 0)
+                completed_by_day[day] = (
+                    prior + len(progress.finished_jobs) - finished_before
+                    if execution and prior is not None
+                    else None
+                )
             grade(
                 con,
                 shift,
@@ -268,16 +321,23 @@ def simulate(
             con.commit()
             cut = next_cut_utc(req, policy)
             del execution, output, snapshot, records
-        last = con.execute("""SELECT controllable_late_cost_cents FROM plan_run
-            WHERE purpose='FORECAST' AND valid=1 ORDER BY rowid DESC LIMIT 1""").fetchone()
-        repeatable = not con.execute(
-            "SELECT 1 FROM plan_validation WHERE repeatable=0 LIMIT 1"
-        ).fetchone()
+        last = con.execute("""SELECT CASE WHEN valid=1 THEN controllable_late_cost_cents END
+            FROM plan_run WHERE purpose='FORECAST' ORDER BY rowid DESC LIMIT 1""").fetchone()
+        invalid = con.execute("""SELECT count(*) FROM plan_run p
+            LEFT JOIN plan_validation v USING(plan_id,validation_id)
+            WHERE p.valid IS NOT 1 OR p.violations IS NOT 0 OR p.required_skips IS NOT 0
+               OR v.validation_id IS NULL""").fetchone()[0]
+        repeatable = (
+            not invalid
+            and not con.execute(
+                "SELECT 1 FROM plan_validation WHERE repeatable IS NOT 1 LIMIT 1"
+            ).fetchone()
+        )
         receipt = {
             "run_id": identity,
             "synthetic": True,
             "status_label": "DEMONSTRATION",
-            "status": "COMPLETE" if repeatable else "NONREPEATABLE",
+            "status": "INVALID" if invalid else "COMPLETE" if repeatable else "NONREPEATABLE",
             "repeatable": repeatable,
             "planning": planning,
             "purposes": list(purposes),
@@ -295,13 +355,19 @@ def simulate(
             "policy_sha": grading.semantic_sha,
             "planning_policy_sha": policy.semantic_sha,
             "controllable_late_cost_cents": last[0] if last else None,
-            "invalid_plans": con.execute("SELECT COUNT(*) FROM plan_run WHERE valid=0").fetchone()[0],
+            "invalid_plans": invalid,
             "decision_digests": [
                 r[0] for r in con.execute("SELECT decision_digest FROM plan_run ORDER BY rowid")
             ],
         }
+        if work_log is not None:
+            receipt["fixed_work"] = work_log
         if release_window:
             receipt["release_window"] = release_window
+        if released_jobs is not None:
+            receipt["initial_released_jobs"] = released_jobs
+            if completed_by_day:
+                receipt["daily_completed_jobs"] = completed_by_day
         con.execute("UPDATE sim_run SET status=?", (receipt["status"],))
         con.commit()
         return receipt
@@ -310,6 +376,13 @@ def simulate(
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", required=True, type=Path)
+    parser.add_argument(
+        "--released-jobs",
+        type=int,
+        choices=TARGETS,
+        help="Initial released jobs across 50 aircraft. Fixes the fleet seed and CS722 profile. "
+        "Use --seed to vary floor events independently. Later shifts evolve with actual simulation events.",
+    )
     parser.add_argument("--aircraft", type=int, default=50)
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--seed", type=int, default=2601027)
@@ -323,8 +396,8 @@ def main(argv=None):
     parser.add_argument("--purposes", default="EXECUTABLE,FORECAST")
     parser.add_argument("--max-moves", type=int)
     parser.add_argument("--max-repairs", type=int)
-    parser.add_argument("--baseline-tasks", type=int, default=4500)
-    parser.add_argument("--rework-tasks", type=int, default=3000)
+    parser.add_argument("--baseline-tasks", type=int)
+    parser.add_argument("--rework-tasks", type=int)
     parser.add_argument(
         "--cs722",
         action="store_true",
@@ -356,23 +429,34 @@ def main(argv=None):
         parser.error("--cs722, --rework-weights and --complete-etrac require --mode owner")
     if args.rework_weights and (min(args.rework_weights) < 0 or not any(args.rework_weights)):
         parser.error("repair weights must be nonnegative with a positive sum")
-    fleet = FleetSpec(
-        aircraft=args.aircraft,
-        seed=args.seed if args.fleet_seed is None else args.fleet_seed,
-        mode=args.mode,
-        baseline_tasks=args.baseline_tasks,
-        rework_tasks=args.rework_tasks,
-        horizon_days=args.horizon_days,
-        team_count=args.team_count,
-        release_lead_days=args.release_lead_days,
-        cs722_profile=True if args.cs722 else None,
-        rework_weights=tuple(args.rework_weights) if args.rework_weights else None,
-        etrac_dates="complete" if args.complete_etrac else None,
-    )
+    options = {
+        "aircraft": args.aircraft,
+        "seed": args.fleet_seed,
+        "mode": args.mode,
+        "baseline_tasks": args.baseline_tasks,
+        "rework_tasks": args.rework_tasks,
+        "horizon_days": args.horizon_days,
+        "team_count": args.team_count,
+        "release_lead_days": args.release_lead_days,
+        "cs722_profile": True if args.cs722 else None,
+        "rework_weights": tuple(args.rework_weights) if args.rework_weights else None,
+        "etrac_dates": "complete" if args.complete_etrac else None,
+    }
+    supplied = {key: value for key, value in options.items() if value is not None}
+    if args.released_jobs is None:
+        supplied.setdefault("seed", args.seed)
+        fleet = FleetSpec(**supplied)
+    else:
+        fleet = fleet_spec(args.released_jobs)
+        for name, value in supplied.items():
+            if getattr(fleet, name) != value:
+                option = "fleet-seed" if name == "seed" else name.replace("_", "-")
+                parser.error(f"--{option} conflicts with --released-jobs {args.released_jobs}")
     receipt = simulate(
         args.db,
         days=args.days,
         fleet=fleet,
+        released_jobs=args.released_jobs,
         seed=args.seed,
         planning=args.planning,
         grading_policy_id=args.grading_policy_id,

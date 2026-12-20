@@ -1,0 +1,161 @@
+{
+  "batches": {
+    "history": {
+      "commit": "3ba0b1e57b30d1fc456bb0a8a2ba4f0bed75895d",
+      "files": {
+        "tests/bench/test_benchmark_delivery.py": {
+          "functions": {
+            "test_enter_exit_unknown_and_new_commitment": {
+              "passed": 2
+            },
+            "test_reject_turnover_corruption": {
+              "passed": 12
+            }
+          },
+          "sha256": "8a082ce94a74efe96cf8b81e1e37035823cfccc85f89828c63812e7c9d23bf04"
+        },
+        "tests/integration/test_delivery_commitments.py": {
+          "functions": {
+            "test_sql_procedure_replay_is_noop": {
+              "passed": 1
+            }
+          },
+          "sha256": "49867a77947ae8c551d7d4827ee63c9b01eb94d6255f5eb65d096fefeae3fba1"
+        },
+        "tests/sql/test_app_reader_denials.py": {
+          "functions": {
+            "test_app_reader_cannot_select_payload_columns": {
+              "passed": 1
+            },
+            "test_only_signer_can_execute_both_acceptance_steps": {
+              "passed": 1
+            }
+          },
+          "sha256": "792348c9b95f5f27c35513f6215e63205bd7f66bdfcf275abec523240339dfab"
+        }
+      },
+      "junit_sha256": "d7a574d70f7695b728dfa25c8c5d4cbb1483660a2461db60c5aaee0a5cc02750",
+      "seconds": "14.720",
+      "synthetic": true,
+      "totals": {
+        "passed": 17
+      },
+      "version": 1
+    },
+    "web": {
+      "commit": "3ba0b1e57b30d1fc456bb0a8a2ba4f0bed75895d",
+      "files": {
+        "tests/integration/test_analytics_sql.py": {
+          "functions": {
+            "test_restricted_analytics_sql": {
+              "passed": 1
+            }
+          },
+          "sha256": "309091b007e0dd30b4d9ac4d940957cf7778a2b752d54cd6f41b600ef1ec494a"
+        }
+      },
+      "junit_sha256": "3717506fe549be7189e4dd5b58b919e5acdf75d87d5a65b8065d150829807cab",
+      "seconds": "40.932",
+      "synthetic": true,
+      "totals": {
+        "passed": 1
+      },
+      "version": 1
+    }
+  },
+  "commit": "3ba0b1e57b30d1fc456bb0a8a2ba4f0bed75895d",
+  "non_signer_denials": {
+    "usp_AcceptPlan": {
+      "app": 229,
+      "command": 229,
+      "dispatcher": 229,
+      "evaluator": 229,
+      "gridiron": 229,
+      "reader": 229,
+      "retention": 229,
+      "source": 229,
+      "stager": 229
+    },
+    "usp_FinalizePlanAcceptance": {
+      "app": 229,
+      "command": 229,
+      "dispatcher": 229,
+      "evaluator": 229,
+      "gridiron": 229,
+      "reader": 229,
+      "retention": 229,
+      "source": 229,
+      "stager": 229
+    }
+  },
+  "payload_denials": {
+    "history": {
+      "CandidatePlan": 230,
+      "PlanStage": 229,
+      "Snapshot": 230,
+      "SourceDataset": 230
+    },
+    "web": {
+      "CandidatePlan": 230,
+      "PlanStage": 229,
+      "Snapshot": 230,
+      "SourceDataset": 230
+    }
+  },
+  "reader_get": [
+    "get_aircraft",
+    "get_arena",
+    "get_budget",
+    "get_capacity",
+    "get_commitments",
+    "get_context",
+    "get_criticality",
+    "get_development",
+    "get_economics",
+    "get_explanation",
+    "get_fleet",
+    "get_gantt",
+    "get_history",
+    "get_job",
+    "get_myday",
+    "get_objective",
+    "get_performance",
+    "get_performance_history",
+    "get_performance_jobs",
+    "get_performance_rollup",
+    "get_pipeline_run",
+    "get_plan",
+    "get_progression",
+    "get_quality",
+    "get_recognition",
+    "get_run",
+    "get_scenario",
+    "get_shiftbook",
+    "get_shortages",
+    "get_sim_aircraft",
+    "get_sim_capacity",
+    "get_sim_dispatch",
+    "get_sim_excusals",
+    "get_sim_gantt",
+    "get_sim_methods",
+    "get_sim_overview",
+    "get_sim_performance",
+    "get_sim_profile",
+    "get_sim_recognition",
+    "get_sim_supply",
+    "get_source_run",
+    "get_standards",
+    "get_support_inbox",
+    "get_team_lead",
+    "get_turnover",
+    "get_twin",
+    "get_workforce",
+    "list_disruption_claims",
+    "list_ie_reviews",
+    "list_jobs",
+    "list_pipeline_runs",
+    "list_readiness_gaps",
+    "list_scenarios",
+    "list_source_runs"
+  ]
+}

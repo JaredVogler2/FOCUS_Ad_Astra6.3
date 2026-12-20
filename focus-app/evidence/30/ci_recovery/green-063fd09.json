@@ -1,0 +1,182 @@
+[
+  {
+    "completed_at": "2026-12-20T16:10:40Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363382/job/156284031060",
+    "id": 156284031060,
+    "name": "schema-and-sql",
+    "started_at": "2026-12-20T16:09:52Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:17:36Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031083",
+    "id": 156284031083,
+    "name": "ui",
+    "started_at": "2026-12-20T16:09:51Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:13Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031307",
+    "id": 156284031307,
+    "name": "actionlint",
+    "started_at": "2026-12-20T16:09:51Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:21:27Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031328",
+    "id": 156284031328,
+    "name": "sql_server",
+    "started_at": "2026-12-20T16:09:51Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:44:54Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031392",
+    "id": 156284031392,
+    "name": "unit_integration",
+    "started_at": "2026-12-20T16:09:52Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:12:26Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031400",
+    "id": 156284031400,
+    "name": "native_parity",
+    "started_at": "2026-12-20T16:09:51Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:06Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031445",
+    "id": 156284031445,
+    "name": "schema",
+    "started_at": "2026-12-20T16:09:50Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:18Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031487",
+    "id": 156284031487,
+    "name": "fixture_pipeline",
+    "started_at": "2026-12-20T16:09:51Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:32Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031488",
+    "id": 156284031488,
+    "name": "lint_imports",
+    "started_at": "2026-12-20T16:10:07Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:13Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284044958",
+    "id": 156284044958,
+    "name": "schema",
+    "started_at": "2026-12-20T16:09:54Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:41Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367674/job/156284045037",
+    "id": 156284045037,
+    "name": "schema-and-sql",
+    "started_at": "2026-12-20T16:09:54Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:17:21Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045198",
+    "id": 156284045198,
+    "name": "ui",
+    "started_at": "2026-12-20T16:10:11Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:13Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045204",
+    "id": 156284045204,
+    "name": "actionlint",
+    "started_at": "2026-12-20T16:09:53Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:20:11Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045212",
+    "id": 156284045212,
+    "name": "sql_server",
+    "started_at": "2026-12-20T16:10:32Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:12:33Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045214",
+    "id": 156284045214,
+    "name": "native_parity",
+    "started_at": "2026-12-20T16:10:28Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:46:26Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045291",
+    "id": 156284045291,
+    "name": "unit_integration",
+    "started_at": "2026-12-20T16:10:19Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:48Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045302",
+    "id": 156284045302,
+    "name": "fixture_pipeline",
+    "started_at": "2026-12-20T16:10:19Z",
+    "status": "completed"
+  },
+  {
+    "completed_at": "2026-12-20T16:10:43Z",
+    "conclusion": "success",
+    "head_sha": "063fd091f2557946930a57b7002b94dc9f6f0fb7",
+    "html_url": "https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045319",
+    "id": 156284045319,
+    "name": "lint_imports",
+    "started_at": "2026-12-20T16:10:24Z",
+    "status": "completed"
+  }
+]
