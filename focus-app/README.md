@@ -8,9 +8,11 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [Open the 50-aircraft forecast](https://focus-ad-astra.vercel.app/#fleet) · [Review technical results](#technical-optimization-and-performance) · [View the full evidence](evidence/30/dated/README.md#full-density)
 
-**All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three SQL trials on that cut and [another with 204,675 jobs at CS722](evidence/30/board_next/README.md#full-cs722-deadline) missed the 15-minute target in input preparation. The latter also filled the shared disk. The dashboard uses synthetic summaries, with no live workplace data.
+**All 214,697 released jobs received a conditional placement** when each shortage had a synthetic eTRAC date. The executable plan kept 144,554 holds. Both independent final checks passed. The full-volume file trial took 86 minutes 40 seconds including setup. Three initial SQL builds on that cut and [another with 204,675 jobs at CS722](evidence/30/board_next/README.md#full-cs722-deadline) stopped at the observer limit in input preparation. The latter also filled the shared disk. The dashboard uses synthetic summaries, with no live workplace data.
 
 [The signed-in lead and manager screens](evidence/30/board_time/README.md) showed **44 crew assignments in 1.424 s** and **50 aircraft in 3.241 s** from navigation. From the data cut, those screens were verified at 296.420 s and 453.339 s. This synthetic cycle covered 11,588 released jobs, including 1,646 dated shortages. The full-density deadline remains open.
+
+[Gridiron verification](evidence/30/sql_recheck/README.md#gridiron-grading-policy-regression) now checks all nine rating digests against the current grading v2 fixture. The six teams retained their exact scores. The old v1 receipts remain available.
 
 [All 212 Chromium tests](evidence/30/role_matrix/README.md#clean-browser-run) passed on clean `802f0c7`. Across 760 signed-in visits, the same 95 role and view combinations agreed at four widths in iOS and Classic. These synthetic checks include delayed job details and revoked access. The full-fleet display timing targets remain open.
 
@@ -392,7 +394,7 @@ The [complete-date study](evidence/30/dated/README.md#full-density) combined 189
 
 The process peaked at 6,154 MiB. Python coordinates the plan and validation. Rust ran 873,809 start searches combined. The archived result covers a first cut with no prior commitments or individual tool feed. No improvement moves were enabled. Both first passes exceeded their budgets.
 
-[Three SQL trials with 214,697 jobs](evidence/30/dated/README.md#sql-deadline-at-full-density) missed 900 s in acquisition. The [third run](evidence/30/dated/README.md#where-the-third-full-sql-run-stopped) spent 444.324 s before storage, 196.655 s preparing and uploading the snapshot, then 257.932 s writing reporting rows through the last acknowledged batch. Only 375,602 of 956,932 edges had reached that point. No verified snapshot, acceptance or authenticated display followed. The 15-minute end-to-end requirement remains open.
+[Three SQL trials with 214,697 jobs](evidence/30/dated/README.md#sql-deadline-at-full-density) stopped in acquisition at the original 900 s observer limit for initial builds. The [third run](evidence/30/dated/README.md#where-the-third-full-sql-run-stopped) spent 444.324 s before storage, 196.655 s preparing and uploading the snapshot, then 257.932 s writing reporting rows through the last acknowledged batch. Only 375,602 of 956,932 edges had reached that point. No verified snapshot, acceptance or authenticated display followed. The 15-minute end-to-end requirement remains open.
 
 Read the [scale report](docs/execution/SCALE_REPORT.md) for the timing requirements, why a 14- or 21-day limit hides delivery exposure, and where further improvement is needed. Reproduce the [concurrent scheduling study](evidence/30/horizon/PARALLEL.md), [SQL Server transport tests](evidence/30/transport_next/README.md) and [crew selection comparison](evidence/30/crew_next/README.md) separately. Component savings cannot be added to forecast a publication time.
 

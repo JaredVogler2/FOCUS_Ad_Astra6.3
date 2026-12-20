@@ -1,0 +1,49 @@
+{
+  "command": "bash evidence/24/seed.sh -- python -m evidence.24.store",
+  "result": {
+    "conflicting_replay": 52010,
+    "feeds": 6,
+    "fixture": "corrected",
+    "inputs_sha": "42ea4b9429e211914e978af74a73327974a617f3c013e05ede10361be2a9f691",
+    "iso_week": "2026-W33",
+    "outputs_sha": "fe8acc0f4228a3e4bd07f86896dbad8f1dc158877dc7be51c508f27ce87bd303",
+    "promoted_to_head": false,
+    "readback_rollback": true,
+    "reader": "fixture files",
+    "rejected_franchise_rows": 0,
+    "replay_after_erasure": "refused",
+    "replayed": true,
+    "retention": {
+      "after": {
+        "FRANCHISE_measures": 30,
+        "FranchiseAttribute": 48,
+        "FranchiseRating": 6,
+        "PLAYER_measures": 0,
+        "PlayerAttribute": 0,
+        "PlayerPositionFit": 0,
+        "PlayerRating": 0,
+        "team_payloads_sha": "2972a64147fb49f1ba93d22c45bfba8a78c0246f1ca9384bc82194b8d5713d86"
+      },
+      "before": {
+        "FRANCHISE_measures": 30,
+        "FranchiseAttribute": 48,
+        "FranchiseRating": 6,
+        "PLAYER_measures": 432,
+        "PlayerAttribute": 1152,
+        "PlayerPositionFit": 1300,
+        "PlayerRating": 144,
+        "team_payloads_sha": "2972a64147fb49f1ba93d22c45bfba8a78c0246f1ca9384bc82194b8d5713d86"
+      },
+      "erased": 22,
+      "purged": 3006,
+      "retention_replay": true,
+      "worker_direct_delete": "denied",
+      "zero_match_delete_trigger": 52062
+    },
+    "stale_open_and_write": 52020,
+    "verified_franchises_after_erasure": 6,
+    "week_open": true,
+    "writer": "focus_gridiron_worker"
+  },
+  "scope": "Synthetic SQL Server 2022 disposable database, corrected fixture file inputs, no week promotion or simulation"
+}

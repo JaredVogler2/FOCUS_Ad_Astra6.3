@@ -22,3 +22,20 @@ python -m evidence.30.sql_recheck.receipt "$clean/focus-app" "$out" > "$out/revi
 cd "$clean/focus-app"
 FOCUS_SQL_BENCHMARK_RECEIPT="$PWD/evidence/30/dated/pipeline/1/python.json" python -m pytest -q --tb=short tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize --junit-xml="$out/window.xml"
 ```
+
+## Gridiron grading policy regression
+
+The [isolated checks](league-retries.json) found two issues outside the four original phases. An empty database lacks the known completed run required by the roster test's `_disposable` fixture. With the installed smoke records in place, the roster grants test passed. The league replay needs its own empty database. It failed against the earlier rating digests.
+
+Commit `50484ad` moved the fixture generator and grading default to `grading-demo-v2`. Replaying `bb4378f`'s input archive with grading v1 and the current team reader reproduced all nine original file ratings and every byte of [the original team archive](../../24/grading-demo-v1/game.json). Replaying the current fixture with grading v2 matched all nine freshly observed fixture hashes from [the SQL comparison](../../24/parity.json). Only 268 measure source digests changed between team archives. The [regression test](../../../tests/unit/test_gridiron_archive.py) checks every other value and all nine receipts. The [original SQL and file checks](../../24/grading-demo-v1/) remain available. No policy, scoring algorithm, access rule or approved history changed.
+
+The [updated test and dashboard receipt](league-after.json) covers the working changes on 97105be. The SQL test passed with no skips on a fresh loopback SQL Server 2022. It includes the 12 roster authority captures, all nine weekly comparisons, storage conflicts, rollback, rejected publication, erasure and protected team history. Weeks 1–6 matched across stores. The deliberate Steel reconciliation probe still distinguished week 7 and both versions of week 8. Chromium checked 98 role and width combinations, including 63 game revision and width checks. It issued zero external requests. The ordinary SQL workflow now includes both test paths.
+
+```sh
+python -m evidence.24.game --check
+python docs/execution/dashboard/game_data.py --check
+python docs/execution/dashboard/check.py
+bash evidence/24/seed.sh --empty -- python -m pytest -q -s --tb=short -p no:cacheprovider tests/integration/test_gridiron_evidence_sql.py
+```
+
+The wider verification also passed all 302 tests in 367.98 seconds with `python -m pytest -q --tb=short tests/unit/test_gridiron_*.py tests/unit/test_policy_registry.py docs/execution/dashboard/test_game_data.py`. The new archive regression had failed on the earlier SQL reference alongside 60 passes in the smaller selection.
