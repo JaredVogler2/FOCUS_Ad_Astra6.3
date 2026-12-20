@@ -6,6 +6,8 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+[All 212 Chromium tests](role_matrix/README.md#clean-browser-run) passed on clean `802f0c7`. Across 760 signed-in visits, the same 95 role and view combinations agreed at four widths in iOS and Classic. These synthetic checks include delayed job details and revoked access. The full-fleet display timing targets remain open.
+
 The [offline scheduling study](algorithm_discovery/README.md) rechecked 220 plans across 50 alternating pairs and their controls and replays. The candidate ranked work differently but selected the same decisions. Three of ten timing gates passed. Neither primary forecast qualified. The incumbent stays in place.
 
 [Six SQL display trials](resident_cut/README.md#six-sql-trials-on-december-20) reduced app reconstruction from three calls to one on a 2,897-job demonstration. All 12 deadline stops and two distinct forecast decisions remain visible. Lead displays took 343.773–397.270 s and management took 516.525–585.817 s. Both experiments remain disabled.

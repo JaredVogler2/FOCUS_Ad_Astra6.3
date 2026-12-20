@@ -8027,7 +8027,8 @@
         "focus/simulation/budget_checkpoint.py",
         "tests/integration/test_budget_checkpoint.py",
         "evidence/30/budget_recovery/",
-        "evidence/30/floor_integrity/"
+        "evidence/30/floor_integrity/",
+        "evidence/30/role_matrix"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9853,6 +9854,13 @@
           "observed": "[Fourteen damaged copies](../../evidence/30/floor_integrity/README.md) were admitted unchanged by a clean 995cec8. The earlier six rejection tests still matter. They did not cover downstream evidence. Two probe preparation errors (primary key conflict, then no rowid) were corrected before all fourteen controls ran. No original database changed. The first 42-shift study on 6d7d71b has 84 FINAL receipts. Its results must pass stronger checks before interpretation.",
           "evidence": "evidence/30/floor_integrity/README.md",
           "pass": false
+        },
+        {
+          "case": "Stage 30 / role access, delayed summaries and viewport parity",
+          "expected": "Complete synthetic role and layout coverage, with every failure and unknown state distinguished",
+          "observed": "[212 tests passed](../../evidence/30/role_matrix/README.md#clean-browser-run) on clean 802f0c7, with no skips or failures. 632 FOCUS and 128 Gridiron visits agreed across widths and skins. The receipt distinguishes 520 ready, 112 blocked, 112 unknown and 16 empty. All 14 evidence tests passed after a lint correction. Physical devices, assistive technology, live identities, throughput and primary display times remain unverified. The independent calibration trial is still in /workspace/measurement. Its initial 45 checks passed. Two expanded checks need the rerun, an old altered-cost assumption and deletion of fixture terms.",
+          "evidence": "evidence/30/role_matrix/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11759,6 +11767,18 @@
         {
           "cmd": "cd /workspace/budget-proof/focus-app;PYTHONPATH=\"$PWD\" python /workspace/focus/focus-app/evidence/30/floor_integrity/probe.py /workspace/receipts/verified-floor/a.db /workspace/receipts/damage-v3 >/workspace/damage-before3.json 2>/workspace/damage-before3.log",
           "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/browser-proof/focus-app; set -e; export PYTHONPATH=$PWD PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=2136; test -z \"$(git status --porcelain)\"; python -m pytest -q -s --tb=short -p no:cacheprovider tests/ui --junitxml=/workspace/receipts/ui-verified.xml",
+          "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/browser-proof/focus-app && PYTHONPATH=. python /workspace/focus/focus-app/evidence/30/role_matrix/receipt.py /workspace/receipts/ui-verified.xml /workspace/receipts/ui-safe",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check evidence/30/role_matrix/*.py && python -m pytest -q --tb=short evidence/30/role_matrix",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12065,7 +12085,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "From the repository root use `git worktree add -q --detach /workspace/measurement HEAD`. Add checks in tools/scoring_lab before yielding a measurement. Verify `python -m pytest -q --tb=short tests/scoring_lab/test_measurements.py tests/integration/test_fleet_simulation.py`, then the full lab. Recheck the 14 damaged histories and both unaffected controls with `PYTHONPATH=$PWD python evidence/30/floor_integrity/probe.py /workspace/receipts/verified-floor/a.db /workspace/receipts/damage-fixed` from a clean candidate. Check `tail -c 240 /workspace/ui-verified.log` for the 212-test browser run at 802f0c7. Review `/workspace/receipts/ui-verified.xml`. After 200,000 stress and 135,000 profile memory peaks, start the registered serial DEC-34 study from 995cec8 with the command under SEARCH_BUDGET.md#resuming-the-serial-study, out=/workspace/receipts/budgets in /workspace/budget-proof/focus-app. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
+      "resume": "Read `tail -c 1900 /workspace/meas{2,3}.log`. Preserve the uncommitted trial in /workspace/measurement/focus-app, based on 6b3e888. Run `python -m pytest -q --tb=short tests/scoring_lab tests/integration/test_fleet_simulation.py tests/integration/test_staggered_simulation.py` there. Resolve failures, transfer changed files and new tools/scoring_lab/history.py, then commit before the clean 14-copy recheck below. Preserve all running jobs. Review `tail -c 260 /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Finish 06 with /workspace/receipts/activation/released-135000/forecast.json before 07–12. When stress and the 135,000 profile permit memory headroom, use the recorded DEC-34 command under SEARCH_BUDGET.md#resuming-the-serial-study in /workspace/budget-proof/focus-app, out=/workspace/receipts/budgets. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

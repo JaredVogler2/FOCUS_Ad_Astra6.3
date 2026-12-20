@@ -10,6 +10,8 @@ FOCUS is being built to plan all open aircraft work across shared resources befo
 
 [The signed-in lead and manager screens](evidence/30/board_time/README.md) showed **44 crew assignments in 1.424 s** and **50 aircraft in 3.241 s** from navigation. From the data cut, those screens were verified at 296.420 s and 453.339 s. This synthetic cycle covered 11,588 released jobs, including 1,646 dated shortages. The full-density deadline remains open.
 
+[All 212 Chromium tests](evidence/30/role_matrix/README.md#clean-browser-run) passed on clean `802f0c7`. Across 760 signed-in visits, the same 95 role and view combinations agreed at four widths in iOS and Classic. These synthetic checks include delayed job details and revoked access. The full-fleet display timing targets remain open.
+
 **Dashboard speed after publication.** In [120 signed-in Chromium visits](evidence/30/browser_overlap/README.md) across three approaches, the selected design showed the quarter grade in **0.69 s**, the first 50 jobs in **1.62 s** and page two in **0.15 s** at the median. The slowest of ten first visits took 0.97 s for the grade and 2.04 s for the rows. This was one local SQL Server with 375,000 synthetic outcomes on 50 lines. Production latency and simultaneous distinct users remain unmeasured.
 
 **Incremental data loading.** One full master-order snapshot followed by 9,225 inserts, 500 updates and three removals matched an independent full export of 213,897 orders. [Three local trials](evidence/30/refresh_next/README.md) cut exchange bytes by 94.66%. The opt-in history keeps prior versions. Production feeds still need reliable change and removal evidence.

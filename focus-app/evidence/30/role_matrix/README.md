@@ -15,3 +15,23 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=2136 python -m pytest -q -s --tb=short 
 ```
 
 Keep raw reports and server logs private. The suite properties include the synthetic role, route, layout, width, measured state, overflow, keyboard result and fact digest. They exclude personal identifiers, request payloads, credentials and exception details.
+
+## Clean browser run
+
+At [802f0c7](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/commit/802f0c73b33d392552ad0ad8f6c8697cbe63adc6), all [212 tests in 22 modules](tests.json) passed without errors or skips in 1,321.32 seconds of pytest time. The [95 role and view combinations](visits.json) each produced the same digest, state, keyboard result and applicable fact count at 375, 390, 820 and 1280 px in iOS and Classic. All 760 visits passed with zero horizontal overflow. Focus moved to a visible first control on 736 visits and remained on the heading on 24 visits without a control.
+
+| Signed-in visits | Ready | Unknown | Blocked | Empty | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FOCUS | 416 | 112 | 88 | 16 | 632 |
+| Gridiron player | 56 | 0 | 8 | 0 | 64 |
+| Gridiron team lead | 48 | 0 | 16 | 0 | 64 |
+
+The 112 blocked visits include withheld economics, restricted personal views and gated leaderboards. Empty and unknown remain distinct. The 68 [rollup tests](../../../tests/ui/test_pooled.py) include eight checks of the early summary during a delayed job response, 16 access losses, 24 changes to the underlying result, eight cancellations and eight detail retries. Four more [parity cases](../../../tests/ui/test_layout_parity.py) compare delayed rows once the requests settle. The view-state test runs through two entry points. Count the 1,400 distinct combinations once. This browser run covers synthetic loopback sessions. It cannot verify GovCloud identities, a hardware device, a screen reader, or elapsed time from the first pull to the 135,000-job displays.
+
+To regenerate restricted evidence, point `reducer` at this directory's [receipt.py](receipt.py) and run from the clean test checkout's `focus-app/`. The output directory must be new.
+
+```sh
+PYTHONPATH="$PWD" python "$reducer" "$out/ui-verified.xml" "$out/ui-safe"
+```
+
+[Receipt tests](test_visit_receipt.py) check the file links, totals, exclusion of extra fields, and rejection of missing, duplicated, failed, unrecognized or inconsistent visits. An initial lint check requested a literal dictionary in the test. After that correction lint and all 14 tests passed.
