@@ -8056,7 +8056,8 @@
         "tests/unit/test_gridiron_archive.py",
         "../starter-kit/kiro/05-govcloud-handoff.md",
         "tools/govcloud_mapping.py",
-        "tests/unit/test_govcloud_mapping.py"
+        "tests/unit/test_govcloud_mapping.py",
+        "evidence/30/readiness_only"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9993,6 +9994,13 @@
           "expected": "Resolve every raw catalog item and approved addition, source authority, code, tests, evidence and open paths.",
           "observed": "[Corrected index](SYNTHETIC_INDEX.md) covers 182 source cases and the additional A148 in R13a-05. Updated C31, C39, C52, C56, C57, A136 and A212. A121 and A125 now link directly to the SQL storage guard including 51529. An anchor check failed on the initial A148 link, then five checks passed including anchor resolution. The original JUnit totals remain unchanged. No release case is promoted. CI on 6930d76 passed 18 checks. The 5f5b2c6 pilot reached both initial displays and started its first normal cycle.",
           "evidence": "docs/execution/SYNTHETIC_INDEX.md",
+          "pass": true
+        },
+        {
+          "case": "Offline fixed-work readiness reuse, configuration 400/20, initial synthetic template",
+          "expected": "Same validated search, costs and decisions. A challenger must win a majority and beat control variation.",
+          "observed": "All 13 workers reproduced 400 moves, 402 validations, decision and delivery digests, typed costs and complete inventory per purpose with no violations or required skips. On 700 jobs the executable median rose from 311.952 to 335.964 s with 1/5 wins. The forecast median fell from 380.597 to 364.557 s with 4/5 wins. Neither beat control variation. [Linked evidence](../../evidence/30/readiness_only/README.md) records each group. Retain the incumbent. No primary or screen claim. 28 checks passed, then three passed after formatting. During A-100 pilot 3 all four quiet S2 audits failed the fixed observation-count assertion. One departing committed line produced a 51st observation. The pilot continues to capture all failures.",
+          "evidence": "evidence/30/readiness_only/README.md",
           "pass": true
         }
       ],
@@ -12144,6 +12152,14 @@
         {
           "cmd": "ruff check evidence/30/test_synthetic_index.py evidence/30/recheck",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/readiness_only tests/unit/test_initial_readiness.py tests/bench/test_compare_decodes.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/readiness_only/test_observations.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12456,7 +12472,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Review `tail -4 /workspace/shift-pilot3.log` and `/workspace/receipts/shift-pilot3/cycles/*/progress.json`. Preserve any failure and its clocks, fix and repeat. If the pilot completes, check all six comparisons, then checkpoint before `bash evidence/30/shift_refresh/run.sh /path/to/new-primary-folder 135000`. Review the SQL and browser receipts against each specific behavior. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
+      "resume": "Read `tail -4 /workspace/shift-pilot3.log`. Complete delivery replay in `focus/simulation/benchmark_delivery.py` and safety hold verification in `evidence/30/shift_refresh/verify.py` for A-100. Run `python -m pytest -q --tb=short evidence/30/shift_refresh tests/bench/test_benchmark_cycle.py`, retain failed pilot evidence and checkpoint before the fourth pilot. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

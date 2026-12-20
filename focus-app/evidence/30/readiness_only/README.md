@@ -55,3 +55,15 @@ The [reference](reference-ae327df.json) and [reuse](reuse-ae327df.json) probes a
 | Entire worker | 37.622 | 34.839 | 0.245 | 3 | Yes |
 
 The worker result includes capture and reconstruction work unaffected by this change. The forecast median increased. This small diagnostic gives no evidence for a configured-search or display improvement. Keep the incumbent. Configured move and repair limits, primary scale, SQL, publication and displays each require separate evidence.
+
+## Configured fixed work at ae327df
+
+The [configured study](full-ae327df.json) and [six linked groups](full-records) cover 700 released jobs across 50 aircraft on the same measured template. Each of the 13 workers performed 400 moves per purpose with 20 repairs allowed and 402 validations. The 3,600 s experimental guard never ended search. All workers reached the move limit, accepted 15 executable and 20 forecast moves and reproduced the same typed costs, decision, trace, delivery digests and check counts per purpose. All independent checks had zero violations and zero required skips. This initial fixture has no incumbent commitments to defend.
+
+| Measured interval | Control median s | Reuse median s | Control range s | Wins out of 5 | Faster beyond noise |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Executable | 311.952 | 335.964 | 316.251 | 1 | No |
+| Forecast | 380.597 | 364.557 | 813.062 | 4 | No |
+| Entire worker | 695.130 | 722.841 | 1127.019 | 4 | No |
+
+The shared host showed substantial variation. Retain the incumbent. Neither purpose met both the noise and majority requirements. The synthetic template, offline guard and engine-only intervals provide no primary fleet, shift, screen or production timing claim.

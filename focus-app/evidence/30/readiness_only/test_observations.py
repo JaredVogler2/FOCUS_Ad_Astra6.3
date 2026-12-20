@@ -124,3 +124,26 @@ def test_zero_move_pairs_do_not_justify_promotion():
         assert all(summary[k] == plan[k] for k in summary if k != "deliveries_sha")
         assert summary["deliveries_sha"] == content_sha256(plan["deliveries"])
         assert not report["statistics"][name]["faster_beyond_noise"]
+
+
+def test_configured_pairs_have_fixed_work_and_identical_validated_decisions():
+    report = verify_groups("full-ae327df.json", "full-records")
+    evidence = report["evidence"]
+    assert (evidence["max_moves"], evidence["max_repairs"]) == (400, 20)
+    assert evidence["fleet_counts"]["all_jobs"] == evidence["fleet_counts"]["open_jobs"] == 700
+    assert evidence["fleet_counts"]["aircraft"] == 50
+    assert set(evidence["purposes"]) == {"EXECUTABLE", "FORECAST"}
+    for name, accepted, wins in (("EXECUTABLE", 15, 1), ("FORECAST", 20, 4)):
+        summary = evidence["purposes"][name]
+        assert summary["valid"] and summary["inventory_complete"] and summary["coverage_nonzero"]
+        assert (
+            summary["violations"] == summary["required_skips"] == summary["validator_rejections"] == 0
+        )
+        assert summary["checks"]["E_INVENTORY"] == 700 and summary["checks"]["E_ECONOMICS"] == 50
+        assert summary["checks"]["E_COMMITMENT"] == 0  # No prior plan on this cold fixture.
+        assert summary["stop_reason"] == "MOVE_LIMIT" and summary["budget_seconds"] == 3600
+        assert summary["moves"] == 400 and summary["accepted_moves"] == accepted
+        assert summary["validated"] == 402
+        assert report["statistics"][name]["pairs_won"] == wins
+        assert not report["statistics"][name]["faster_beyond_noise"]
+    assert not report["worker_statistics"]["faster_beyond_noise"]
