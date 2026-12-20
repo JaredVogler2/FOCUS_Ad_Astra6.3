@@ -9,6 +9,7 @@ from focus.clock import FixedClock
 from focus.codec import canonical_bytes, content_sha256
 from focus.engine.commitments import incumbent_from_candidate, record_accepted_incumbent
 from focus.engine.max.optimizer.orchestrator import SchedulingError, run_plan
+from focus.engine.max.optimizer.repair import max_repairs as configured_repairs
 from focus.engine.model import EngineContext
 from focus.ids import digest_id
 from focus.performance.lifecycle import PlanHistory
@@ -275,7 +276,7 @@ def schedule(con, services, snapshot, fixture, shift, purpose, planning, options
                 "moves": run.moves,
                 "limit": candidate.receipt["max_moves"],
                 "repairs": sum(s.candidates for s in run.stages if s.name == "delay_repair"),
-                "repair_limit": ctx.policy.int("optimizer.max_repairs"),
+                "repair_limit": configured_repairs(ctx.policy),
                 "solver": candidate.receipt["solver"]["status"],
                 "validated": run.validated,
                 "rejected": len(run.validator_rejections),

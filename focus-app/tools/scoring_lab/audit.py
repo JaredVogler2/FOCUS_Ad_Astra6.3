@@ -69,8 +69,10 @@ def _behavior(db, reduced):
 
 def _check_work_log(log, plans, policy):
     """A monotonic deadline cannot qualify as completed work, even if the plan was safe."""
-    limit = policy.int("optimizer.max_neighborhood_moves")
-    repairs = policy.int("optimizer.max_repairs")
+    from focus.engine.max.optimizer import neighborhoods, repair
+
+    limit = neighborhoods.max_moves(policy)
+    repairs = repair.max_repairs(policy)
     _require(type(log) is list and len(log) == len(plans))
     for item, plan in zip(log, plans, strict=True):
         _require(
@@ -127,6 +129,8 @@ def audit_run(path, row, summary):
         "max_repairs": 0 if reduced else None,
     }
     if "work_guard_seconds" in row:
+        from focus.engine.max.optimizer.orchestrator import _budget
+        from focus.engine.max.optimizer.solver import policy_enabled
         from tools.scoring_lab.facts import control_policies
 
         policy = control_policies().planning
@@ -134,8 +138,8 @@ def audit_run(path, row, summary):
         _require(
             not reduced
             and type(guard) is int
-            and max(policy.map("optimizer.budget_seconds_by_purpose").values()) <= guard < 2**31
-            and not policy.bool("solver.enabled")
+            and max(_budget(policy, p) for p in purposes) <= guard < 2**31
+            and not policy_enabled(policy)
         )
         profile["budget_seconds"] = guard
     else:

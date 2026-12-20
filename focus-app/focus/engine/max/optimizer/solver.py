@@ -35,6 +35,11 @@ _STORED = {
 }
 
 
+def policy_enabled(policy) -> bool:
+    """The configured proposer setting, independent of a local invocation override."""
+    return policy.bool("solver.enabled")
+
+
 def max_probes(policy) -> int:
     return policy.int("solver.max_probes")
 
@@ -193,7 +198,7 @@ def propose(
     started = monotonic()
     try:
         if enabled is None:
-            enabled = ctx.policy.bool("solver.enabled")
+            enabled = policy_enabled(ctx.policy)
         if not enabled:
             return SolverResult("DISABLED", "solver.enabled is false")
         budget = ctx.policy.int("solver.budget_seconds")

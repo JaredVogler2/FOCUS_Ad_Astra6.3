@@ -8011,7 +8011,8 @@
         "evidence/30/scale_recheck/",
         "evidence/30/readiness_only/",
         "tools/trial_records.py",
-        "tests/unit/test_initial_readiness.py"
+        "tests/unit/test_initial_readiness.py",
+        "evidence/30/ci_recovery/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9718,6 +9719,13 @@
           "observed": "All 98 checks passed, including 22 initial differential checks and legacy combined-cache coverage. Twenty-five checks also passed on the working tree, plus Ruff and import boundaries. Each synthetic optimizer run can reuse immutable initial counts within a configurable bound. Each decode still rebuilds demand, heap and crew state. The switch defaults off. Timing benefits remain unverified. Local 45e0c5c native CI rebuilt the locked wheel after installing the missing rustfmt component. All 195 native tests and the paired verifier passed. No hosted capacity restored yet.",
           "evidence": "evidence/30/readiness_only/README.md",
           "pass": true
+        },
+        {
+          "case": "CI regressions on 50065a7 and 736ceb8 with additional source authority checks",
+          "expected": "Reproduce prior dense reader behavior, preserve EOF and digest rejection, and use one authority per policy key.",
+          "observed": "The last green historical push and PR inspected were 93731f3. Earlier hosted logs identified two genuine regressions. The 50065a7 edge comparison failed after the stream layout became mandatory. The 736ceb8 work guard read a budget directly. Local retries also exposed duplicate rule, cutoff and repair readers. Repaired dependencies without changing registry tests, policy, evidence or validation thresholds. All 199 affected checks and a second overlapping 74-check set passed. The additional CI step passed 43 evidence tests. Ruff, imports and actionlint passed. Hosted jobs at ae327df were refused at startup for account billing or spending limits.",
+          "evidence": "evidence/30/ci_recovery/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11404,6 +11412,14 @@
         {
           "cmd": "bash tools/verify_native.sh",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_policy_registry.py tests/scoring_lab/test_work_guard.py evidence/30/edge_next/test_edges.py tests/unit/test_projection_stream_check.py tests/unit/test_template_pair.py tests/integration/test_template_admission.py tests/bench/test_solver_fallback.py tests/bench/test_compare_decodes.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/recheck evidence/30/verified_refresh evidence/30/resident_cut evidence/30/scale_recheck evidence/30/readiness_only evidence/30/ci_recovery",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11685,7 +11701,8 @@
         "evidence/30/resident_cut/README.md",
         "evidence/30/verified_refresh/varied.json",
         "evidence/30/scale_recheck/README.md",
-        "evidence/30/readiness_only/README.md"
+        "evidence/30/readiness_only/README.md",
+        "evidence/30/ci_recovery/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11697,7 +11714,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "From this clean revision set `out=/workspace/receipts/readiness`. Use the two probe and paired commands in evidence/30/readiness_only/README.md. Preserve complete groups with --records, a separate fresh output name for any retry. Monitor /workspace/{readiness,production,matched,localci,ui45,bounds,smoke,worklong}.log and /workspace/receipts. Once 03 releases SQL, run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` in /workspace/resident/focus-app at 45e0c5c. Measure 06 partial activation eligibility before adding any masks. Then complete 07–12, studies and coverage. Stage 31 remains gated."
+      "resume": "Check PR #1, actions and the remaining jobs in /workspace/{localci,ui45,matched,readiness,bounds,production,smoke,worklong}.log and /workspace/receipts. From a new clean checkout run `python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql` and the remaining synthetic checks in .github/workflows/focus-app-ci.yml. Keep all results from ci45 separate. After matched 03, run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` on clean 45e0c5c, then fresh SQL CI. Measure actual partial activation opportunities for 06 before adding a branch. Continue 07–12 and all Stage 30 gaps. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

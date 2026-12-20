@@ -16,6 +16,7 @@ from focus.config import load_settings
 from focus.data.fixture_store import FixtureStore
 from focus.data.fullscale_fixture import FleetSpec, build_fleet
 from focus.data.runtime_store import RuntimeRepositories
+from focus.engine.max.optimizer.orchestrator import _budget
 from focus.performance.disruption import NOMINALLY_EXCUSABLE
 from focus.pipeline_source import create_request, next_cut_utc
 from focus.runtime import build_services
@@ -129,11 +130,7 @@ def simulate(
         policy = services.policies.planning
         work_log = None
         if work_guard_seconds is not None:
-            limits = policy.map("optimizer.budget_seconds_by_purpose")
-            if any(
-                work_guard_seconds < limits.get(k, policy.int("optimizer.budget_seconds"))
-                for k in purposes
-            ):
+            if any(work_guard_seconds < _budget(policy, k) for k in purposes):
                 raise ValueError("INVALID_WORK_GUARD")
             work_log = []
         grading = services.policies.grading

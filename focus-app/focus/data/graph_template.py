@@ -24,6 +24,21 @@ _MODES = frozenset(("REQUIRED_OVERLAP", "NO_OVERLAP", "SAME_START"))
 _COMPOSE = {SIDES[k]: EdgeType(k) for k in _PRECEDENCE}
 
 
+def advisory_mandatory(policy: Policy) -> bool:
+    return policy.bool("edges.advisory_mandatory")
+
+
+def template_rules(policy: Policy) -> tuple:
+    """All effective relationship and concurrency settings bound to direct templates."""
+    return (
+        policy.map("edges.relationship_map"),
+        policy.map("edges.hard_flag_map"),
+        advisory_mandatory(policy),
+        policy.raw("edges.concurrent_mode"),
+        policy.raw("edges.nonconcurrent_mode"),
+    )
+
+
 def _effective(template, job):
     return template is None or job is None or template == job
 
@@ -284,7 +299,7 @@ def instantiate_template(
     for key, job in census.jobs.items():
         if key.native_id in incoming:
             carriers[key.native_id].append(job)
-    mandatory = policy.bool("edges.advisory_mandatory")
+    mandatory = advisory_mandatory(policy)
     admitted_modes = {
         "CONCURRENT": policy.raw("edges.concurrent_mode"),
         "NONCONCURRENT": policy.raw("edges.nonconcurrent_mode"),

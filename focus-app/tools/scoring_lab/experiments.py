@@ -208,13 +208,16 @@ def jobs(spec, *, reduced=False, work_guard_seconds=None):
     require_baseline(policies.grading)
     context = provenance()
     if work_guard_seconds is not None:
+        from focus.engine.max.optimizer.orchestrator import _budget
+        from focus.engine.max.optimizer.solver import policy_enabled
+
         if (
             reduced
             or type(work_guard_seconds) is not int
             or not 1 <= work_guard_seconds < 2**31
             or work_guard_seconds
-            < max(policies.planning.map("optimizer.budget_seconds_by_purpose").values())
-            or policies.planning.bool("solver.enabled")
+            < max(_budget(policies.planning, p) for p in ("EXECUTABLE", "FORECAST"))
+            or policy_enabled(policies.planning)
         ):
             raise ValueError("INVALID_WORK_GUARD")
         context["work_guard_seconds"] = work_guard_seconds

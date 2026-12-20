@@ -330,3 +330,19 @@ def test_job_trial_uses_full_preflight_for_another_schema(cut):
         assert p._stream_checks(rows, witness, cut.id, catalog) == {}
         catalog.bulk_columns.return_value = p._fields(JOB)
         assert JOB in p._stream_checks(rows, witness, cut.id, catalog)
+
+
+def test_direct_dense_readers_use_the_manifest_layout_and_must_reach_verified_eof(cut):
+    source = p.projection_rows(cut)[TABLE]
+    (entry,) = p.projection_manifest({TABLE: source}).tables
+    check = p._CheckedStream(source, entry)
+    assert check.layout is p._stream_layout(p._catalog().spec_sha256, TABLE)
+    with pytest.raises(TypeError):
+        p._CheckedStream(source, entry, check.layout)
+    rows = check.rows()
+    assert next(rows) and not check.verified
+    assert len(list(rows)) == entry.rows - 1 and check.verified
+    damaged = p._CheckedStream(source, replace(entry, sha256="0" * 64))
+    with pytest.raises(sql.SqlError, match="PROJECTION_READBACK_MISMATCH"):
+        list(damaged.rows())
+    assert not damaged.verified

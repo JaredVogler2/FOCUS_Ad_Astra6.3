@@ -857,8 +857,13 @@ class _CheckedStream:
 
     source: _DenseRows
     expected: TableDigest
-    layout: _StreamLayout
+    layout: _StreamLayout = field(init=False)
     verified: bool = field(default=False, init=False)
+
+    def __post_init__(self):
+        # A stream's manifest selects its layout. Historical two-argument
+        # consumers must use the same checked catalog as the SQL writer.
+        self.layout = _stream_layout(_catalog().spec_sha256, self.expected.table)
 
     def bindings(self):
         return _ScalarRows(self.expected.table, self.layout.fields, self.rows())
@@ -981,8 +986,7 @@ def _stream_checks(rows, manifest, sid, catalog):
                 or records.size != entry.rows
             ):
                 raise SqlError(_MISMATCH)
-            layout = _stream_layout(catalog.spec_sha256, table)
-            checks[table] = (_CheckedJobs if jobs else _CheckedStream)(records, entry, layout)
+            checks[table] = (_CheckedJobs if jobs else _CheckedStream)(records, entry)
         else:
             upfront[table] = records
             expected.append(entry)

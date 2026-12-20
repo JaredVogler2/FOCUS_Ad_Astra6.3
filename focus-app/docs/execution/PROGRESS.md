@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Restore the checked reader contract and centralize policy consumption · 2026-12-20
+
+The last green historical push and PR inspected were 93731f3. Earlier hosted logs identified two genuine regressions. The 50065a7 edge comparison failed after the stream layout became mandatory. The 736ceb8 work guard read a budget directly. Local retries also exposed duplicate rule, cutoff and repair readers. Repaired dependencies without changing registry tests, policy, evidence or validation thresholds. All 199 affected checks and a second overlapping 74-check set passed. The additional CI step passed 43 evidence tests. Ruff, imports and actionlint passed. Hosted jobs at ae327df were refused at startup for account billing or spending limits.
+
+Check PR #1, actions and the remaining jobs in /workspace/{localci,ui45,matched,readiness,bounds,production,smoke,worklong}.log and /workspace/receipts. From a new clean checkout run `python -m pytest -q -p no:cacheprovider tests --ignore=tests/ui --ignore=tests/sql` and the remaining synthetic checks in .github/workflows/focus-app-ci.yml. Keep all results from ci45 separate. After matched 03, run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` on clean 45e0c5c, then fresh SQL CI. Measure actual partial activation opportunities for 06 before adding a branch. Continue 07–12 and all Stage 30 gaps. Keep Stage 31 gated.
+
 ## Isolate per-optimizer readiness and checkpoint complete alternating pairs · 2026-12-20
 
 All 98 checks passed, including 22 initial differential checks and legacy combined-cache coverage. Twenty-five checks also passed on the working tree, plus Ruff and import boundaries. Each synthetic optimizer run can reuse immutable initial counts within a configurable bound. Each decode still rebuilds demand, heap and crew state. The switch defaults off. Timing benefits remain unverified. Local 45e0c5c native CI rebuilt the locked wheel after installing the missing rustfmt component. All 195 native tests and the paired verifier passed. No hosted capacity restored yet.

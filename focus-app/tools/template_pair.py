@@ -16,6 +16,7 @@ from focus.codec import content_sha256
 from focus.data import graph_template as graph
 from focus.data.registry import REGISTRY
 from focus.data.source_values import RowHasher
+from focus.pipeline_source import cut_lead_minutes
 from focus.timebase import from_minute, to_minute
 from tools import order_refresh as orders
 from tools.order_delta import _cut, _require
@@ -28,7 +29,7 @@ _MIN_KEYS = 4096
 def _next_cut(at, policy):
     """No fixed UTC offset assumptions at a day or DST boundary."""
     shifts = ShiftPolicy.from_policy(policy)
-    lead = policy.int("pipeline.cut_lead_before_shift_minutes")
+    lead = cut_lead_minutes(policy)
     start = to_minute(at) + lead
     day = local_date_of(start, shifts)
     local = shifts_between(day, day + timedelta(days=1), shifts, policy.scope)
@@ -72,15 +73,7 @@ def _identity(ctx, pnet, proof):
         policy.policy_id,
         policy.revision,
         policy.semantic_sha,
-        content_sha256(
-            (
-                policy.map("edges.relationship_map"),
-                policy.map("edges.hard_flag_map"),
-                policy.bool("edges.advisory_mandatory"),
-                policy.raw("edges.concurrent_mode"),
-                policy.raw("edges.nonconcurrent_mode"),
-            )
-        ),
+        content_sha256(graph.template_rules(policy)),
     )
 
 
@@ -162,7 +155,7 @@ class _Trial:
             _require(
                 self.owner == (getpid(), get_ident())
                 and rows is pnet.rows
-                and mandatory is ctx.policy.bool("edges.advisory_mandatory"),
+                and mandatory is graph.advisory_mandatory(ctx.policy),
                 "TEMPLATE_CUT_MISMATCH",
             )
             entry = (model, soi)
