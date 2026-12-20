@@ -8018,7 +8018,8 @@
         "tests/scoring_lab/test_measurements.py",
         "tests/integration/test_simulation_rejections.py",
         "evidence/30/ci_recovery/README.md",
-        "evidence/30/ci_recovery/failed_jobs.json"
+        "evidence/30/ci_recovery/failed_jobs.json",
+        "evidence/30/algorithm_discovery/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9767,6 +9768,13 @@
           "observed": "[Hosted checks](../../evidence/30/ci_recovery/README.md) resumed. Both ae926e0 events passed 16 jobs each and failed one unchanged dispatch test each. Reproduced the failure. A corrupt isolated read now discards both cuts before retry. Fresh authorization binds the role, process, thread, scope, repositories, policy set and SQL factory. Active resident and board failures abort. The original and ten new tests passed. Broader dispatch checks are running. [Calibration](../../evidence/30/floor_admission/README.md) at clean 6d7d71b reproduced both SQLite hashes and the unmodified 42 observations, then rejected six damaged copies. [150,000 jobs](../../evidence/30/scale_recheck/README.md) on clean 258fffd took 3,445.284 s. Both purposes passed FINAL with complete inventory but exhausted their deadlines before a move. The 103,598 executable blockers and all 150,000 conditional jobs remain distinct. All 65 selected evidence tests passed. The 14-day reduced simulation is running under two hash seeds in sequence. Neither run replaces full-density or configured-policy evidence.",
           "evidence": "evidence/30/ci_recovery/README.md",
           "pass": true
+        },
+        {
+          "case": "A44 / A80 offline controls and replay contract",
+          "expected": "Use the complete configured validated winner and accepted history. Freeze isolated inputs, search effort, replay and speed criteria before comparing the alternative.",
+          "observed": "The full dispatch replay, resident binding, scoped SQL and paired reader selection passed 119 tests on 063fd09. [The literature review](../../evidence/30/algorithm_discovery/REVIEW.md) screens five deterministic alternatives. The [registered comparison](../../evidence/30/algorithm_discovery/PROTOCOL.md) keeps the existing placement, proofs, protections and objective under a separate offline method identity. Development controls restored the immutable source, completed a cold 400-move solve and accounted for 21 commitment outcomes in automatic repair. Fixed an integer skip-count reporting error, confusion between configured and actual repair work, and a test import. Ruff, actionlint and architecture imports passed. All 77 selected evidence tests passed, 12 for this experiment. No method is qualified. Synthetic data only. Production, stress, scoring, display and the wider acceptance gates remain open.",
+          "evidence": "evidence/30/algorithm_discovery/PROTOCOL.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11513,6 +11521,26 @@
         {
           "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/recheck evidence/30/verified_refresh evidence/30/resident_cut evidence/30/scale_recheck evidence/30/readiness_only evidence/30/ci_recovery evidence/30/partial_activation evidence/30/floor_admission",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/integration/test_dispatch_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_cycle_replay.py tests/integration/test_resident_binding.py tests/integration/test_dispatch_accepted.py tests/integration/test_paired_replay.py tests/bench/test_benchmark_session.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "actionlint ../.github/workflows/focus-app-ci.yml",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -p no:cacheprovider evidence/30/recheck evidence/30/verified_refresh evidence/30/resident_cut evidence/30/scale_recheck evidence/30/readiness_only evidence/30/ci_recovery evidence/30/partial_activation evidence/30/floor_admission evidence/30/algorithm_discovery",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11798,7 +11826,8 @@
         "evidence/30/ci_recovery/README.md",
         "evidence/30/verified_refresh/matched.json",
         "evidence/30/floor_admission/before-82bfd92.txt",
-        "evidence/30/floor_admission/README.md"
+        "evidence/30/floor_admission/README.md",
+        "evidence/30/algorithm_discovery/PROTOCOL.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11810,7 +11839,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check /workspace/dispatchall.log for the complete `PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/integration/test_dispatch_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_cycle_replay.py tests/integration/test_resident_binding.py tests/integration/test_dispatch_accepted.py tests/integration/test_paired_replay.py tests/bench/test_benchmark_session.py` result. Predeclare the offline control and first alternative from /workspace/discovery/focus-app/evidence/30/algorithm_discovery/REVIEW.md. Monitor `tail /workspace/{dispatchall,activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Verify the 14-day demonstration pair under /workspace/receipts/floor14-{1,2136}. Compare validated per-shift decisions, protected jobs, exact late cost and scoring on both histories. Review /workspace/receipts/resident with the matched observer before drawing conclusions. When memory permits, verify `ps -p 36158 -o state,args` names only the paused synthetic bounds loop including 200000. Resume that shell with `kill -CONT 36158`. If unavailable, use a clean 258fffd checkout, fresh output and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000`. Finish 06 before 07–12. Keep Stage 31 gated."
+      "resume": "On a fresh clean worktree at this checkpoint, from focus-app run `PYTHONHASHSEED=1 taskset -c 3 python -m evidence.30.algorithm_discovery.study /workspace/receipts/algorithm/registered-v1 noise` first. Review the three control/control pairs per primary purpose. Only for complete controls run the same command with `pairs`, then `replay`. Preserve failures. Recompute price, protection, fixed-work and clock decisions from every attempt. Inspect /workspace/discovery-base.log and /workspace/receipts/algorithm/rescue.json for the 728-job control. Monitor `tail /workspace/{dispatchall,activation,resident,production,bounds,readiness,worklong,smoke,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Verify the 14-day demonstration pair under /workspace/receipts/floor14-{1,2136}. Compare validated per-shift decisions, protected jobs, exact late cost and scoring on both histories. Review /workspace/receipts/resident with the matched observer before drawing conclusions. When memory permits, verify `ps -p 36158 -o state,args` names only the paused synthetic bounds loop including 200000. Resume that shell with `kill -CONT 36158`. If unavailable, use a clean 258fffd checkout, fresh output and `PYTHONHASHSEED=42 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 200000 --runtime-limit 7200 --out /workspace/receipts/released-200000`. Finish 06 before 07–12. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
