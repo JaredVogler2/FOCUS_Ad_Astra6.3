@@ -8002,7 +8002,8 @@
         "evidence/30/recheck",
         "focus/data/scope.py",
         "tests/integration/test_resident_binding.py",
-        "evidence/30/resident_cut/README.md"
+        "evidence/30/resident_cut/README.md",
+        "evidence/30/verified_refresh/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9674,6 +9675,13 @@
           "observed": "51 admission and census checks passed. The paired suite passed 121 and failed three pipe-session checks on an obsolete test double. Supplying real fixture services fixed all 39 session checks. The complete 124-check rerun passed along with Ruff and import checks. The frozen binding cannot retain decisions, approvals or credentials. The disposition book and job index no longer permit reassignment after sealing. Keep the resident worker opt-in pending matched SQL and browser results. The 51-aircraft deadline trials used different move counts, so they do not show parity.",
           "evidence": "evidence/30/resident_cut/README.md",
           "pass": true
+        },
+        {
+          "case": "03 complete SQL feed comparison on restored replicas",
+          "expected": "Identical contents for every feed before comparing performance.",
+          "observed": "On clean f9c9a32 all eight SQL workers completed after 56 server checks and 140 replica test passes. Each carried 4,688 jobs. Inventory and 44 of 46 feeds matched. Different synthetic business scopes changed the economic table and operator mapping bytes. Exclude these times from comparisons. Seven packet and scope checks passed. Both draft workflows on 3d5a78c were retried after 16 hosted jobs were refused at startup for account billing or spending limits. Both spec checks and pinned local actionlint passed. Leave account settings to the owner.",
+          "evidence": "evidence/30/verified_refresh/varied.json",
+          "pass": false
         }
       ],
       "commands": [
@@ -11312,6 +11320,14 @@
         {
           "cmd": "ruff check .",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-refresh",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/verified_refresh/test_{packet,scope}.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11590,7 +11606,8 @@
         "evidence/30/released_fleet/configured-258fffd.json",
         "evidence/30/released_fleet/sql-258fffd.failure.json",
         "evidence/30/recheck/CASES.md",
-        "evidence/30/resident_cut/README.md"
+        "evidence/30/resident_cut/README.md",
+        "evidence/30/verified_refresh/varied.json"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11602,7 +11619,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check /workspace/receipts/{verified-refresh,template,released-120000,lab} and /workspace/{verifiedrefresh,template,bounds,worklong,smoke}.log. Continue the source-only template experiment in /workspace/admission with `python -m pytest -q tests/unit/test_template_pair.py tests/unit/test_template_reuse.py`. Run isolated and resident controls on disposable SQL Server. Continue the production suite and briefs 05–12. Preserve all failures. Stage 31 gated."
+      "resume": "From this clean checkpoint run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-matched fixed` then `python -m evidence.30.verified_refresh.packet /workspace/receipts/verified-matched /workspace/receipts/matched.json`. Reconcile all 46 records and keep both trials disabled. Preserve pending working tree 04 direct templates and resident runner. Run `python -m pytest -q tests/unit/test_template_pair.py tests/unit/test_template_reuse.py tests/integration/test_template_admission.py`. Monitor /workspace/{bounds,template,smoke,worklong}.log and check hosted CI. Continue 05–12 after 04. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

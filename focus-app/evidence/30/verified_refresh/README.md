@@ -78,3 +78,24 @@ The [study](study.py) verifies a complete synthetic producer exchange and then c
 | `holding_events` | HOLDING_EVENT_KEY | Producer coverage | Full |
 | `carry_in` | CARRY_IN_KEY | Producer coverage | Full |
 | `people_directory` | PERSON_KEY | Producer coverage | Full |
+
+## Rejected comparison from f9c9a32
+
+Eight clean SQL trials on 20 December 2026 restored an installed disposable SQL Server 2022 database after 56 server checks and 140 replica test passes. All trials completed. Each charged the current producer exchange and the complete SQL source worker, including a verified snapshot. Prior exchange setup is separate. Each worker peaked at 581 MiB. The [review copy](varied.json) retains every field and original SHA-256, storing identical feed records once. [The tests](test_packet.py) reconstitute and verify each original file.
+
+| Arm | First pass, seconds | Reverse pass, seconds |
+| --- | ---: | ---: |
+| Full exchange and ordinary capture | 53.955 | 54.747 |
+| Changes only | 62.845 | 56.813 |
+| Private spool only | 54.587 | 57.680 |
+| Changes and private spool | 68.229 | 56.981 |
+
+All arms agreed on the order digest, inventory, errors, freshness and 44 complete feed records. Two scoped feeds differed on both canonical content and compressed bytes. Each fresh scope had a new economic table identifier in `econ_rate_table` and `econ_customer_operator`. These runs are diagnostics. Do not discard these columns or compare speeds on unequal inputs.
+
+For a new control, [match only the synthetic business scope](scope.py) after each complete empty restore. The SQL replica continues generating distinct logins and passwords, assigning roles and enforcing privileges independently. The context accepts only the two explicit fixture tags used here and by the adjacent admission study. Keep the original randomly scoped runner available.
+
+```sh
+bash evidence/30/verified_refresh/run.sh "$out/verified-matched" fixed
+python -m evidence.30.verified_refresh.packet "$out/verified-matched" "$out/matched.json"
+python -m pytest -q evidence/30/verified_refresh
+```

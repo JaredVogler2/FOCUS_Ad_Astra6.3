@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Retain eight SQL controls and isolate the two divergent economic feeds · 2026-12-20
+
+On clean f9c9a32 all eight SQL workers completed after 56 server checks and 140 replica test passes. Each carried 4,688 jobs. Inventory and 44 of 46 feeds matched. Different synthetic business scopes changed the economic table and operator mapping bytes. Exclude these times from comparisons. Seven packet and scope checks passed. Both draft workflows on 3d5a78c were retried after 16 hosted jobs were refused at startup for account billing or spending limits. Both spec checks and pinned local actionlint passed. Leave account settings to the owner.
+
+From this clean checkpoint run `bash evidence/30/verified_refresh/run.sh /workspace/receipts/verified-matched fixed` then `python -m evidence.30.verified_refresh.packet /workspace/receipts/verified-matched /workspace/receipts/matched.json`. Reconcile all 46 records and keep both trials disabled. Preserve pending working tree 04 direct templates and resident runner. Run `python -m pytest -q tests/unit/test_template_pair.py tests/unit/test_template_reuse.py tests/integration/test_template_admission.py`. Monitor /workspace/{bounds,template,smoke,worklong}.log and check hosted CI. Continue 05–12 after 04. Keep Stage 31 gated.
+
 ## Bind resident reuse to an immutable verified cut and two committed leases · 2026-12-20
 
 51 admission and census checks passed. The paired suite passed 121 and failed three pipe-session checks on an obsolete test double. Supplying real fixture services fixed all 39 session checks. The complete 124-check rerun passed along with Ruff and import checks. The frozen binding cannot retain decisions, approvals or credentials. The disposition book and job index no longer permit reassignment after sealing. Keep the resident worker opt-in pending matched SQL and browser results. The 51-aircraft deadline trials used different move counts, so they do not show parity.
