@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Check ordered job bindings and isolate projection readback trials · 2026-12-20
+
+164 targeted unit and fixture checks passed after 19 initial failures on unsupported options. Added disabled scalar, job and count controls, checked lookahead for job mappings, 35-table comparison and two-cut recovery drivers. The direct path remains enabled. No SQL timing or full-scale gain claimed. Pending SQL precommit replay and head continuity, full tiny failure investigation and default 135k controls. Stage 31 gated.
+
+Check /workspace/receipts/recovery and /workspace/{controls,primary,units}.log before any rerun. When the current SQL server exits, run `PYTHONHASHSEED=42 bash evidence/30/checked_jobs/run.sh "$out/jobs"` from a clean checkout with the native wheel. Keep all failed attempts. Run the primary SQL procedure in evidence/30/pull_to_display/README.md separately. First add lab rejection diagnostics and retry full tiny and smoke in separate outputs. Then brief 03, starting with tools/order_history.py.
+
 ## Verify the fresh two-display control and preserve the rejected lab attempt · 2026-12-20
 
 Fresh disposable SQL Server 2022 at clean a50a079, 23,176 jobs, 50 aircraft. The independent reference matched, eight proofs passed, lead 337.872531 seconds and manager 596.961664 seconds. Both decision hashes matched the archive. Zero moves and the clock mismatch keep this diagnostic. All 17 timeline tests passed. Clean 258fffd matched SC0 in the 20-variation axiom screen. Full tiny exited 2 with UNVALIDATED_SIMULATION before replay and smoke. No study admitted. The original temporary DB was deleted on failure. The primary 135k file run, broad suite and interrupted signer control continue. Stage 31 gated.

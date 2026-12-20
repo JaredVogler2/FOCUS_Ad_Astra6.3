@@ -228,3 +228,105 @@ def test_late_manifest_mismatch_rolls_back_acknowledged_sql_batches(monkeypatch,
     connection.rollback.assert_called_once()
     connection.commit.assert_not_called()
     connection.close.assert_called_once()
+
+
+@pytest.mark.parametrize("lookahead", [False, True])
+def test_job_trial_hashes_exact_bindings_once_without_reordering_providers(cut, lookahead):
+    source = p.projection_rows(cut)[JOB]
+    ordered = list(source.iter_rows(ordered=True))
+    # Different representations of the same SQL values must produce identical bytes.
+    ordered[0].update(
+        Description="🛩 É漢字  ",
+        EffectiveFromDate="2026-01-01",
+        ActualStartUtc="2026-11-01T05:30:00.012345+00:00",
+        Revision=None,
+    )
+    witness = p.projection_manifest({JOB: ordered})
+    direct = Capture()
+    p.write_projections(direct, cut.id, {JOB: ordered}, witness)
+    seen = []
+
+    def observe(*, ordered, values=ordered):
+        seen.append(ordered)
+        yield from values
+
+    cursor = Capture()
+    with (
+        p.stream_projection_trial(jobs=True, scalars=False),
+        sql.snapshot_insert_trial(lookahead=lookahead),
+    ):
+        p.write_projections(cursor, cut.id, {JOB: replace(source, read=observe)}, witness)
+    assert seen == [True]
+    assert direct.calls == cursor.calls
+    assert ordered[0]["Description"].endswith("  ")
+    assert ordered[0]["ActualStartUtc"].endswith("+00:00")
+
+
+@pytest.mark.parametrize(
+    "damage,code",
+    [
+        ("duplicate", "DUPLICATE_PROJECTION_KEY"),
+        ("reversed", "DUPLICATE_PROJECTION_KEY"),
+        ("late", "PROJECTION_READBACK_MISMATCH"),
+        ("scope", "BATCH_SCOPE_MISMATCH"),
+        ("missing", "ROW_SHAPE_MISMATCH"),
+        ("foreign", "ROW_SHAPE_MISMATCH"),
+        ("short", "PROJECTION_KEY_MISMATCH"),
+        ("extra", "PROJECTION_KEY_MISMATCH"),
+        ("invalid", "INVALID_INTEGER"),
+    ],
+)
+def test_job_trial_rejects_substitution_at_eof(cut, damage, code):
+    source = p.projection_rows(cut)[JOB]
+    expected = p.projection_manifest({JOB: source})
+    records = list(source.iter_rows(ordered=True))
+    if damage == "duplicate":
+        records[-1] = records[-2]
+    elif damage == "reversed":
+        records.reverse()
+    elif damage == "scope":
+        records[-1]["SnapshotId"] += " "
+    elif damage == "late":
+        records[-1]["Description"] = "🙂  "
+    elif damage == "missing":
+        records[-1].pop("Revision")
+    elif damage == "foreign":
+        records[-1]["NotRevision"] = records[-1].pop("Revision")
+    elif damage == "invalid":
+        records[-1]["LineNumber"] = True
+    elif damage == "short":
+        records.pop()
+    elif damage == "extra":
+        records.append(records[-1] | {"JobId": "Z"})
+    rows = {JOB: replace(source, read=lambda *, ordered: iter(records))}
+    with p.stream_projection_trial(jobs=True), pytest.raises(sql.SqlError, match=code):
+        p.write_projections(Capture(), cut.id, rows, expected)
+
+
+def test_job_trial_requires_eof_after_final_acknowledgement(cut, monkeypatch):
+    rows = {JOB: p.projection_rows(cut)[JOB]}
+    manifest = p.projection_manifest(rows)
+    count = len(rows[JOB])
+
+    def fake(cursor, catalog, table, values, **kwargs):
+        iterator = iter(values)
+        for _ in range(count):
+            next(iterator)
+        return sql.BulkResult(count, 1, 100)
+
+    monkeypatch.setattr(p, "bulk_insert", fake)
+    with p.stream_projection_trial(jobs=True), pytest.raises(sql.SqlError, match="READBACK_MISMATCH"):
+        p.write_projections(Capture(), cut.id, rows, manifest)
+
+
+def test_job_trial_uses_full_preflight_for_another_schema(cut):
+    rows = {JOB: p.projection_rows(cut)[JOB]}
+    witness = p.projection_manifest(rows)
+    catalog = Mock(wraps=p._catalog(), spec_sha256="0" * 64)
+    with p.stream_projection_trial(jobs=True):
+        assert p._stream_checks(rows, witness, cut.id, catalog) == {}
+        catalog.spec_sha256 = p._catalog().spec_sha256
+        catalog.bulk_columns.return_value = p._fields(JOB)[:-1]
+        assert p._stream_checks(rows, witness, cut.id, catalog) == {}
+        catalog.bulk_columns.return_value = p._fields(JOB)
+        assert JOB in p._stream_checks(rows, witness, cut.id, catalog)

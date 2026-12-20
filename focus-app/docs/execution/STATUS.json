@@ -7980,7 +7980,9 @@
         "evidence/30/pull_to_display",
         "docs/execution/SYNTHETIC_INDEX.md",
         "evidence/30/test_synthetic_index.py",
-        "evidence/30/scoring_lab/attempt-258fffd.jsonl"
+        "evidence/30/scoring_lab/attempt-258fffd.jsonl",
+        "tests/integration/test_snapshot_projection_sql.py",
+        "evidence/30/checked_jobs"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9575,6 +9577,13 @@
           "observed": "Fresh disposable SQL Server 2022 at clean a50a079, 23,176 jobs, 50 aircraft. The independent reference matched, eight proofs passed, lead 337.872531 seconds and manager 596.961664 seconds. Both decision hashes matched the archive. Zero moves and the clock mismatch keep this diagnostic. All 17 timeline tests passed. Clean 258fffd matched SC0 in the 20-variation axiom screen. Full tiny exited 2 with UNVALIDATED_SIMULATION before replay and smoke. No study admitted. The original temporary DB was deleted on failure. The primary 135k file run, broad suite and interrupted signer control continue. Stage 31 gated.",
           "evidence": "evidence/30/pull_to_display/README.md",
           "pass": false
+        },
+        {
+          "case": "Brief 02 writer and independent readback, fixture",
+          "expected": "One ordered provider pass, SQL binding parity, EOF, count and digest mandatory, explicit absence on empty and deferred tables",
+          "observed": "164 targeted unit and fixture checks passed after 19 initial failures on unsupported options. Added disabled scalar, job and count controls, checked lookahead for job mappings, 35-table comparison and two-cut recovery drivers. The direct path remains enabled. No SQL timing or full-scale gain claimed. Pending SQL precommit replay and head continuity, full tiny failure investigation and default 135k controls. Stage 31 gated.",
+          "evidence": "evidence/30/checked_jobs/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11101,6 +11110,14 @@
         {
           "cmd": "python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out \"$out/lab/studies\"",
           "exit": 2
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_projection_stream_check.py tests/unit/test_snapshot_projection_bulk.py tests/unit/test_projection_index_read.py tests/unit/test_gap_writer.py tests/unit/test_sql_source_seal.py tests/unit/test_sql_lookahead.py tests/unit/test_sql_bulk.py tests/unit/test_dense_sql_binding.py tests/unit/test_dense_projection_stream.py tests/integration/test_snapshot_projection_sql.py",
+          "exit": 0
+        },
+        {
+          "cmd": "bash -n evidence/30/checked_jobs/run.sh",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11373,7 +11390,8 @@
         "evidence/30/released_fleet/profile_input.py",
         "evidence/30/released_fleet/test_results.py",
         "evidence/30/pull_to_display/README.md",
-        "docs/execution/SYNTHETIC_INDEX.md"
+        "docs/execution/SYNTHETIC_INDEX.md",
+        "evidence/30/checked_jobs/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11385,7 +11403,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check /workspace/receipts and /workspace/{controls,primary,units}.log first. Run `python -m evidence.30.double_sql.audit \"$out/recovery/receipt.json\" --reference \"$out/reference.json\"` and the timeline reader. Apply the isolated 02 changes from /workspace/input after verifying its diff. Add failure profiles, retry `python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out \"$out/lab/retry\"` and separately run smoke. Keep both required search and independent checks. Next run the SQL primary in evidence/30/pull_to_display/README.md."
+      "resume": "Check /workspace/receipts/recovery and /workspace/{controls,primary,units}.log before any rerun. When the current SQL server exits, run `PYTHONHASHSEED=42 bash evidence/30/checked_jobs/run.sh \"$out/jobs\"` from a clean checkout with the native wheel. Keep all failed attempts. Run the primary SQL procedure in evidence/30/pull_to_display/README.md separately. First add lab rejection diagnostics and retry full tiny and smoke in separate outputs. Then brief 03, starting with tools/order_history.py."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
