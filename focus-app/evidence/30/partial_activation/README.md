@@ -17,3 +17,20 @@ done
 ```
 
 The operational path remains untouched. Discard all probe state at the end of each decode. If the primary share is negligible, retain the sweep and record the ceiling. Otherwise require a reversible mask experiment, differential checks and matched performance trials before review.
+
+## Decision for brief 06
+
+**Retain the existing sweep.** Even eliminating the entire eligible generator for free saved at most 0.528 CPU seconds in the primary executable decodes and 3.261 CPU seconds in the two forecast decodes. Together that is 0.78% of the 487.223 CPU seconds in those decodes, including instrumentation. A real replacement still needs qualification, availability and distinct-person masks. The opportunity is too small to justify a second path under the [brief's stop rule](../../../../starter-kit/performance-10x/implementation/06-crew-search.md). No mask candidate, switch, spill or deployment was added. Rollback only requires omitting the observer. A different demand mix warrants its own measurements.
+
+Clean `ea5e98b` ran the unmodified Python reference with the observer, both 30-second limits, up to 400 moves and 20 repairs. [Recheck the six samples](test_crew_observations.py). The columns show the number of calls reaching each eligibility category, eligible emitted start minutes, eligible CPU seconds divided by all `SlotSearch.find` CPU seconds, elapsed scheduler seconds and cumulative process peak. Times exclude SQL, signing and display. Disk use was not sampled.
+
+| Input / purpose | All scans | Eligible 2 / 3 seats | Excluded partial | Starts | CPU s / search s | Share | Scheduler s | MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Template](template/input.json) [executable](template/executable.json) | 7,859 | 135 / 0 | 0 | 109 | 0.015 / 1.872 | 0.804% | 33.168 | 136 |
+| Template [forecast](template/forecast.json) | 10,811 | 195 / 0 | 0 | 166 | 0.023 / 3.312 | 0.699% | 32.828 | 136 |
+| [Production 1](production-1/input.json) [executable](production-1/executable.json) | 7,565 | 23 / 3 | 0 | 26 | 0.003 / 1.058 | 0.240% | 38.835 | 692 |
+| Production 1 [forecast](production-1/forecast.json) | 15,106 | 318 / 105 | 7 | 397 | 0.051 / 3.152 | 1.634% | 71.279 | 692 |
+| [135,000](released-135000/input.json) [executable](released-135000/executable.json) | 185,657 | 1,775 / 177 | 101 | 1,805 | 0.528 / 81.675 | 0.647% | 963.471 | 2,681 |
+| 135,000 [forecast](released-135000/forecast.json) | 471,089 | 6,770 / 1,559 | 431 | 8,083 | 3.261 / 298.359 | 1.093% | 1,865.149 | 3,656 |
+
+The [earlier primary reference](../released_fleet/configured-258fffd.json) and the instrumented run agree on snapshot, policies, decision digests, rosters, exact deliveries, cost, holds and validation coverage. Both primary searches ended before a move. Across the six observations FINAL retained all jobs, no violations, no required skips and no incumbent to defend. All six stopped at a deadline under concurrent host load. Exclude them from fixed-work comparisons. The first combined test command found a duplicate pytest module name. The uniquely named test now runs with the other evidence suites.

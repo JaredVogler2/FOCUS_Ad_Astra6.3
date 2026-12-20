@@ -8036,7 +8036,8 @@
         "evidence/30/overload",
         "evidence/30/ci_recovery/recheck-1580252.json",
         "evidence/30/sql_recheck",
-        "evidence/30/scale_recheck"
+        "evidence/30/scale_recheck",
+        "evidence/30/partial_activation"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9889,6 +9890,13 @@
           "expected": "No direct reader outside config, preserve replay binding, complete inventory with zero FINAL violations or required skips and keep expired controls out of speed claims.",
           "observed": "Reproduced the [hosted boundary failure](../../evidence/30/ci_recovery/README.md#hash-seed-and-the-environment-boundary) on clean 6708ede. The checked seed now comes from config. Lint, imports and 102 targeted tests passed. The [stress and production receipts](../../evidence/30/scale_recheck/README.md) passed 32 audit checks with the released suite. The 200,000 released jobs took 4,276.137 seconds, including 58,688 scheduled and 141,312 blocked. The 10-aircraft production file run took 2,975.335 seconds with 54,000 open jobs. Both purposes on both workloads hit DEADLINE without a move. These runs supply coverage, no matched speed result. SQL rehearsal collection passed a local syntax and JUnit preflight. The clean primary crew profile finished and requires review.",
           "evidence": "evidence/30/ci_recovery/README.md",
+          "pass": true
+        },
+        {
+          "case": "06 mixed activation and whole-shift qualifications, executable and forecast",
+          "expected": "Measure only eligible steps, preserve prior outcomes and decline another fast path when negligible.",
+          "observed": "The [six crew profiles](../../evidence/30/partial_activation/README.md#decision-for-brief-06) from clean ea5e98b upper-bounded savings at 0.647% and 1.093% of primary slot-search CPU. No candidate was justified. The 135,000-job run matched both earlier decision digests, coverage and exact deliveries. All six searches expired and cannot serve as speed controls. The combined test command first found duplicate pytest module names. After renaming the new module, 82 tests and lint passed. Both overload arms exited successfully with nonrepeatable full solves. The SQL workflow started on clean 91c975c.",
+          "evidence": "evidence/30/partial_activation/README.md",
           "pass": true
         }
       ],
@@ -11868,6 +11876,18 @@
         {
           "cmd": "bash -n evidence/30/sql_recheck/run.sh && ruff check evidence/30/sql_recheck",
           "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 for all three cases per evidence/30/partial_activation/README.md on ea5e98b",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_slot_masks.py tests/unit/test_slot_empty_sweep.py tests/unit/test_saturated_slots.py tests/unit/test_slot_reuse.py tests/unit/test_crew_selection.py tests/integration/test_slot_optimizer_parity.py evidence/30/partial_activation evidence/30/readiness_only evidence/30/ci_recovery before renaming duplicate module",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_slot_masks.py tests/unit/test_slot_empty_sweep.py tests/unit/test_saturated_slots.py tests/unit/test_slot_reuse.py tests/unit/test_crew_selection.py tests/integration/test_slot_optimizer_parity.py evidence/30/partial_activation evidence/30/readiness_only evidence/30/ci_recovery",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12163,7 +12183,8 @@
         "docs/execution/SEARCH_BUDGET.md#resuming-the-serial-study",
         "evidence/30/budget_recovery/README.md",
         "evidence/30/floor_integrity/README.md",
-        "evidence/30/floor_replay/README.md"
+        "evidence/30/floor_replay/README.md",
+        "evidence/30/partial_activation/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -12175,7 +12196,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "At repository root run `git worktree add -q --detach /workspace/sql-proof HEAD` and, in the locked environment, `cd /workspace/sql-proof/focus-app; bash evidence/30/sql_recheck/run.sh /workspace/receipts/sql-proof`. Keep raw logs private and audit all XML, skipped paths, phase exits and the offline comparison. Review the nine files under /workspace/receipts/activation, including eligible_sweep_ns / find_ns, then finish brief 06 and proceed through 07–12 in order. Audit both overload arms against the registration. Review `tail -c 280 /workspace/{sql-proof,overload,production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. Continue full default-policy SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent and Stage 31 gated."
+      "resume": "At repository root run `git worktree add -q --detach /workspace/publication HEAD`, then `cat starter-kit/performance-10x/{07-validation,implementation/07-validation}.md`. Verify the worker contract, baseline, immutable fields and controls before any 07 change. Continue through 08–12 in order. Check /workspace/receipts/overload/{reference,overload}/checked.json and bind all deferrals, unsafe commitments and unknown prices to the read-only databases. Review `tail -c 280 /workspace/{sql-proof,overload,production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. Continue full default-policy SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent and Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
