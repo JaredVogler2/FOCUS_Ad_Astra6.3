@@ -13,6 +13,7 @@ from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.data.datasets import SqlDatasetReader
 from focus.data.source_store import Sources
 from focus.engine.projections import decision_digest
+from focus.simulation import benchmark_delivery
 from focus.validation.decode import decode_candidate
 from tools import benchmark_board as board
 from tools import benchmark_cycle as cycle
@@ -20,7 +21,7 @@ from tools import benchmark_display as display
 from tools.benchmark_cycle import _require
 
 from ..board_time import compare
-from . import orders
+from . import orders, safety
 from .derived import Trial
 from .scenario import CUTOFF, NEXT
 
@@ -148,6 +149,10 @@ _audit = cycle._audit
 def _inspect(flow, counts, *, prior):
     data = _audit(flow, counts, prior=prior)
     plans = flow.services.repositories.plans
+    if prior is None:
+        data["delivery_history"] = benchmark_delivery.review(
+            plans.store, flow.scope, flow.policy, (data["receipts"]["sign_accept_forecast"]["plan_id"],)
+        )
     evidence = {}
     for purpose in cycle.PURPOSES:
         solved = data["receipts"]["schedule_" + purpose.lower()]
@@ -168,6 +173,10 @@ def _inspect(flow, counts, *, prior):
             "costs": plan.receipt["baseline_comparison"]["final_costs"],
             "commitments": dict(Counter(c.outcome for c in plan.commitment_results)),
         }
+        if purpose == "FORECAST" and prior:
+            evidence[purpose]["holds"] = safety.audit(
+                plans.store, flow.scope, data["receipts"]["sign_accept_forecast"]["plan_id"], plan
+            )
         del plan
     signed = data["receipts"]["sign_accept_executable"]
     stamp = datetime.fromisoformat(signed["finalized_at_utc"])

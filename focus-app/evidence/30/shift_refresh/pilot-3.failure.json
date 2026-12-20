@@ -1,0 +1,1224 @@
+{
+  "commit": "5f5b2c6f8f567523db72abf8830137ffb4251112",
+  "cycles": {
+    "high-bad-delta": {
+      "acquisition_ms": {
+        "admission": 2298,
+        "capture": 4175,
+        "complete": 120,
+        "projection_rows": 2015,
+        "readback": 224,
+        "snapshot": 4711,
+        "store_snapshot": 28257,
+        "verify": 5379
+      },
+      "completed": "verify",
+      "elapsed_ms": 144997,
+      "error": "DELIVERY_RECEIPT_MISSING",
+      "failed_step": {
+        "error": "DELIVERY_RECEIPT_MISSING",
+        "step": "audit",
+        "where": [
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            496
+          ],
+          [
+            "worker.py",
+            149
+          ],
+          [
+            "benchmark_cycle.py",
+            368
+          ],
+          [
+            "benchmark_cycle.py",
+            260
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "partial_board": {
+        "frame": {
+          "actions_sha": "97e795851ffda7959d34a59603e249c569a220d583eb44b3f496a5a1149fe5b2",
+          "checked": 1,
+          "counts": {
+            "actions": 1,
+            "blocked": 0,
+            "dispatchable": 1,
+            "unchecked": 0
+          },
+          "display_values_sha": "cd2414a2446675c7233e6c943799a57099fac62e4fd819e64b6d3e60eccecbca",
+          "goal_sha": "4eeefe8c62b670d9944695ee76fb82604d31831e7ac09ee5d42bb1743e7d3404",
+          "goal_units": 1,
+          "manifest_sha": "c5dd017d1e43ea08f8c24f47af2c1de10dd975d08a1fc9a1d5517fd59e8be3d2",
+          "named_people": 2,
+          "navigation": {
+            "body_bytes": 8866,
+            "calls": [
+              [
+                "/api/v1/context",
+                243800
+              ],
+              [
+                "/api/v1/team-lead",
+                283300
+              ]
+            ],
+            "reader_connections": 7,
+            "requests": 2,
+            "rows": 1,
+            "table": "ranked-actions",
+            "visible_us": 1060000
+          },
+          "observed_utc": "2026-10-26T18:11:48.231042+00:00",
+          "persona": "lead-prod-09",
+          "plan_id": "PLN-ef5e2f1ad11ca458b431c5a1e7fac620680e3a897d497d62ce1b0dc1321e7533",
+          "prior_forecast": {
+            "accepted_at": "2026-10-26T09:43:46.805632Z",
+            "head_version": 1,
+            "manifest_ok": true,
+            "plan_id": "PLN-8b7daafe5ac90d158759fd891a95dc95468401c726f0494492212a03f240ad8e"
+          },
+          "reasons": {},
+          "required_skips": 0,
+          "shift_id": "DEMO:2026-10-26:S2",
+          "source_run_id": "RUN-4d84a2a2c064db932859ccfbaf03ccc28f669061dcd1ba41166005ffc858c4ac",
+          "synthetic": true,
+          "team": "PROD-09"
+        },
+        "verified_cycle": false
+      },
+      "peak_rss_mb": {
+        "retention": 60,
+        "scheduler": 300,
+        "signer": 60,
+        "source": 586,
+        "stager": 453,
+        "web": 65
+      },
+      "source": {
+        "derived_sha": "b1a10b207287179d9bb904ec771a29330004b78738ace066f02126c9c06ffbca",
+        "exchange": {
+          "apply_and_check_us": 42349,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:01.690890Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 152,
+            "updated": 234,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "aa531504499555b9e6f7d731ea3c355e6a7e06e915a784a01a6ec18cdf471968",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:01.081763Z",
+          "full_bytes": 175940,
+          "generation": "synthetic-shift-v1",
+          "mode": "full_recovery",
+          "other_full_reads": 44,
+          "payload_bytes": 315791,
+          "producer_us": 151387,
+          "proof_bytes": 1801,
+          "reconstruct_us": 24309,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "audit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          871
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "high-changes": {
+      "acquisition_ms": {
+        "admission": 2422,
+        "capture": 4004,
+        "complete": 138,
+        "projection_rows": 2249,
+        "readback": 397,
+        "snapshot": 4274,
+        "store_snapshot": 24088,
+        "verify": 4800
+      },
+      "completed": "verify",
+      "elapsed_ms": 146508,
+      "error": "DELIVERY_RECEIPT_MISSING",
+      "failed_step": {
+        "error": "DELIVERY_RECEIPT_MISSING",
+        "step": "audit",
+        "where": [
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            496
+          ],
+          [
+            "worker.py",
+            149
+          ],
+          [
+            "benchmark_cycle.py",
+            368
+          ],
+          [
+            "benchmark_cycle.py",
+            260
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "partial_board": {
+        "frame": {
+          "actions_sha": "ee32bde961691f8fbabc4cd275fe5b5008f9cbac6ec89502c70268e1379c11ef",
+          "checked": 1,
+          "counts": {
+            "actions": 1,
+            "blocked": 0,
+            "dispatchable": 1,
+            "unchecked": 0
+          },
+          "display_values_sha": "cd2414a2446675c7233e6c943799a57099fac62e4fd819e64b6d3e60eccecbca",
+          "goal_sha": "0b55e0953c07d0998cafac502226da8b36b971d9ccf7eea5d60a375c2853d20e",
+          "goal_units": 1,
+          "manifest_sha": "88393235741fdf455c67d7d66e0eb2f66c2be79bcd4e617e5bcfe5f6eea8c54b",
+          "named_people": 2,
+          "navigation": {
+            "body_bytes": 8866,
+            "calls": [
+              [
+                "/api/v1/context",
+                376400
+              ],
+              [
+                "/api/v1/team-lead",
+                842700
+              ]
+            ],
+            "reader_connections": 7,
+            "requests": 2,
+            "rows": 1,
+            "table": "ranked-actions",
+            "visible_us": 1894300
+          },
+          "observed_utc": "2026-10-26T18:11:43.305826+00:00",
+          "persona": "lead-prod-09",
+          "plan_id": "PLN-fa7816366723f567574536908cac4eec54baef2226353fbe947c1156d74b7804",
+          "prior_forecast": {
+            "accepted_at": "2026-10-26T09:43:46.805632Z",
+            "head_version": 1,
+            "manifest_ok": true,
+            "plan_id": "PLN-8b7daafe5ac90d158759fd891a95dc95468401c726f0494492212a03f240ad8e"
+          },
+          "reasons": {},
+          "required_skips": 0,
+          "shift_id": "DEMO:2026-10-26:S2",
+          "source_run_id": "RUN-4d84a2a2c064db932859ccfbaf03ccc28f669061dcd1ba41166005ffc858c4ac",
+          "synthetic": true,
+          "team": "PROD-09"
+        },
+        "verified_cycle": false
+      },
+      "peak_rss_mb": {
+        "retention": 60,
+        "scheduler": 300,
+        "signer": 60,
+        "source": 586,
+        "stager": 453,
+        "web": 65
+      },
+      "source": {
+        "derived_sha": "b1a10b207287179d9bb904ec771a29330004b78738ace066f02126c9c06ffbca",
+        "exchange": {
+          "apply_and_check_us": 32679,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:01.844040Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 152,
+            "updated": 234,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "aa531504499555b9e6f7d731ea3c355e6a7e06e915a784a01a6ec18cdf471968",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:00.676742Z",
+          "full_bytes": 175940,
+          "generation": "synthetic-shift-v1",
+          "mode": "changes",
+          "other_full_reads": 44,
+          "payload_bytes": 139851,
+          "producer_us": 142081,
+          "proof_bytes": 1801,
+          "reconstruct_us": 23966,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "audit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          871
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "high-full": {
+      "acquisition_ms": {
+        "admission": 3025,
+        "capture": 4356,
+        "complete": 161,
+        "projection_rows": 2676,
+        "readback": 240,
+        "snapshot": 5284,
+        "store_snapshot": 27714,
+        "verify": 4594
+      },
+      "completed": "verify",
+      "elapsed_ms": 124334,
+      "error": "DELIVERY_RECEIPT_MISSING",
+      "failed_step": {
+        "error": "DELIVERY_RECEIPT_MISSING",
+        "step": "audit",
+        "where": [
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            496
+          ],
+          [
+            "worker.py",
+            149
+          ],
+          [
+            "benchmark_cycle.py",
+            368
+          ],
+          [
+            "benchmark_cycle.py",
+            260
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "partial_board": {
+        "frame": {
+          "actions_sha": "393b74e4a7627b373caea8979f27a39445853fb4c29819b9b24c1828c2485a38",
+          "checked": 1,
+          "counts": {
+            "actions": 1,
+            "blocked": 0,
+            "dispatchable": 1,
+            "unchecked": 0
+          },
+          "display_values_sha": "cd2414a2446675c7233e6c943799a57099fac62e4fd819e64b6d3e60eccecbca",
+          "goal_sha": "a2ac52a1b1ef0d2fff70495f06fe3804c143dc687b684fb4a83b4dfa7f1e13bd",
+          "goal_units": 1,
+          "manifest_sha": "a2bc29ec1ba6a824b70f37f9421a4b1380af22818b7e0addfb55efa258556a93",
+          "named_people": 2,
+          "navigation": {
+            "body_bytes": 8866,
+            "calls": [
+              [
+                "/api/v1/context",
+                253600
+              ],
+              [
+                "/api/v1/team-lead",
+                266800
+              ]
+            ],
+            "reader_connections": 7,
+            "requests": 2,
+            "rows": 1,
+            "table": "ranked-actions",
+            "visible_us": 890800
+          },
+          "observed_utc": "2026-10-26T18:11:29.649353+00:00",
+          "persona": "lead-prod-09",
+          "plan_id": "PLN-6b5bfea58a3ee000dd6824939095152f94a3fdaf7b649b462d40e92a4fa187ab",
+          "prior_forecast": {
+            "accepted_at": "2026-10-26T09:43:46.805632Z",
+            "head_version": 1,
+            "manifest_ok": true,
+            "plan_id": "PLN-8b7daafe5ac90d158759fd891a95dc95468401c726f0494492212a03f240ad8e"
+          },
+          "reasons": {},
+          "required_skips": 0,
+          "shift_id": "DEMO:2026-10-26:S2",
+          "source_run_id": "RUN-4d84a2a2c064db932859ccfbaf03ccc28f669061dcd1ba41166005ffc858c4ac",
+          "synthetic": true,
+          "team": "PROD-09"
+        },
+        "verified_cycle": false
+      },
+      "peak_rss_mb": {
+        "retention": 60,
+        "scheduler": 300,
+        "signer": 60,
+        "source": 585,
+        "stager": 454,
+        "web": 65
+      },
+      "source": {
+        "derived_sha": "b1a10b207287179d9bb904ec771a29330004b78738ace066f02126c9c06ffbca",
+        "exchange": {
+          "content_sha": "aa531504499555b9e6f7d731ea3c355e6a7e06e915a784a01a6ec18cdf471968",
+          "mode": "direct_sql",
+          "rows": 389
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "audit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          871
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "high-reuse": {
+      "acquisition_ms": {
+        "admission": 2734,
+        "capture": 3659,
+        "complete": 289,
+        "projection_rows": 2254,
+        "readback": 213,
+        "snapshot": 4598,
+        "store_snapshot": 24605,
+        "verify": 4772
+      },
+      "completed": "verify",
+      "elapsed_ms": 120174,
+      "error": "DELIVERY_RECEIPT_MISSING",
+      "failed_step": {
+        "error": "DELIVERY_RECEIPT_MISSING",
+        "step": "audit",
+        "where": [
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            496
+          ],
+          [
+            "worker.py",
+            149
+          ],
+          [
+            "benchmark_cycle.py",
+            368
+          ],
+          [
+            "benchmark_cycle.py",
+            260
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "partial_board": {
+        "frame": {
+          "actions_sha": "dd6f5c7d30b656cc2d862df7162c7500a1beb6fdaa15b1449ec75dce07c53287",
+          "checked": 1,
+          "counts": {
+            "actions": 1,
+            "blocked": 0,
+            "dispatchable": 1,
+            "unchecked": 0
+          },
+          "display_values_sha": "cd2414a2446675c7233e6c943799a57099fac62e4fd819e64b6d3e60eccecbca",
+          "goal_sha": "2d2442c24947f274a6a568da056de2de6022f5398a35db434b17a6f89e1b3c8a",
+          "goal_units": 1,
+          "manifest_sha": "a321cc80b96f03836371388e7ea2d70d9cdccd19c886d80db0cdc75eace7b9f1",
+          "named_people": 2,
+          "navigation": {
+            "body_bytes": 8866,
+            "calls": [
+              [
+                "/api/v1/context",
+                376800
+              ],
+              [
+                "/api/v1/team-lead",
+                283500
+              ]
+            ],
+            "reader_connections": 7,
+            "requests": 2,
+            "rows": 1,
+            "table": "ranked-actions",
+            "visible_us": 1302700
+          },
+          "observed_utc": "2026-10-26T18:11:24.647730+00:00",
+          "persona": "lead-prod-09",
+          "plan_id": "PLN-81fffc2006c8296381450d14c1993e7fe75d6f89c42adc8213bef8d42a986520",
+          "prior_forecast": {
+            "accepted_at": "2026-10-26T09:43:46.805632Z",
+            "head_version": 1,
+            "manifest_ok": true,
+            "plan_id": "PLN-8b7daafe5ac90d158759fd891a95dc95468401c726f0494492212a03f240ad8e"
+          },
+          "reasons": {},
+          "required_skips": 0,
+          "shift_id": "DEMO:2026-10-26:S2",
+          "source_run_id": "RUN-4d84a2a2c064db932859ccfbaf03ccc28f669061dcd1ba41166005ffc858c4ac",
+          "synthetic": true,
+          "team": "PROD-09"
+        },
+        "verified_cycle": false
+      },
+      "peak_rss_mb": {
+        "retention": 60,
+        "scheduler": 300,
+        "signer": 60,
+        "source": 587,
+        "stager": 454,
+        "web": 65
+      },
+      "source": {
+        "derived_sha": "b1a10b207287179d9bb904ec771a29330004b78738ace066f02126c9c06ffbca",
+        "exchange": {
+          "apply_and_check_us": 36591,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:01.265989Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 152,
+            "updated": 234,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "aa531504499555b9e6f7d731ea3c355e6a7e06e915a784a01a6ec18cdf471968",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:00.666292Z",
+          "full_bytes": 175940,
+          "generation": "synthetic-shift-v1",
+          "mode": "changes",
+          "other_full_reads": 44,
+          "payload_bytes": 139851,
+          "producer_us": 123571,
+          "proof_bytes": 1801,
+          "reconstruct_us": 25842,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 237,
+        "reused": 152
+      },
+      "step": "audit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          871
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "quiet-bad-delta": {
+      "acquisition_ms": {
+        "admission": 2404,
+        "capture": 4356,
+        "complete": 123,
+        "projection_rows": 2101,
+        "readback": 199,
+        "snapshot": 4941,
+        "store_snapshot": 26209,
+        "verify": 4740
+      },
+      "completed": "verify",
+      "elapsed_ms": 131451,
+      "error": "DELIVERY_RECEIPT_MISSING",
+      "failed_step": {
+        "error": "DELIVERY_RECEIPT_MISSING",
+        "step": "audit",
+        "where": [
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            496
+          ],
+          [
+            "worker.py",
+            149
+          ],
+          [
+            "benchmark_cycle.py",
+            368
+          ],
+          [
+            "benchmark_cycle.py",
+            260
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "partial_board": {
+        "frame": {
+          "actions_sha": "c08fc2d7d8dbd1cb66026162947ea4c70a43ee5c717bf1beac499e16c5968ae9",
+          "checked": 1,
+          "counts": {
+            "actions": 1,
+            "blocked": 0,
+            "dispatchable": 1,
+            "unchecked": 0
+          },
+          "display_values_sha": "cd2414a2446675c7233e6c943799a57099fac62e4fd819e64b6d3e60eccecbca",
+          "goal_sha": "03be06bdeef99b0a50311f0c1a293771e18e4c08847e1762258f8a289328c57b",
+          "goal_units": 1,
+          "manifest_sha": "d6442e0259ec4dff40ee7d739de1eff9015b71d81d703a98a72aa6045f59d79e",
+          "named_people": 2,
+          "navigation": {
+            "body_bytes": 8866,
+            "calls": [
+              [
+                "/api/v1/context",
+                278300
+              ],
+              [
+                "/api/v1/team-lead",
+                409100
+              ]
+            ],
+            "reader_connections": 7,
+            "requests": 2,
+            "rows": 1,
+            "table": "ranked-actions",
+            "visible_us": 1066500
+          },
+          "observed_utc": "2026-10-26T18:11:27.784065+00:00",
+          "persona": "lead-prod-09",
+          "plan_id": "PLN-9c9c615612559a90389c99f308275349de54c2182cbf7a2bd6599cb7cf7f5590",
+          "prior_forecast": {
+            "accepted_at": "2026-10-26T09:43:46.805632Z",
+            "head_version": 1,
+            "manifest_ok": true,
+            "plan_id": "PLN-8b7daafe5ac90d158759fd891a95dc95468401c726f0494492212a03f240ad8e"
+          },
+          "reasons": {},
+          "required_skips": 0,
+          "shift_id": "DEMO:2026-10-26:S2",
+          "source_run_id": "RUN-4d84a2a2c064db932859ccfbaf03ccc28f669061dcd1ba41166005ffc858c4ac",
+          "synthetic": true,
+          "team": "PROD-09"
+        },
+        "verified_cycle": false
+      },
+      "peak_rss_mb": {
+        "retention": 60,
+        "scheduler": 300,
+        "signer": 60,
+        "source": 586,
+        "stager": 454,
+        "web": 65
+      },
+      "source": {
+        "derived_sha": "f5768c6b3335e051b63ddc6521f751a89c4f6be8c4877269e8bbcf52b952504b",
+        "exchange": {
+          "apply_and_check_us": 29861,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:01.268037Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 384,
+            "updated": 2,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "a7f678d9ec4813400c3b470f3b73993f6d3ef96fd5a336162d6cd6565448b336",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:00.628731Z",
+          "full_bytes": 173590,
+          "generation": "synthetic-shift-v1",
+          "mode": "full_recovery",
+          "other_full_reads": 44,
+          "payload_bytes": 176754,
+          "producer_us": 159319,
+          "proof_bytes": 1801,
+          "reconstruct_us": 27644,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "audit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          871
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "quiet-changes": {
+      "acquisition_ms": {
+        "admission": 2835,
+        "capture": 5321,
+        "complete": 162,
+        "projection_rows": 2541,
+        "readback": 364,
+        "snapshot": 6175,
+        "store_snapshot": 34463,
+        "verify": 6956
+      },
+      "completed": "verify",
+      "elapsed_ms": 159937,
+      "error": "DELIVERY_RECEIPT_MISSING",
+      "failed_step": {
+        "error": "DELIVERY_RECEIPT_MISSING",
+        "step": "audit",
+        "where": [
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            496
+          ],
+          [
+            "worker.py",
+            149
+          ],
+          [
+            "benchmark_cycle.py",
+            368
+          ],
+          [
+            "benchmark_cycle.py",
+            260
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "partial_board": {
+        "frame": {
+          "actions_sha": "20d82e42ec0041f1957bd23b263d9c61e94575086801646a33953f0249ce793b",
+          "checked": 1,
+          "counts": {
+            "actions": 1,
+            "blocked": 0,
+            "dispatchable": 1,
+            "unchecked": 0
+          },
+          "display_values_sha": "cd2414a2446675c7233e6c943799a57099fac62e4fd819e64b6d3e60eccecbca",
+          "goal_sha": "fbef7aa8efcbcaa0db8a35d390dad9b5764c5bac4c394b9dec223530fd339644",
+          "goal_units": 1,
+          "manifest_sha": "888e236b13e7b10cd8ee7cfab08d3b871d84930443c0415a61696a5e30028d00",
+          "named_people": 2,
+          "navigation": {
+            "body_bytes": 8866,
+            "calls": [
+              [
+                "/api/v1/context",
+                297200
+              ],
+              [
+                "/api/v1/team-lead",
+                533900
+              ]
+            ],
+            "reader_connections": 7,
+            "requests": 2,
+            "rows": 1,
+            "table": "ranked-actions",
+            "visible_us": 1330100
+          },
+          "observed_utc": "2026-10-26T18:11:51.892464+00:00",
+          "persona": "lead-prod-09",
+          "plan_id": "PLN-4c1927575e078b182eec1c0ca41d832ba8f9d5173547f8e51f1ab3538b1479e1",
+          "prior_forecast": {
+            "accepted_at": "2026-10-26T09:43:46.805632Z",
+            "head_version": 1,
+            "manifest_ok": true,
+            "plan_id": "PLN-8b7daafe5ac90d158759fd891a95dc95468401c726f0494492212a03f240ad8e"
+          },
+          "reasons": {},
+          "required_skips": 0,
+          "shift_id": "DEMO:2026-10-26:S2",
+          "source_run_id": "RUN-4d84a2a2c064db932859ccfbaf03ccc28f669061dcd1ba41166005ffc858c4ac",
+          "synthetic": true,
+          "team": "PROD-09"
+        },
+        "verified_cycle": false
+      },
+      "peak_rss_mb": {
+        "retention": 60,
+        "scheduler": 300,
+        "signer": 60,
+        "source": 586,
+        "stager": 454,
+        "web": 65
+      },
+      "source": {
+        "derived_sha": "f5768c6b3335e051b63ddc6521f751a89c4f6be8c4877269e8bbcf52b952504b",
+        "exchange": {
+          "apply_and_check_us": 11048,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:01.622799Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 384,
+            "updated": 2,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "a7f678d9ec4813400c3b470f3b73993f6d3ef96fd5a336162d6cd6565448b336",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:00.894969Z",
+          "full_bytes": 173590,
+          "generation": "synthetic-shift-v1",
+          "mode": "changes",
+          "other_full_reads": 44,
+          "payload_bytes": 3164,
+          "producer_us": 169741,
+          "proof_bytes": 1801,
+          "reconstruct_us": 39485,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "audit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          871
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "quiet-full": {
+      "acquisition_ms": {
+        "admission": 3090,
+        "capture": 4298,
+        "complete": 128,
+        "projection_rows": 2507,
+        "readback": 278,
+        "snapshot": 7361,
+        "store_snapshot": 33726,
+        "verify": 7000
+      },
+      "completed": "verify",
+      "elapsed_ms": 162599,
+      "error": "DELIVERY_RECEIPT_MISSING",
+      "failed_step": {
+        "error": "DELIVERY_RECEIPT_MISSING",
+        "step": "audit",
+        "where": [
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            496
+          ],
+          [
+            "worker.py",
+            149
+          ],
+          [
+            "benchmark_cycle.py",
+            368
+          ],
+          [
+            "benchmark_cycle.py",
+            260
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "partial_board": {
+        "frame": {
+          "actions_sha": "137596b9e234f928bb75e39bb359cd3ac401ffe69b59b1249776bee7d14b6b2a",
+          "checked": 1,
+          "counts": {
+            "actions": 1,
+            "blocked": 0,
+            "dispatchable": 1,
+            "unchecked": 0
+          },
+          "display_values_sha": "cd2414a2446675c7233e6c943799a57099fac62e4fd819e64b6d3e60eccecbca",
+          "goal_sha": "8b6b5f7f9ddb8d51e2edaf88d13f80436a4c5906f3587fdfa574c63608574441",
+          "goal_units": 1,
+          "manifest_sha": "347020c04413049593c707829d923cf3a653e2544e9e209486d82b1f785d66c4",
+          "named_people": 2,
+          "navigation": {
+            "body_bytes": 8866,
+            "calls": [
+              [
+                "/api/v1/context",
+                347100
+              ],
+              [
+                "/api/v1/team-lead",
+                401700
+              ]
+            ],
+            "reader_connections": 7,
+            "requests": 2,
+            "rows": 1,
+            "table": "ranked-actions",
+            "visible_us": 1358900
+          },
+          "observed_utc": "2026-10-26T18:11:56.964522+00:00",
+          "persona": "lead-prod-09",
+          "plan_id": "PLN-e79f4ec04e273ce2bf182c6d1d772f6cbc42ebf7d0d6cc4572f16ce907b1e720",
+          "prior_forecast": {
+            "accepted_at": "2026-10-26T09:43:46.805632Z",
+            "head_version": 1,
+            "manifest_ok": true,
+            "plan_id": "PLN-8b7daafe5ac90d158759fd891a95dc95468401c726f0494492212a03f240ad8e"
+          },
+          "reasons": {},
+          "required_skips": 0,
+          "shift_id": "DEMO:2026-10-26:S2",
+          "source_run_id": "RUN-4d84a2a2c064db932859ccfbaf03ccc28f669061dcd1ba41166005ffc858c4ac",
+          "synthetic": true,
+          "team": "PROD-09"
+        },
+        "verified_cycle": false
+      },
+      "peak_rss_mb": {
+        "retention": 60,
+        "scheduler": 301,
+        "signer": 60,
+        "source": 585,
+        "stager": 454,
+        "web": 65
+      },
+      "source": {
+        "derived_sha": "f5768c6b3335e051b63ddc6521f751a89c4f6be8c4877269e8bbcf52b952504b",
+        "exchange": {
+          "content_sha": "a7f678d9ec4813400c3b470f3b73993f6d3ef96fd5a336162d6cd6565448b336",
+          "mode": "direct_sql",
+          "rows": 389
+        },
+        "feeds": 46,
+        "recomputed": 389,
+        "reused": 0
+      },
+      "step": "audit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          871
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    },
+    "quiet-reuse": {
+      "acquisition_ms": {
+        "admission": 3505,
+        "capture": 5808,
+        "complete": 169,
+        "projection_rows": 2808,
+        "readback": 282,
+        "snapshot": 6721,
+        "store_snapshot": 36531,
+        "verify": 5783
+      },
+      "completed": "verify",
+      "elapsed_ms": 157781,
+      "error": "DELIVERY_RECEIPT_MISSING",
+      "failed_step": {
+        "error": "DELIVERY_RECEIPT_MISSING",
+        "step": "audit",
+        "where": [
+          [
+            "benchmark_cycle.py",
+            532
+          ],
+          [
+            "benchmark_cycle.py",
+            496
+          ],
+          [
+            "worker.py",
+            149
+          ],
+          [
+            "benchmark_cycle.py",
+            368
+          ],
+          [
+            "benchmark_cycle.py",
+            260
+          ],
+          [
+            "benchmark_cycle.py",
+            54
+          ]
+        ]
+      },
+      "partial_board": {
+        "frame": {
+          "actions_sha": "269206169e7778a39fa1c98423b4c75cf7a6e6c645ebff3f0bd792c8f97b7f7e",
+          "checked": 1,
+          "counts": {
+            "actions": 1,
+            "blocked": 0,
+            "dispatchable": 1,
+            "unchecked": 0
+          },
+          "display_values_sha": "cd2414a2446675c7233e6c943799a57099fac62e4fd819e64b6d3e60eccecbca",
+          "goal_sha": "a58318671b05197eb5a3d3d673fd16ab519ab194e3c427f1cbfba50155bc1c5a",
+          "goal_units": 1,
+          "manifest_sha": "27e1e20a51c15eded3204cda688f076e99c6699cbf4343b382ea9e2db8f24f41",
+          "named_people": 2,
+          "navigation": {
+            "body_bytes": 8866,
+            "calls": [
+              [
+                "/api/v1/context",
+                270200
+              ],
+              [
+                "/api/v1/team-lead",
+                366000
+              ]
+            ],
+            "reader_connections": 7,
+            "requests": 2,
+            "rows": 1,
+            "table": "ranked-actions",
+            "visible_us": 1198100
+          },
+          "observed_utc": "2026-10-26T18:11:56.600330+00:00",
+          "persona": "lead-prod-09",
+          "plan_id": "PLN-3803e5aaba04afbaf16edbafa8d7911acc37a4781491d678b60a194c3f90d3c7",
+          "prior_forecast": {
+            "accepted_at": "2026-10-26T09:43:46.805632Z",
+            "head_version": 1,
+            "manifest_ok": true,
+            "plan_id": "PLN-8b7daafe5ac90d158759fd891a95dc95468401c726f0494492212a03f240ad8e"
+          },
+          "reasons": {},
+          "required_skips": 0,
+          "shift_id": "DEMO:2026-10-26:S2",
+          "source_run_id": "RUN-4d84a2a2c064db932859ccfbaf03ccc28f669061dcd1ba41166005ffc858c4ac",
+          "synthetic": true,
+          "team": "PROD-09"
+        },
+        "verified_cycle": false
+      },
+      "peak_rss_mb": {
+        "retention": 60,
+        "scheduler": 300,
+        "signer": 60,
+        "source": 587,
+        "stager": 454,
+        "web": 64
+      },
+      "source": {
+        "derived_sha": "f5768c6b3335e051b63ddc6521f751a89c4f6be8c4877269e8bbcf52b952504b",
+        "exchange": {
+          "apply_and_check_us": 28163,
+          "approved_stage_receipt": false,
+          "captured_at_utc": "2026-10-26T18:10:02.036637Z",
+          "changes": {
+            "backdated": true,
+            "deleted": 3,
+            "departed_line": 1251,
+            "inserted": 3,
+            "new_line": 1250,
+            "unchanged": 384,
+            "updated": 2,
+            "withdrawn": "W-1201-00001"
+          },
+          "content_sha": "a7f678d9ec4813400c3b470f3b73993f6d3ef96fd5a336162d6cd6565448b336",
+          "cutoff_utc": "2026-10-26T18:10:00Z",
+          "first_pull_utc": "2026-10-26T18:10:00.997885Z",
+          "full_bytes": 173590,
+          "generation": "synthetic-shift-v1",
+          "mode": "changes",
+          "other_full_reads": 44,
+          "payload_bytes": 3164,
+          "producer_us": 312103,
+          "proof_bytes": 1801,
+          "reconstruct_us": 26079,
+          "revision": 2,
+          "rows": 389,
+          "start_utc": "2026-10-26T18:10:00Z"
+        },
+        "feeds": 46,
+        "recomputed": 5,
+        "reused": 384
+      },
+      "step": "audit",
+      "where": [
+        [
+          "run.py",
+          90
+        ],
+        [
+          "benchmark_cycle.py",
+          871
+        ],
+        [
+          "benchmark_cycle.py",
+          839
+        ],
+        [
+          "benchmark_cycle.py",
+          54
+        ]
+      ]
+    }
+  },
+  "display_verified": false,
+  "jobs": 389,
+  "synthetic": true
+}

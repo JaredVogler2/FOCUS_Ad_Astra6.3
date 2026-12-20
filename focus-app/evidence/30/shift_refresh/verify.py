@@ -10,6 +10,7 @@ from tools.benchmark_cycle import _require
 from ..pull_to_display import timeline
 from ..released_fleet.extended import OPTIONS
 from .orders import MODES, NORMAL, RECOVERY
+from .safety import BLOCKED, ROOT
 from .scenario import CUTOFF, NEXT, PILOT, PRIMARY
 
 US = timedelta(microseconds=1)
@@ -26,8 +27,64 @@ def history(sample):
             "finalized_at_utc": receipt["finalized_at_utc"],
             "acceptance": sample["acceptance"][purpose],
         }
+    signed["FORECAST"]["delivery"] = sample["delivery_history"][0]
     signed["EXECUTABLE"]["goals_sha"] = sample["frozen"]["goals_sha"]
     return {"heads": signed, "previous": sample["observations"]["derived"]}
+
+
+def _advanced(sample, previous):
+    """Every open forecast job must be dated or tied to a verified commitment conflict."""
+    receipts = sample["receipts"]
+    source = receipts["acquire_admit"]
+    shortages = source["datasets"]["etracs_active"]
+    executable = receipts["schedule_executable"]
+    forecast = receipts["schedule_forecast"]
+    counts = sample["fleet_counts"]
+    objective = forecast["objective"]
+    proof = sample["decision_review"]["FORECAST"]["holds"]
+    held = sum(proof["jobs"].values())
+    conditional = counts["open_jobs"] - held
+    wanted = {"VERIFIED_COMPLETE": 1}
+    if held:
+        wanted["DEFERRED"] = held
+    if conditional:
+        wanted["CONDITIONAL"] = conditional
+    _require(
+        counts["open_jobs"] + 1 == counts["all_jobs"]
+        and shortages["status"] == "ROWS"
+        and checks._integer(shortages["rows"], 1)
+        and not source["readiness_gaps"].get("PART_RELEASE_UNKNOWN")
+        and not executable["objective"]["unplanned_open_jobs_by_reason"].get("PART_RELEASE_UNKNOWN")
+        and not executable["dispositions"].get("CONDITIONAL")
+        and executable["dispositions"]["VERIFIED_COMPLETE"] == 1
+        and forecast["dispositions"] == wanted
+        and proof["jobs"].keys() <= {ROOT, BLOCKED}
+        and all(checks._integer(n, 1) for n in proof["jobs"].values())
+        and checks._integer(proof["roots"], proof["jobs"].get(ROOT, 0))
+        and checks._integer(proof["links"], proof["jobs"].get(BLOCKED, 0))
+        and bool(held) == bool(proof["roots"]) == bool(proof["unknown"])
+        and checks._digest(proof["chains_sha"])
+        and checks._digest(proof["first_sha"])
+        and objective["unplanned_open_jobs_by_reason"] == proof["jobs"]
+        and objective["unplanned_open_jobs"] == held
+        and objective["aircraft_without_finish"] == proof["unknown"]
+        and objective["finish_conditional"]
+        == objective["cost_known"]
+        == counts["aircraft"] - objective["finish_unknown"],
+        "UNEXPLAINED_FORECAST_HOLD",
+    )
+    before, now = sample["delivery_history"]
+    _require(
+        before == previous
+        and before["active"] == [*range(1201, 1250), 1251]
+        and now["active"] == list(range(1201, 1251))
+        and now["unknown"] == proof["unknown"]
+        and now["exits"] == ([1251] if 1251 not in before["unknown"] else [])
+        and all(
+            checks._digest(leg[key]) for leg in (before, now) for key in ("state_sha", "history_sha")
+        ),
+        "DELIVERY_HISTORY_MISMATCH",
+    )
 
 
 def _checks(doc):
@@ -113,7 +170,10 @@ def _checks(doc):
         checks._check_plan(
             s, purpose, config, expected_mode=solved["mode_ran"], expected_version=1 if prior else 2
         )
-    checks._check_dated(s, a["datasets"]["etracs_active"], verified_complete=0 if prior else 1)
+    if prior:
+        checks._check_dated(s, a["datasets"]["etracs_active"])
+    else:
+        _advanced(s, doc["base"]["heads"]["FORECAST"]["delivery"])
     board = s["executable_board"]
     if not prior:
         old = doc["base"]["heads"]["FORECAST"]
@@ -177,6 +237,11 @@ def verify(doc):
         "scope": s["report"]["scope"],
         "inventory": s["fleet_counts"],
     }
+    if "delivery_history" in s:
+        current = s["delivery_history"][-1]
+        hashes["delivery"] = {
+            k: current[k] for k in ("active", "unknown", "exits", "decisions", "state_sha")
+        }
     searches = {}
     for p in PURPOSES:
         solve = s["receipts"]["schedule_" + p.lower()]

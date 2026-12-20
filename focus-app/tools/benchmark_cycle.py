@@ -34,7 +34,7 @@ from focus.pipeline_source import create_request
 from focus.pipeline_status import index_receipts
 from focus.policy import load_policy_set
 from focus.runtime import Services
-from focus.simulation import snapshot_timing
+from focus.simulation import benchmark_delivery, snapshot_timing
 from focus.simulation.benchmark import _child
 from focus.simulation.benchmark_failures import error_code
 from focus.simulation.benchmark_pipeline import display_engineering
@@ -201,7 +201,7 @@ def _interrupted(flow, result):
     return {"plan_id": accepted.id, "acceptance_sha": sha256(canonical_bytes(accepted)).hexdigest()}
 
 
-def _proof(flow, purpose, receipts, counts, *, prior=None):
+def _proof(flow, purpose, receipts, counts, *, prior=None, delivery=None):
     """Check the four distinct, durable validation receipts and signed lineage."""
     plans = flow.services.repositories.plans
     version = 1 if prior is None else 2
@@ -257,10 +257,14 @@ def _proof(flow, purpose, receipts, counts, *, prior=None):
     if purpose == "EXECUTABLE":
         _require(signed["goals"] and signed["units"], "FROZEN_GOALS_MISSING")
     else:
+        expected = counts["aircraft"]
+        if prior is not None:
+            expected = benchmark_delivery.checked_count(delivery, plan.id, expected)
         _require(
             not signed["goals"]
             and not signed["units"]
-            and signed["delivery_observations"] == counts["aircraft"],
+            and signed["delivery_receipt"] == "RECORDED"
+            and signed["delivery_observations"] == expected,
             "DELIVERY_RECEIPT_MISSING",
         )
     proofs = {}
@@ -364,14 +368,26 @@ def _audit(flow, counts, *, prior=None):
     )
     proofs = {}
     acceptance = {}
+    delivery = None
+    if prior is not None:
+        delivery = benchmark_delivery.review(
+            flow.services.repositories.plans.store,
+            flow.scope,
+            flow.policy,
+            (prior["FORECAST"]["plan_id"], receipts["sign_accept_forecast"]["plan_id"]),
+        )
+        _require(delivery[0] == prior["FORECAST"]["delivery"], "PRIOR_DELIVERY_CHANGED")
     for purpose in PURPOSES:
-        proofs[purpose], acceptance[purpose] = _proof(flow, purpose, receipts, counts, prior=prior)
+        proofs[purpose], acceptance[purpose] = _proof(
+            flow, purpose, receipts, counts, prior=prior, delivery=delivery
+        )
     # The emitted event payloads, acceptance signatures and all step versions
     # must stay byte-for-byte stable after resubmitting the original key.
     return {
         "report": report,
         "receipts": receipts,
         "acceptance": acceptance,
+        **({"delivery_history": delivery} if delivery else {}),
         "frozen": _frozen(flow, receipts, prior=prior),
         "validation": proofs,
         "outbox_sha": content_sha256(sorted((e.key, e.topic, strict_loads(e.payload)) for e in events)),

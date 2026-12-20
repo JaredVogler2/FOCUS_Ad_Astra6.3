@@ -1,4 +1,4 @@
-"""A64–A67, A167–A168. One disposable synthetic cut under the installed database roles."""
+"""A64–A67, A161, A167–A168. One disposable synthetic cut under the installed database roles."""
 
 import os
 from dataclasses import replace
@@ -9,11 +9,17 @@ from focus import workers
 from focus.codec import strict_loads
 from focus.data.runtime_store import Pipelines, RuntimeRepositories
 from focus.orchestration import Pipeline
+from focus.performance import history
 from focus.pipeline_source import create_request
 from focus.web.app import create_app
+from focus.web.operations import REGISTRY
+from tests.integration.test_evaluation_sql import _proposal
 from tests.integration.test_host import _login
+from tests.integration.test_no_artifact_decode import get
 from tests.integration.test_pipeline_sql import _replica_roles
+from tests.sql.test_app_reader_denials import assert_payload_denials
 from tests.sql.test_pipeline_grants import principals  # noqa: F401
+from tools.benchmark_replica import _logins, _target
 
 pytestmark = [
     pytest.mark.sqlserver,
@@ -46,7 +52,7 @@ def _submit(client, endpoint, body, app, kind, persona):
     assert final.status == "completed", (kind, final.error_code)
     receipt = strict_loads(final.result_receipt)
     assert workers.run_requested(app, "app", ack["run_id"], kind=kind) == final
-    return receipt
+    return receipt, ack["run_id"]
 
 
 def _check_twin(evaluator, client):
@@ -82,7 +88,7 @@ def _check_explanation(app, client):
     data = client.get("/api/v1/team-lead?team=PROD-A&date=2026-10-26&shift=1").json["data"]
     ids = [row["assignment_id"] for row in data["actions"][:2]]
     assert len(ids) == 2
-    receipt = _submit(
+    receipt, _ = _submit(
         client,
         "explanations",
         {"idempotency_key": "sql-explain", "candidate_ids": ids, "plan_id": data["plan_id"]},
@@ -95,6 +101,7 @@ def _check_explanation(app, client):
     assert result.status_code == 200 and result.json["status"] == "ready", result.json.get("reasons")
     assert "USD_cents" not in result.get_data(as_text=True)
     print("SQL_EXPLANATION", receipt["outcome"], "lead can view result without prices")
+    return receipt["explanation_id"]
 
 
 def _check_scenario(app, client, scope):
@@ -107,7 +114,7 @@ def _check_scenario(app, client, scope):
             {"type": "virtual_staffing", "team": "PROD-A", "date": "2026-10-26", "shift": 1, "add": 1}
         ],
     }
-    receipt = _submit(client, "scenarios", body, app, "scenario", "manager")
+    receipt, run_id = _submit(client, "scenarios", body, app, "scenario", "manager")
     assert receipt["outcome"] == "COMPLETED", receipt
     response = client.get("/api/v1/scenarios/" + receipt["scenario_id"])
     assert response.status_code == 200 and response.json["status"] == "ready", response.json.get(
@@ -121,11 +128,53 @@ def _check_scenario(app, client, scope):
     )
     assert heads == app.repositories.heads(scope)
     print("SQL_SCENARIO both candidates validated, source and publication heads preserved")
+    return {"run_id": run_id, "scenario_id": receipt["scenario_id"]}
+
+
+def _successful_reads(reader, app, ids):
+    """A161. The real login denied all four payloads must also serve every successful GET."""
+    with reader.transaction() as cur:
+        cur.execute(
+            "SELECT IS_ROLEMEMBER('focus_app_reader'),IS_ROLEMEMBER('focus_app_command'),"
+            "IS_ROLEMEMBER('focus_pipeline_worker'),IS_ROLEMEMBER('focus_signer')"
+        )
+        assert cur.fetchone() == (1, 0, 0, 0)
+    assert_payload_denials(reader)
+    restricted = replace(
+        app, settings=reader.factory.settings, repositories=RuntimeRepositories(reader)
+    )
+    client = create_app(services=restricted).test_client()
+    _login(client)
+    current = client.get("/api/v1/context").json["data"]
+    assert all(current["plans"][p]["manifest_ok"] for p in ("EXECUTABLE", "FORECAST"))
+    required = {
+        **ids,
+        "plan_id": current["plans"]["EXECUTABLE"]["plan_id"],
+        "source_run_id": current["source"]["run_id"],
+        "job_id": client.get("/api/v1/jobs?team=PROD-A&limit=1").json["data"]["jobs"][0]["job_id"],
+    }
+    identities = {"get_explanation": "lead-prod-a", "get_support_inbox": "ie"}
+    reads = [op for op in REGISTRY if op.read_only]
+    observed = []
+    for persona in ("manager", "lead-prod-a", "ie"):
+        if persona != "manager":
+            _login(client, persona)
+        for op in reads:
+            if identities.get(op.name, "manager") != persona:
+                continue
+            reply = get(client, op, persona, required)
+            assert reply.status_code == 200 and reply.is_json, (op.name, reply.status_code)
+            assert "error" not in reply.json and "data" in reply.json, op.name
+            if op.name in {"get_scenario", "get_explanation", "get_performance", "get_run"}:
+                assert reply.json["status"] == "ready", op.name
+            observed.append(op.name)
+    assert sorted(observed) == sorted(op.name for op in reads) and len(set(observed)) >= 54
+    print("SQL_READER_GET", len(observed), sorted(observed))
 
 
 def test_restricted_analytics_sql(_disposable, principals, tmp_path):  # noqa: F811
     scope, roles, path = _replica_roles(_disposable, principals, tmp_path)
-    _published(roles, scope, path)
+    pipeline_id = _published(roles, scope, path)
     reader = principals["reader"]
     with _disposable.transaction() as cur:
         cur.execute(f"ALTER ROLE [focus_app_command] ADD MEMBER [{reader.user}]")
@@ -143,8 +192,16 @@ def test_restricted_analytics_sql(_disposable, principals, tmp_path):  # noqa: F
                 )
                 assert tuple(int(v or 0) for v in cur.fetchone()) == (expected, expected), role
         _check_twin(roles["evaluator"], client)
-        _check_explanation(roles["app"], client)
-        _check_scenario(roles["app"], client, scope)
+        explanation_id = _check_explanation(roles["app"], client)
+        ids = _check_scenario(roles["app"], client, scope)
     finally:
         with _disposable.transaction() as cur:
             cur.execute(f"ALTER ROLE [focus_app_command] DROP MEMBER [{reader.user}]")
+    evaluation, evidence, _ = _proposal(roles["evaluator"])
+    assert history.append(roles["evaluator"], evaluation, evidence).appended
+    with _logins(_disposable, _target(), roles["app"].settings) as stores:
+        _successful_reads(
+            stores["reader"],
+            roles["app"],
+            {**ids, "pipeline_id": pipeline_id, "explanation_id": explanation_id},
+        )

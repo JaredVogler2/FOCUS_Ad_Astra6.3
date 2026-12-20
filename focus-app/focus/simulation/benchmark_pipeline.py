@@ -21,7 +21,7 @@ from focus.native import resolve_engine
 from focus.orchestration import PLAN_STEPS
 from focus.pipeline_status import _engineering, step_budgets
 from focus.policy import load_policy_set
-from focus.simulation import snapshot_timing
+from focus.simulation import benchmark_delivery, snapshot_timing
 from focus.simulation.benchmark_failures import config
 from focus.simulation.benchmark_receipts import (
     PURPOSES,
@@ -534,8 +534,13 @@ def _check_plan(sample, purpose, cfg, *, expected_mode="FULL_SOLVE", expected_ve
             and solved["search"] == sample["search"]
         )
     else:
+        expected = counts["aircraft"]
+        if expected_version == 2:
+            expected = benchmark_delivery.checked_count(
+                sample["delivery_history"], signed["plan_id"], expected
+            )
         _require(
-            signed["delivery_observations"] == counts["aircraft"]
+            signed["delivery_observations"] == expected
             and signed["delivery_receipt"] == "RECORDED"
             and signed["goals"] == signed["units"] == 0
         )
@@ -566,7 +571,9 @@ def _check_plan(sample, purpose, cfg, *, expected_mode="FULL_SOLVE", expected_ve
     allowance = Decimal(stats["budget_seconds"]) * Decimal(stats["first_pass_budget_share"]) * 1000
     fraction = Decimal(stats["search_ms"]) / max(1, stats["first_pass_ms"] + stats["search_ms"])
     _require(
-        (stats["first_pass_ms"] > allowance) == ("FIRST_PASS_OVER_BUDGET" in stats["flags"])
+        (expected_mode == "FULL_SOLVE" and stats["first_pass_ms"] > allowance)
+        == ("FIRST_PASS_OVER_BUDGET" in stats["flags"])
+        and (expected_mode == "REPAIR") == (stats["stop_reason"] == "REPAIR")
         and stats["search_share"] == format(fraction, ".6f")
         and (cfg["solver"] != "off" or solved["solver"]["status"] == "DISABLED")
     )

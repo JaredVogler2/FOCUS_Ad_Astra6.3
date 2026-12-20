@@ -101,3 +101,26 @@ def test_initial_snapshot_is_not_a_shift_verdict_and_unstaffed_boards_stay_faile
             assert obs["reused"] == (reused if arm == "reuse" else 0)
             signatures.add((obs["derived_sha"], obs["exchange"]["content_sha"]))
         assert len(signatures) == 1
+
+
+def test_failed_turnover_audits_never_enter_normal_comparisons():
+    review = import_module("evidence.30.shift_refresh.verify")
+    prior = review.verify(strict_loads((ROOT.parent / "pilot-3.initial.json").read_bytes()))
+    failures = strict_loads((ROOT.parent / "pilot-3.failure.json").read_bytes())
+    diagnostics = strict_loads((ROOT.parent / "pilot-3.diagnostic.json").read_bytes())
+    assert failures["commit"] == prior["commit"] == diagnostics["commit"]
+    assert not failures["display_verified"] and not diagnostics["verified_cycle"]
+    assert prior["clocks"]["lead_900s"] is None and prior["clocks"]["cycle"] == "initial"
+    assert prior["timeline"]["lead"]["elapsed_us"] == 158514243
+    assert prior["timeline"]["manager"]["elapsed_us"] == 241996348
+    assert prior["clocks"]["forecast_from_start_us"] == 231990000
+    assert len(failures["cycles"]) == 8
+    for row in failures["cycles"].values():
+        assert row["error"] == "DELIVERY_RECEIPT_MISSING" and row["step"] == "audit"
+        assert not row["partial_board"]["verified_cycle"]
+        board = row["partial_board"]["frame"]
+        assert board["checked"] == board["counts"]["dispatchable"] == 1
+        assert board["required_skips"] == 0 and board["team"] == "PROD-09"
+        assert board["prior_forecast"]["head_version"] == 1
+    assert sum(row[3] for row in diagnostics["delivery"]["rows"] if row[0] == 2) == 51
+    assert sum(row[2] for row in diagnostics["forecast"]["rows"]) == 389

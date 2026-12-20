@@ -1,0 +1,99 @@
+{
+  "synthetic": true,
+  "kind": "Manual aggregate observed during isolated pilot, excludes clocks and independent verification",
+  "verified_cycle": false,
+  "commit": "5f5b2c6f8f567523db72abf8830137ffb4251112",
+  "delivery": {
+    "scope": "quiet-changes",
+    "columns": [
+      "Version",
+      "AircraftObserved",
+      "Decision",
+      "observed",
+      "first_line",
+      "last_line"
+    ],
+    "query": "SELECT h.Version,d.AircraftObserved,o.Decision,COUNT(*) AS observed, MIN(o.LineNumber) AS first_line,MAX(o.LineNumber) AS last_line FROM focus.PlanHeadHistory h JOIN focus.DeliveryReceipt d ON h.ScopeKey=d.ScopeKey AND d.AcceptedPlanId=h.PlanId JOIN focus.DeliveryCommitmentObservation o ON o.ScopeKey=d.ScopeKey AND o.AcceptedPlanId=d.AcceptedPlanId WHERE h.Purpose='FORECAST' AND h.ScopeKey LIKE 'SITE=DEMO;PROGRAM=787:shift-389:lead09:%' GROUP BY h.Version,d.AircraftObserved,o.Decision ORDER BY h.Version, o.Decision;",
+    "rows": [
+      [
+        1,
+        50,
+        "ESTABLISHED",
+        50,
+        1201,
+        1251
+      ],
+      [
+        2,
+        51,
+        "COHORT_EXIT",
+        1,
+        1251,
+        1251
+      ],
+      [
+        2,
+        51,
+        "ESTABLISHED",
+        1,
+        1250,
+        1250
+      ],
+      [
+        2,
+        51,
+        "HOLD",
+        30,
+        1220,
+        1249
+      ],
+      [
+        2,
+        51,
+        "UNKNOWN",
+        19,
+        1201,
+        1219
+      ]
+    ]
+  },
+  "forecast": {
+    "scopes": [
+      "quiet-reuse",
+      "high-full"
+    ],
+    "columns": [
+      "Disposition",
+      "ReasonCode",
+      "n"
+    ],
+    "query": "SELECT a.Disposition, a.ReasonCode, COUNT(*) AS n FROM focus.PlanJobDisposition a JOIN focus.PlanHeadHistory h ON a.PlanId=h.PlanId WHERE h.Version=2 AND h.Purpose='FORECAST' AND h.ScopeKey like 'SITE=DEMO;PROGRAM=787:shift-389:lead09:%' GROUP BY a.Disposition, a.ReasonCode;",
+    "rows": [
+      [
+        "VERIFIED_COMPLETE",
+        null,
+        1
+      ],
+      [
+        "CONDITIONAL",
+        "DATE_ONLY_ECD_FLOOR",
+        48
+      ],
+      [
+        "DEFERRED",
+        "FLOOR_AFTER_COMMITTED_START",
+        70
+      ],
+      [
+        "DEFERRED",
+        "PREDECESSOR_UNPLACED",
+        132
+      ],
+      [
+        "CONDITIONAL",
+        "SCHEDULED_ROSTER",
+        138
+      ]
+    ]
+  }
+}

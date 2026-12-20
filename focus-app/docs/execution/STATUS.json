@@ -8057,7 +8057,12 @@
         "../starter-kit/kiro/05-govcloud-handoff.md",
         "tools/govcloud_mapping.py",
         "tests/unit/test_govcloud_mapping.py",
-        "evidence/30/readiness_only"
+        "evidence/30/readiness_only",
+        "focus/simulation/benchmark_delivery.py",
+        "tests/bench/test_benchmark_delivery.py",
+        "evidence/30/access_recheck/run.sh",
+        "tests/sql/test_app_reader_denials.py",
+        "tests/integration/test_analytics_sql.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -10009,6 +10014,13 @@
           "observed": "[Both 9f28503 runs](../../evidence/30/scale_recheck/README.md) matched the snapshot, exact costs, decisions, delivery outcomes and validation. Of 187,500 jobs, 52,500 were complete, 45,106 scheduled and 89,894 blocked. Six undated parts and 7,533 dependents kept five forecasts unknown. Both plans hit the deadline before a move on each engine. File windows of 2,488.869 s Python and 2,600.305 s native exclude publication and screens. This shape differs from the 50-aircraft primary. 51 checks passed. The 50-aircraft file runs continue. A-100 pilot 3 reached the last recovery arm. Delivery proof, protected holds and SQL checks are in progress.",
           "evidence": "evidence/30/scale_recheck/README.md",
           "pass": true
+        },
+        {
+          "case": "A-100 matched synthetic consecutive shift study",
+          "expected": "Preserve the signed prior state, verified coverage, decisions and exact costs under changes and full recovery. Count work through both usable displays separately.",
+          "observed": "The initial 5f5b2c6 pilot passed at 158.514 s lead, 231.990 s forecast publication, 241.996 s manager. All eight consecutive cuts reached the board then failed the 50-observation assertion. [Preserved observations](../../evidence/30/shift_refresh/pilot-3.failure.json) are ineligible. One departing commitment generated a 51st observation. Added event and state replay, exact active and departure sets and protected-start checks. Local forecast probes recovered the same 19 unknowns from 70 roots and 437 dependent phases in both scenarios. Suite passed 262 with one SQL-only skip, one Chromium handover, 27 focused and three receipt checks passed. Added targeted SQL tests for A98 and A161, pending runtime proof. Production settings unchanged.",
+          "evidence": "evidence/30/shift_refresh/README.md",
+          "pass": false
         }
       ],
       "commands": [
@@ -12175,6 +12187,26 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/scale_recheck evidence/30/resident_cut",
           "exit": 0
+        },
+        {
+          "cmd": "bash evidence/30/shift_refresh/run.sh /workspace/receipts/shift-pilot3 389",
+          "exit": 1
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=\"$PWD/evidence/30/dated/pipeline/1/python.json\" python -m pytest -q --tb=short evidence/30/shift_refresh evidence/30/reuse_sql tests/unit/test_order_{refresh,history,delta}.py tests/bench/test_pipeline_suite.py tests/bench/test_executable_board.py evidence/30/released_fleet evidence/30/pull_to_display tests/unit/test_benchmark_board_stream.py tests/integration/test_incumbent_defense.py tests/bench/test_benchmark_cycle.py tests/integration/test_delivery_commitments.py tests/integration/test_delivery_fixture_history.py (before moving turnover tests to tests/bench)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -rs --tb=short tests/ui/test_early_team_board.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short --maxfail=1 tests/bench/test_benchmark_delivery.py evidence/30/shift_refresh/test_safety.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/shift_refresh/test_primary_input.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12487,7 +12519,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Capture all eight pilot 3 outcomes from `/workspace/receipts/shift-pilot3/cycles`. Finish `python -m pytest -q --tb=short tests/bench/test_benchmark_delivery.py evidence/30/shift_refresh`. Checkpoint before `bash evidence/29/verify_sql.sh` for A98 and A161 and the next clean A-100 pilot. Check `ls /workspace/receipts/production/50` and audit both new JSON files with `python -m evidence.30.scale_recheck.audit` after copying. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
+      "resume": "First run `git worktree add -q --detach /workspace/turnover-sql HEAD` then `cd /workspace/turnover-sql/focus-app; bash evidence/30/access_recheck/run.sh /workspace/receipts/turnover-sql`. Inspect private history and web logs for SQL denials and every GET. Run `git worktree add -q --detach /workspace/shift-pilot4 HEAD`, then `cd /workspace/shift-pilot4/focus-app; bash evidence/30/shift_refresh/run.sh /workspace/receipts/shift-pilot4 389`. Check all `cycles/*/{failed_step,failure,verified}.json` in that output directory. Preserve and remedy failures before the clean 135000-order run in a new output directory. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and the synthetic Kiro worksheet checks. Keep the incumbent, production settings and Stage 31 gate unchanged."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
