@@ -1,0 +1,1025 @@
+{
+  "checkout": "91c975c9f094b3dd539c712165f9c64fa499d791",
+  "compare": {
+    "matching_projection_rows": 56021,
+    "matching_tables": 7
+  },
+  "results": {
+    "analytics": [
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_analytics_sql.py": {
+            "functions": {
+              "test_restricted_analytics_sql": {
+                "passed": 1
+              }
+            },
+            "sha256": "903295e5f7d89dcad216dbb54c1f91a4688ffeec5e4b414fd60f397bc395bb3a"
+          }
+        },
+        "junit_sha256": "0f49f741462c84775f6b03d9e16a7d02c8eaf092e8fc75e81bda57f14bd0638b",
+        "seconds": "45.125",
+        "synthetic": true,
+        "totals": {
+          "passed": 1
+        },
+        "version": 1
+      },
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_publication_projections_store.py": {
+            "functions": {
+              "test_head_moves_last_and_forward_only": {
+                "passed": 2
+              },
+              "test_missing_details_restored_without_rewriting_history": {
+                "passed": 2
+              },
+              "test_same_count_different_contents_cannot_be_overwritten": {
+                "passed": 2
+              }
+            },
+            "sha256": "c2305b947cdb915cb94cddb963bd7134754c4d565360a0b00af0719976bcefb1"
+          },
+          "tests/integration/test_read_model_binding.py": {
+            "functions": {
+              "test_historical_purge_does_not_shadow_the_current_head": {
+                "passed": 2
+              },
+              "test_plan_binding": {
+                "passed": 8
+              },
+              "test_unfinalized_projection_never_becomes_visible_by_id": {
+                "passed": 2
+              }
+            },
+            "sha256": "a853443211339350e2213b075455825dccec757f68c0270217448b9f79b9e884"
+          },
+          "tests/sql/test_app_reader_denials.py": {
+            "functions": {
+              "test_app_reader_cannot_select_payload_columns": {
+                "passed": 1
+              }
+            },
+            "sha256": "062b349c8c3bfd21f29aed2b20b9acab63a5ed0ae7ca89111b9f106924ec8c21"
+          }
+        },
+        "junit_sha256": "388c8ed7c8d43366b9028acf4e9de2c38c9339854bdac5f628cc93b035def0a8",
+        "seconds": "16.694",
+        "synthetic": true,
+        "totals": {
+          "passed": 19
+        },
+        "version": 1
+      }
+    ],
+    "league": [
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_gridiron_fixture_results.py": {
+            "functions": {
+              "test_sql_erasure_real_principals": {
+                "passed": 1
+              }
+            },
+            "sha256": "9006f859851b89a2c95c9d9d1d1be0a0746fa08c04a3ce1494754062da10137d"
+          },
+          "tests/integration/test_gridiron_games_sql.py": {
+            "functions": {
+              "test_check_game_result_rejects_corruptions": {
+                "passed": 1
+              },
+              "test_real_demo_digest_and_replay_checks": {
+                "passed": 1
+              }
+            },
+            "sha256": "a5bafb7905615d023d72e48e8d82e6b5670d15b2d3ab7fa094d563509d57ce2a"
+          },
+          "tests/integration/test_gridiron_week_sql.py": {
+            "functions": {
+              "test_weekly_sql_season_revision_and_replay": {
+                "passed": 1
+              }
+            },
+            "sha256": "b3bf49fafb8935ad1d9afd59fffe88ed9a1da88ce46d18a4df9991c48dcc8b9f"
+          },
+          "tests/integration/test_gridiron_weeks_sql.py": {
+            "functions": {
+              "test_week_lease_recovery_sql": {
+                "passed": 1
+              },
+              "test_week_outbox_same_completion_transaction_sql": {
+                "passed": 1
+              },
+              "test_week_state_machine_sql": {
+                "passed": 1
+              }
+            },
+            "sha256": "a41f0f4717fba528e60e48bf7e4f483c27acce1a37b2d55e7e2d1eccacaf7e5f"
+          }
+        },
+        "junit_sha256": "6d532a00f9f252d13358954c0b55c4d29ae9c6d15f73d5fb8c4c6a86755bd091",
+        "seconds": "95.815",
+        "synthetic": true,
+        "totals": {
+          "passed": 7
+        },
+        "version": 1
+      }
+    ],
+    "reads": [
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_gridiron_reads.py": {
+            "functions": {
+              "test_read_grants_sql": {
+                "passed": 1
+              }
+            },
+            "sha256": "d3da677cd3224b7ee6135276dce7d14c1c430325abc2347ce981ba2daccffbcc"
+          }
+        },
+        "junit_sha256": "a7659130ae7b032feaa06a6ea64ddaaa0dea061e082666fc758d5906d404fb33",
+        "seconds": "12.195",
+        "synthetic": true,
+        "totals": {
+          "passed": 1
+        },
+        "version": 1
+      }
+    ],
+    "rehearsal": [
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_performance_obligations.py": {
+            "functions": {
+              "test_obligations_sql": {
+                "passed": 1
+              }
+            },
+            "sha256": "eb63bd2be04cb89c502e2a83c66e32a10be2e1fc8107f65879da6fead6a9f580"
+          },
+          "tests/integration/test_read_model_binding.py": {
+            "functions": {
+              "test_historical_purge_does_not_shadow_the_current_head": {
+                "passed": 2
+              },
+              "test_plan_binding": {
+                "passed": 8
+              },
+              "test_unfinalized_projection_never_becomes_visible_by_id": {
+                "passed": 2
+              }
+            },
+            "sha256": "a853443211339350e2213b075455825dccec757f68c0270217448b9f79b9e884"
+          },
+          "tests/integration/test_web_replica_sql.py": {
+            "functions": {
+              "test_web_replica_sql": {
+                "passed": 1
+              }
+            },
+            "sha256": "d7d350e4d6ed6f8431ea0e8a2caaf4c19a266c3835869c42a98830575290139d"
+          },
+          "tests/sql/test_automatic_relief_v2.py": {
+            "functions": {
+              "test_sql_automatic_relief_and_corrected_attendance": {
+                "passed": 1
+              }
+            },
+            "sha256": "891e142a3ff9466c8406a49cea5fb08f844fd14815ae0492f25e1639f44ae80b"
+          }
+        },
+        "junit_sha256": "30508449d0f11945e0953a406d667f83a3564676931ca94309469d02464d2ad8",
+        "seconds": "76.223",
+        "synthetic": true,
+        "totals": {
+          "passed": 15
+        },
+        "version": 1
+      },
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_addition_proposals.py": {
+            "functions": {
+              "test_dispatched_proposals_sql": {
+                "passed": 1
+              }
+            },
+            "sha256": "8dd4cd389f6fb3c0c15aed91766e66210bb38100dc9b6ee28cb3ec6d78681cd2"
+          },
+          "tests/integration/test_evaluation_sql.py": {
+            "functions": {
+              "test_evaluation_storage_guards": {
+                "passed": 1
+              }
+            },
+            "sha256": "b6c71ea9de90eb1c0450b9225e6f6faeb30daa3cba0aa28b3454b3258f7c9e83"
+          },
+          "tests/integration/test_gridiron_retention_sql.py": {
+            "functions": {
+              "test_scoped_retention_receipts_before_league_setup": {
+                "passed": 1
+              }
+            },
+            "sha256": "27beee0bb70838e97e25a127a3aca938282ef3a879a9ef71668fdabbe5e57e22"
+          },
+          "tests/integration/test_observation_replica.py": {
+            "functions": {
+              "test_observation_producers_agree": {
+                "passed": 3
+              }
+            },
+            "sha256": "8fb63809dc1de0dd109b3dd4dc29cf86e3b8a12af91e784f60bfc945b9e6d743"
+          },
+          "tests/integration/test_recognition_sql.py": {
+            "functions": {
+              "test_recognition_sql_dedupe_and_append_only": {
+                "passed": 1
+              }
+            },
+            "sha256": "29f79b60bb6e47ef450283c927c2a3e10eb7cdff8816d67d723cc87eec5c55d9"
+          }
+        },
+        "junit_sha256": "63785e3e76b256592031728b8f468402a21019503d461a42e2ff7a9823bb8f57",
+        "seconds": "67.571",
+        "synthetic": true,
+        "totals": {
+          "passed": 7
+        },
+        "version": 1
+      },
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_delivery_commitments.py": {
+            "functions": {
+              "test_a50_cohort_exit_and_reentry_keep_history": {
+                "passed": 2
+              },
+              "test_a50_crash_after_event_before_ack_recovers_once": {
+                "passed": 2
+              },
+              "test_a50_replay_and_reject_do_not_count": {
+                "passed": 2
+              },
+              "test_authority_requires_finalization_purpose_bound_policy_and_complete_local_dates": {
+                "passed": 2
+              },
+              "test_events_dedupe_by_version_derived_id": {
+                "passed": 2
+              },
+              "test_historical_finalization_recovery_never_regresses_later_delivery": {
+                "passed": 2
+              },
+              "test_legacy_observations_cannot_authorize_replay_or_state": {
+                "passed": 2
+              },
+              "test_scopes_are_isolated": {
+                "passed": 2
+              },
+              "test_sql_procedure_replay_is_noop": {
+                "passed": 1,
+                "skipped": 1
+              },
+              "test_unknown_before_first_date_keeps_immediate_safety_and_risk": {
+                "passed": 2
+              },
+              "test_version_conflict_rereads_and_rederives": {
+                "passed": 2
+              },
+              "test_version_conflict_stops_after_three_attempts": {
+                "passed": 2
+              }
+            },
+            "sha256": "49867a77947ae8c551d7d4827ee63c9b01eb94d6255f5eb65d096fefeae3fba1"
+          }
+        },
+        "junit_sha256": "6770ab1d2434f06d28e405688b6287075783bbc2d54c335e45ecbf75b9a3d6f4",
+        "seconds": "41.502",
+        "synthetic": true,
+        "totals": {
+          "passed": 23,
+          "skipped": 1
+        },
+        "version": 1
+      },
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_pipeline_evaluate.py": {
+            "functions": {
+              "test_collection_survives_head_advance_and_never_creates_a_grade": {
+                "passed": 2
+              }
+            },
+            "sha256": "f21deabfa38b3e7aa5048c13ef5a440b62c9a292b9110f2eeb82d26448170105"
+          },
+          "tests/integration/test_pipeline_status.py": {
+            "functions": {
+              "test_newer_steps_mark_report_stale_until_next_save": {
+                "passed": 2
+              },
+              "test_sr01_stored_flags_agree": {
+                "passed": 10
+              }
+            },
+            "sha256": "55abad9d1f5c6a4e437442093663dba04e9b0f27f025982b6d9eafc7101eb4df"
+          },
+          "tests/integration/test_workers.py": {
+            "functions": {
+              "test_scoped_worker_selection_and_null_cancellation": {
+                "passed": 2
+              }
+            },
+            "sha256": "acce70405ba69c4af67799bf6c3fd12e3b2f14f7c3ab366f55e003dfe3c1e1ac"
+          }
+        },
+        "junit_sha256": "7443df5cddebad5ba43ccb2bb155029c67bc82ac0d76a5575fa63d1415a6772e",
+        "seconds": "4.991",
+        "synthetic": true,
+        "totals": {
+          "passed": 16
+        },
+        "version": 1
+      },
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_observations_sql.py": {
+            "functions": {
+              "test_eight_landing_feeds_match_fixture_collection": {
+                "passed": 1
+              },
+              "test_observation_storage_guards": {
+                "passed": 1
+              },
+              "test_published_observation_history_sql": {
+                "passed": 1
+              }
+            },
+            "sha256": "37fc427351fb4effd4a433f17089416f03ffaf192b6d0ea33e4c15f965c5063b"
+          }
+        },
+        "junit_sha256": "a4b5e6bfcd3de105e8628c5df19237f17abb59a03890af7f637d827b4ab412a4",
+        "seconds": "75.167",
+        "synthetic": true,
+        "totals": {
+          "passed": 3
+        },
+        "version": 1
+      },
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/integration/test_discovery_sql.py": {
+            "functions": {
+              "test_changed_definition_and_unknown_reserved_names_are_collisions": {
+                "passed": 1
+              },
+              "test_discovery_records_every_outcome": {
+                "passed": 1
+              },
+              "test_schema_drift_names_column": {
+                "passed": 1
+              }
+            },
+            "sha256": "b206d41af6e22f096722a7bdf79251db3ebd78f29af57f0e9af91b65ef25a462"
+          },
+          "tests/integration/test_duration_sql_parity.py": {
+            "functions": {
+              "test_sql_parity_view_matches_exact_statistics": {
+                "passed": 2
+              },
+              "test_voided_latest_episode_leaves_needed_group_unusable": {
+                "passed": 2
+              }
+            },
+            "sha256": "d470692cb32485bae73fd2caa068093de1b8cb3628a7f74f9399f2ecd6303a1c"
+          },
+          "tests/integration/test_economics_admission.py": {
+            "functions": {
+              "test_sql_server_customer_model_rates_exact_readback": {
+                "passed": 1
+              },
+              "test_sql_server_same_model_mean_exact_readback": {
+                "passed": 1
+              },
+              "test_sql_uncertified_empty_contracts_do_not_trigger_prices": {
+                "passed": 1
+              }
+            },
+            "sha256": "feefca16643f4c17129ecb8fb52955b96423fcd0f1fb4ba765c808d4562fc143"
+          },
+          "tests/integration/test_eligibility_projection_sql.py": {
+            "functions": {
+              "test_a249_exact_code_bytes_python_and_sql": {
+                "passed": 2
+              },
+              "test_qualification_projection_round_trip": {
+                "passed": 2
+              }
+            },
+            "sha256": "a88a4b0a30f056cf403763cb0e6983d052d70d1ba700f92ac287a461e439117b"
+          },
+          "tests/integration/test_eligibility_views_sql.py": {
+            "functions": {
+              "test_a246_views_return_only_supersets_sqlserver": {
+                "passed": 1
+              },
+              "test_a64_virtual_holdings_union_forecast_only": {
+                "passed": 1
+              },
+              "test_projection_matches_authority_parity": {
+                "passed": 2
+              }
+            },
+            "sha256": "7a01b8f01e2a892a6e85e55b10e2f2001a742ba77f1589b8c20fd98b4ebd2887"
+          },
+          "tests/integration/test_graph_diagnostics.py": {
+            "functions": {
+              "test_diagnostics_reveal_exact_key_and_generation_defects": {
+                "passed": 1
+              },
+              "test_graph_and_calendar_source_profiles": {
+                "passed": 1
+              },
+              "test_inspection_profile_compares_counts_without_creating_holds": {
+                "passed": 1
+              }
+            },
+            "sha256": "ca7391aa04b6982cafe7360cfd9fb04238681d3e807fb682542644f680307482"
+          },
+          "tests/integration/test_pipeline_source.py": {
+            "functions": {
+              "test_disposable_sql_source_retrieval_pipeline": {
+                "passed": 1
+              }
+            },
+            "sha256": "176658309d029641be73d70421dadcc5c9179b8ab3a8094445b6a8d5d363c25f"
+          },
+          "tests/integration/test_pipeline_sql.py": {
+            "functions": {
+              "test_sql_pipeline_with_each_role": {
+                "passed": 1
+              },
+              "test_terminal_signer_reconciles_committed_head": {
+                "passed": 1
+              }
+            },
+            "sha256": "e45a5e39386bb8c772f16692e4e7e8e054087c41c1afae5d9a786a07f7859d6f"
+          },
+          "tests/integration/test_pipeline_status.py": {
+            "functions": {
+              "test_sql_source_run_status": {
+                "passed": 1
+              }
+            },
+            "sha256": "55abad9d1f5c6a4e437442093663dba04e9b0f27f025982b6d9eafc7101eb4df"
+          },
+          "tests/integration/test_publication_projections_store.py": {
+            "functions": {
+              "test_head_moves_last_and_forward_only": {
+                "passed": 2
+              },
+              "test_missing_details_restored_without_rewriting_history": {
+                "passed": 2
+              },
+              "test_same_count_different_contents_cannot_be_overwritten": {
+                "passed": 2
+              }
+            },
+            "sha256": "c2305b947cdb915cb94cddb963bd7134754c4d565360a0b00af0719976bcefb1"
+          },
+          "tests/integration/test_publication_sql.py": {
+            "functions": {
+              "test_a98_a143_real_role_publications": {
+                "passed": 2
+              }
+            },
+            "sha256": "65f9d43009f4fb6aaa3e322ec57f6c9a663eeeb33fcf056395a605934269efc4"
+          },
+          "tests/integration/test_rate_table_sql.py": {
+            "functions": {
+              "test_activation_scope_version_and_forward_only": {
+                "passed": 2
+              },
+              "test_concurrent_identical_rate_loads": {
+                "passed": 2
+              },
+              "test_coverage_uses_one_revision_and_does_not_mix_models": {
+                "passed": 2
+              },
+              "test_customer_code_boundaries_and_exact_operator_matching": {
+                "passed": 2
+              },
+              "test_customer_code_exact_roundtrip_or_rollback": {
+                "passed": 2
+              },
+              "test_rates_cli_parity_with_generated_seed": {
+                "passed": 2
+              },
+              "test_rates_load_stores_exact_bytes_and_replays": {
+                "passed": 2
+              }
+            },
+            "sha256": "c4ecbbe63ea45e1ed8203f21370288747280c500c6d5f0d44a90bc9adbe21882"
+          },
+          "tests/integration/test_schedule_sql.py": {
+            "functions": {
+              "test_sql_server_scheduling_worker_candidate_and_validations": {
+                "passed": 1
+              }
+            },
+            "sha256": "1135edaf6607dbbf86296c39cd93683a64af89d40b283a90a5f26ee8ceccb465"
+          },
+          "tests/integration/test_snapshot_projection_sql.py": {
+            "functions": {
+              "test_checked_job_precommit_interruption_replays_only_once": {
+                "passed": 2
+              },
+              "test_projection_transaction_and_verify": {
+                "passed": 2
+              },
+              "test_snapshot_deterministic_and_immutable": {
+                "passed": 2
+              }
+            },
+            "sha256": "41d88b8670c1ab5529bcee91e6871c1e445166e988e28b69672e7b655c264c59"
+          },
+          "tests/integration/test_snapshot_sql_chunks.py": {
+            "functions": {
+              "test_chunked_snapshot_and_projections_roll_back_then_replay": {
+                "passed": 3
+              }
+            },
+            "sha256": "e015896f26324dfbc8ee19681143a972ba0773f7a81ae4f9c2e25bc32ea974c9"
+          },
+          "tests/integration/test_source_readers.py": {
+            "functions": {
+              "test_clock_watermark_certifies_empty_before_first_demo_observation": {
+                "passed": 1
+              },
+              "test_landing_snapshot_batch_isolation": {
+                "passed": 1
+              },
+              "test_sql_and_fixture_readers_agree": {
+                "passed": 1
+              },
+              "test_streamed_sql_input_bytes_and_clocks_for_every_external_feed": {
+                "passed": 1
+              },
+              "test_unkeyed_certificates_are_stable_in_reverse_order": {
+                "passed": 1
+              },
+              "test_wip_filter_is_byte_exact": {
+                "passed": 1
+              }
+            },
+            "sha256": "e4eb2aac69cdb95328d460e88636cc99d6b7356e9c09d9086e30c83dceb65e2c"
+          },
+          "tests/integration/test_source_run_sql.py": {
+            "functions": {
+              "test_batch_isolation_during_capture": {
+                "passed": 1
+              },
+              "test_capture_includes_active_rate_table": {
+                "passed": 1
+              },
+              "test_completion_requires_cs_windows_in_run_sql": {
+                "passed": 1
+              },
+              "test_pnet_preload_matches_fresh_sql_readback": {
+                "passed": 1
+              },
+              "test_readback_and_resume_complete_sql": {
+                "passed": 2
+              }
+            },
+            "sha256": "262122b1de007730c89382375545c738a6380a48de62b4dafc74ba665452a154"
+          },
+          "tests/integration/test_team_inference_sql.py": {
+            "functions": {
+              "test_a08_department_fallback_labeled_and_persisted": {
+                "passed": 1
+              },
+              "test_a08_inference_contract_sql_equals_reference": {
+                "passed": 1
+              },
+              "test_a241_inference_is_same_run_and_sealed": {
+                "passed": 1
+              },
+              "test_a241_producer_skipped_without_clock_feed": {
+                "passed": 1
+              },
+              "test_aborted_reader_cannot_run_procedure": {
+                "passed": 1
+              },
+              "test_bad_procedure_readback_never_commits": {
+                "passed": 3
+              },
+              "test_before_first_demo_clock_is_certified_empty": {
+                "passed": 1
+              },
+              "test_lock_wait_never_reopens_a_changed_source_cut": {
+                "passed": 3
+              }
+            },
+            "sha256": "5c28fb5d001484a8f0d96e3a739adc08c2b8997b449b0a04d51fdc221f5ed1ad"
+          },
+          "tests/integration/test_validator_sql.py": {
+            "functions": {
+              "test_readback_receipt_requires_stage_id": {
+                "passed": 1
+              },
+              "test_sql_server_validator_readback_rejects_core_mutations": {
+                "passed": 1
+              }
+            },
+            "sha256": "d2bd75dcdd37475c9c6170a622336c1daaccaa9c8570a63e43630541d73519d8"
+          },
+          "tests/integration/test_work_projections.py": {
+            "functions": {
+              "test_phase_projection_checks": {
+                "passed": 2
+              },
+              "test_projection_rows_match_payload": {
+                "passed": 4
+              },
+              "test_snapshot_projection_matches_payload": {
+                "passed": 4
+              },
+              "test_work_projection_round_trip": {
+                "passed": 2
+              }
+            },
+            "sha256": "2f2b1731222a7a75fbd4461e3e582f1b85ff8148d54f5d0b2373b1f91b4f977e"
+          },
+          "tests/integration/test_workforce_projection_sql.py": {
+            "functions": {
+              "test_workforce_projection_round_trip_sqlserver": {
+                "passed": 4
+              }
+            },
+            "sha256": "bf3dfccd56690b5db1dcb1c52f7753764c6bd2fd893550c8440e55aaa41342e1"
+          }
+        },
+        "junit_sha256": "e11b02210cf72786aa77342d95c822bde9224f8c33e43e564fbc4938054c6084",
+        "seconds": "458.345",
+        "synthetic": true,
+        "totals": {
+          "passed": 99
+        },
+        "version": 1
+      },
+      {
+        "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+        "files": {
+          "tests/sql/test_app_reader_denials.py": {
+            "functions": {
+              "test_app_reader_cannot_select_payload_columns": {
+                "passed": 1
+              }
+            },
+            "sha256": "062b349c8c3bfd21f29aed2b20b9acab63a5ed0ae7ca89111b9f106924ec8c21"
+          },
+          "tests/sql/test_automatic_relief_v2.py": {
+            "functions": {
+              "test_sql_automatic_relief_and_corrected_attendance": {
+                "skipped": 1
+              }
+            },
+            "sha256": "891e142a3ff9466c8406a49cea5fb08f844fd14815ae0492f25e1639f44ae80b"
+          },
+          "tests/sql/test_binary_snapshot.py": {
+            "functions": {
+              "test_exact_blocks_and_transaction": {
+                "passed": 1
+              },
+              "test_projection_unicode_round_trip": {
+                "passed": 2
+              }
+            },
+            "sha256": "7c376b1a40df1748c245fdadabdc4892b2c658dc6891cd67b548b143b0a66593"
+          },
+          "tests/sql/test_discovery_store.py": {
+            "functions": {
+              "test_concurrent_replay_serializes": {
+                "passed": 2
+              },
+              "test_failure_before_commit_leaves_no_header_or_findings": {
+                "passed": 2
+              },
+              "test_reject_inconsistent_sql_receipt": {
+                "passed": 5
+              },
+              "test_reject_invalid_evidence": {
+                "passed": 1
+              },
+              "test_replay_cannot_change_facts": {
+                "passed": 2
+              },
+              "test_round_trip_and_replay": {
+                "passed": 8
+              }
+            },
+            "sha256": "bee2d43745372debd6f9097c83920de964b727946744bb6b5a5c7bf84d863dce"
+          },
+          "tests/sql/test_gridiron_role_boundary.py": {
+            "functions": {
+              "test_canonical_inputs_and_procedure_only_changes": {
+                "passed": 1
+              }
+            },
+            "sha256": "3f7fbc53460961725e8aa884d9f02248b4ce7905ab6aa4333d70e19961d7b758"
+          },
+          "tests/sql/test_gridiron_store.py": {
+            "functions": {
+              "test_gridiron_demo_setup_replay_and_scope": {
+                "passed": 2
+              }
+            },
+            "sha256": "73b016b312ddcfcf4870601b55e20f6ab2853782f07ac8be42cd4ac594ca9fa0"
+          },
+          "tests/sql/test_history_store.py": {
+            "functions": {
+              "test_aggregate_has_no_team_shift_record": {
+                "passed": 2
+              },
+              "test_delivery_replay_and_receipt": {
+                "passed": 2
+              },
+              "test_goal_and_jobs_commit_together_and_keep_original_attribution": {
+                "passed": 2
+              },
+              "test_unscored_shift_without_plan_keeps_unknowns": {
+                "passed": 2
+              }
+            },
+            "sha256": "b767e603f173ea38f66030279a1a436a8585bd26f8cb363e5810b54b3368ec49"
+          },
+          "tests/sql/test_observation_store.py": {
+            "functions": {
+              "test_append_events_preserves_first_knowledge_and_corrections": {
+                "passed": 2
+              },
+              "test_receipts_and_quarantine_move_head_last": {
+                "passed": 2
+              }
+            },
+            "sha256": "c3e279b6ec4ac4ce9611d43a3a373daa5aed5da52a5cbbee449cdcaffeb5ca51"
+          },
+          "tests/sql/test_performance_pages.py": {
+            "functions": {
+              "test_driver_keeps_exact_decimals_and_streams_units_after_totals": {
+                "passed": 1
+              },
+              "test_filters_match_by_group_and_total_every_sibling": {
+                "passed": 1
+              },
+              "test_job_filter_sql_only_allows_known_predicates": {
+                "passed": 1
+              },
+              "test_pages_equal_authorized_current_job_stream": {
+                "passed": 1
+              }
+            },
+            "sha256": "24ab0e7d684a3f8f90941947e6aec2cdf06d1c6f3c977d18fee8c80d456922b7"
+          },
+          "tests/sql/test_pipeline_grants.py": {
+            "functions": {
+              "test_alert_suppressed_between_finalize_and_signer_completion": {
+                "passed": 1
+              },
+              "test_allowed_failures_match_step_registry": {
+                "passed": 1
+              },
+              "test_expired_final_owner_blocks_only_hard_dependents": {
+                "passed": 2
+              },
+              "test_last_worker_crash_is_closed_without_fourth_execution": {
+                "passed": 4
+              },
+              "test_optional_failure_never_masks_a_required_failure": {
+                "passed": 2
+              },
+              "test_optional_failure_preserves_aggregate_success": {
+                "passed": 8
+              },
+              "test_pipeline_role_cannot_insert_snapshot": {
+                "passed": 1
+              },
+              "test_roles_can_only_do_their_steps": {
+                "passed": 1
+              },
+              "test_worker_peek_without_table_grant_and_cancellation_at_finish": {
+                "passed": 1
+              }
+            },
+            "sha256": "a36f9730a8c0cd07baeaa8fe641fc1dbf03c014f765f4159a9d642101b172ca2"
+          },
+          "tests/sql/test_plan_store.py": {
+            "functions": {
+              "test_immutable_snapshot_and_candidate": {
+                "passed": 2
+              },
+              "test_no_forecast_goals_or_published_scenarios": {
+                "passed": 2
+              },
+              "test_publication_freezes_goals_then_projects_then_moves_head": {
+                "passed": 2
+              },
+              "test_scope_aliases_cannot_read_or_publish_and_cas_is_mandatory": {
+                "passed": 2
+              },
+              "test_superseded_plan_cannot_return_on_timestamp_tie": {
+                "passed": 2
+              },
+              "test_travel_with_unknown_origin_roundtrips": {
+                "passed": 2
+              },
+              "test_validation_must_cover_staged_bytes": {
+                "passed": 2
+              }
+            },
+            "sha256": "c91621df1d8c22ee95c0885e24cbcbab3ad423e4cc8f6d46fa484957c87c10fc"
+          },
+          "tests/sql/test_repeat_pages.py": {
+            "functions": {
+              "test_incomplete_obligations_withhold_repeat_diagnosis": {
+                "passed": 1
+              },
+              "test_repeat_candidates_are_identical_to_current_authorized_history": {
+                "passed": 1
+              },
+              "test_repeat_page_reads_only_requested_results": {
+                "passed": 4
+              }
+            },
+            "sha256": "ab8eba86873ea820fac2d7c5d26e63f535d677dcc14b5b86294aaf69810eb6dc"
+          },
+          "tests/sql/test_repository_binding.py": {
+            "functions": {
+              "test_no_ddl_on_import_or_get": {
+                "passed": 1
+              },
+              "test_no_fixture_fallback_on_sql_failure": {
+                "passed": 1
+              },
+              "test_typed_repository_binding": {
+                "passed": 2
+              }
+            },
+            "sha256": "48e1ef0b79b40970d145a88cc75daef253ef78cfe49ced1bffa76945103b32e1"
+          },
+          "tests/sql/test_repository_contract.py": {
+            "functions": {
+              "test_cannot_replace_another_scope_head_via_padded_run": {
+                "passed": 2
+              },
+              "test_concurrent_promotions_have_one_winner": {
+                "passed": 2
+              },
+              "test_dataset_integrity_and_certified_empty": {
+                "passed": 2
+              },
+              "test_fixture_store_never_creates_a_live_source_run": {
+                "passed": 2
+              },
+              "test_head_requires_exact_scope_even_when_database_collation_matches": {
+                "passed": 2
+              },
+              "test_mandatory_failure_rejects_and_retains_prior_head": {
+                "passed": 2
+              },
+              "test_policy_seed_replay_and_revision_collision": {
+                "passed": 2
+              },
+              "test_promotion_checks_scope_version_and_cutoff": {
+                "passed": 2
+              },
+              "test_replay_rejects_changed_cutoff_mode_or_policy": {
+                "passed": 2
+              },
+              "test_repository_contract": {
+                "passed": 2
+              },
+              "test_resume_preserves_first_capture_and_rejects_changed_data_or_gaps": {
+                "passed": 2
+              },
+              "test_sql_write_locks_aliases_under_database_collation": {
+                "passed": 5
+              }
+            },
+            "sha256": "dbc574fc3794b1fe46647c835069aad993d6b6866c2ac377bc6ce718028e71a4"
+          },
+          "tests/sql/test_schema_diff.py": {
+            "functions": {
+              "test_change_and_missing_section_are_visible": {
+                "passed": 15
+              },
+              "test_empty_rollback_order_and_lock_scope": {
+                "passed": 1
+              },
+              "test_error_payload_is_not_returned": {
+                "passed": 1
+              },
+              "test_fail_closed_when_not_all_metadata_can_be_captured": {
+                "passed": 4
+              },
+              "test_permission_failure_is_not_an_empty_schema": {
+                "passed": 2
+              },
+              "test_reference_matches_compiled_migration_and_generated_role_matrix": {
+                "passed": 1
+              },
+              "test_reject_partial_or_malformed_catalog_metadata": {
+                "passed": 1
+              },
+              "test_rollback_never_emits_sql_for_unapproved_identifiers": {
+                "passed": 6
+              },
+              "test_rollback_refuses_before_first_ddl": {
+                "passed": 7
+              },
+              "test_round_trip_stable_independent_of_row_order": {
+                "passed": 1
+              },
+              "test_sanitized_drift_diagnostics_and_injective_keys": {
+                "passed": 1
+              },
+              "test_sql_objects_and_column_grants_match_checked_schema": {
+                "passed": 1
+              }
+            },
+            "sha256": "90bbe9a81b39431f9a40a347674fd169675135487d03c1a8454850a69be5c1a7"
+          },
+          "tests/sql/test_sql_migration.py": {
+            "functions": {
+              "test_counterfeit_reference": {
+                "passed": 1
+              },
+              "test_install_target_guard": {
+                "passed": 9
+              },
+              "test_ledger_checks_every_digest_and_metadata": {
+                "passed": 1
+              },
+              "test_migration_lock_refused": {
+                "passed": 1
+              },
+              "test_reject_unconfirmed_rollback": {
+                "passed": 1
+              }
+            },
+            "sha256": "2bfe6c6136f6ca20e1d61ff0300c128a43c69b0ba2f442b2017b886a3e7a275b"
+          },
+          "tests/sql/test_sql_runtime.py": {
+            "functions": {
+              "test_abort_rolls_back_step_receipt_and_outbox_together": {
+                "passed": 2
+              },
+              "test_pipeline_concurrent_claim_takeover_and_single_event": {
+                "passed": 2
+              },
+              "test_pipeline_retry_limit_hard_needs_and_after_only_ordering": {
+                "passed": 4
+              },
+              "test_runtime_explicit_web_submission_and_empty_heads": {
+                "passed": 2
+              },
+              "test_step_input_sha_is_ordered_output_text": {
+                "passed": 2
+              },
+              "test_worker_lease_takeover_fences_expired_owner": {
+                "passed": 2
+              },
+              "test_worker_scope_replay_cancellation_and_terminal_state": {
+                "passed": 2
+              }
+            },
+            "sha256": "1c2009e749ba6a03563c35fb3f9c25c769695b467e4edcbbccbee1838a1a71ee"
+          }
+        },
+        "junit_sha256": "f5d7be86435e3da997a9792e71cf32a2b5af721dc2a6ea98e8998a7639b6dad4",
+        "seconds": "62.893",
+        "synthetic": true,
+        "totals": {
+          "passed": 185,
+          "skipped": 1
+        },
+        "version": 1
+      }
+    ]
+  },
+  "totals": {
+    "passed": 376,
+    "skipped": 2
+  }
+}

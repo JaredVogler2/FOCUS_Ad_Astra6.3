@@ -9927,6 +9927,13 @@
           "observed": "[Owner clarification A-100](../../evidence/30/shift_refresh/README.md) recorded verbatim. The 900-second target applies to the normal pre-shift cycle through the first verified lead board. Report initial snapshot, exceptional recovery and delivery forecast separately. The new three-way quiet and high-change test takes priority. Prior cold measurements cannot establish this target. [Brief 07](../../evidence/30/final_capture/README.md) remains disabled. The working diff against fa23387 passed 143 opt-in tests and 299 with the original path and new regressions. Two repair histories deliberately used the fallback. The profiler is unverified. The SQL rehearsal on 91c975c matched 56,021 rows in seven tables. Its remaining phases are running. Lint and import checks passed. No production setting changed.",
           "evidence": "evidence/30/shift_refresh/README.md",
           "pass": true
+        },
+        {
+          "case": "Stage 30 SQL regression recheck on 91c975c",
+          "expected": "Reconcile each invoked suite, skips and matching SQL projections. Retain separate reader evidence.",
+          "observed": "[Disposable SQL Server 2022](../../evidence/30/sql_recheck/README.md) completed all four synthetic phases on clean 91c975c with 376 passes, two skipped invocations and 56,021 matching projection rows over seven tables. The skipped fixture procedure has a passing SQL variant. The corrected attendance check passed on a loaded replica. The separate one-aircraft pipeline receipt and alteration checks passed without new timing. Re-extraction was identical. The 125 order and recovery controls passed on clean 99ff371. The new prior and target source generator is in progress in /workspace/shift-study.",
+          "evidence": "evidence/30/sql_recheck/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11957,6 +11964,22 @@
         {
           "cmd": "ruff check . && python tools/check_imports.py",
           "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/sql-proof/focus-app; bash evidence/30/sql_recheck/run.sh /workspace/receipts/sql-proof",
+          "exit": 0
+        },
+        {
+          "cmd": "cd /workspace/sql-proof/focus-app; FOCUS_SQL_BENCHMARK_RECEIPT=\"$PWD/evidence/30/dated/pipeline/1/python.json\" python -m pytest -q --tb=short tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize --junit-xml=/workspace/receipts/sql-proof/window.xml",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.sql_recheck.receipt /workspace/sql-proof/focus-app /workspace/receipts/sql-proof |cmp evidence/30/sql_recheck/receipt.json -",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py evidence/30/verified_refresh evidence/30/resident_cut",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12255,7 +12278,8 @@
         "evidence/30/floor_replay/README.md",
         "evidence/30/partial_activation/README.md",
         "evidence/30/overload/README.md",
-        "evidence/30/shift_refresh/README.md"
+        "evidence/30/shift_refresh/README.md",
+        "evidence/30/sql_recheck/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -12267,7 +12291,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "At repository root use `git worktree add -q --detach /workspace/shift-study HEAD`. In /workspace/shift-study/focus-app run `python -m pytest -q --tb=short tests/unit/test_order_refresh.py tests/unit/test_order_history.py tests/unit/test_order_delta.py evidence/30/verified_refresh evidence/30/resident_cut`. First implement the registered quiet and high-change full, incremental and incremental plus derived reuse comparison in evidence/30/shift_refresh. Exercise full fallback and bad input before timing. Keep production settings and all decisions and checks unchanged. Reserve loopback 16393 for the new comparison after /workspace/sql-proof ends. Time initial construction separately using `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended` on clean 5c10f17 after the three-arm runs, and time exceptional recovery independently. Finish 07 profile and proof matrix after this owner priority, then proceed 08–12 in order. Review `tail -c 280 /workspace/{sql-proof,overload,production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. Continue full default-policy SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent and Stage 31 gated."
+      "resume": "Continue in `/workspace/shift-study/focus-app` on 99ff371 with the uncommitted `evidence/30/shift_refresh/scenario.py`. Run `python -m pytest -q evidence/30/shift_refresh` as tests land. Compare the three registered paths from accepted prior shifts, quiet and high-change, measure recovery separately, then move to primary scale. First use idle loopback 16393 to complete the isolated SQL Gridiron checks from /workspace/sql-proof/focus-app with `for suite in setup evidence; do bash evidence/24/seed.sh --empty -- python -m pytest -q --tb=short -s -p no:cacheprovider tests/integration/test_gridiron_${suite}_sql.py --junit-xml=/workspace/receipts/sql-proof/$suite.xml; done`. Review `tail -c 220 /workspace/{production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. After the owner comparison, run the separate initial build on 5c10f17 with `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Finish 07 profile and proof matrix, then 08–12 in order. Continue full default SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent, production settings and Stage 31 gate unchanged."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

@@ -1,0 +1,20 @@
+{
+  "commit": "91c975c9f094b3dd539c712165f9c64fa499d791",
+  "files": {
+    "tests/bench/test_pipeline_suite.py": {
+      "functions": {
+        "test_window_measured_to_finalize": {
+          "passed": 1
+        }
+      },
+      "sha256": "da3ab211448931fdb27bdec65e26cf9aa265f699d3d53860d05c94635e849544"
+    }
+  },
+  "junit_sha256": "1df10ee097d3c3d2e2ffd500581248495e637cf593e9b3466f6f4e71871d9d88",
+  "seconds": "0.416",
+  "synthetic": true,
+  "totals": {
+    "passed": 1
+  },
+  "version": 1
+}
