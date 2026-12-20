@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Bind resident reuse to an immutable verified cut and two committed leases · 2026-12-20
+
+51 admission and census checks passed. The paired suite passed 121 and failed three pipe-session checks on an obsolete test double. Supplying real fixture services fixed all 39 session checks. The complete 124-check rerun passed along with Ruff and import checks. The frozen binding cannot retain decisions, approvals or credentials. The disposition book and job index no longer permit reassignment after sealing. Keep the resident worker opt-in pending matched SQL and browser results. The 51-aircraft deadline trials used different move counts, so they do not show parity.
+
+Check /workspace/receipts/{verified-refresh,template,released-120000,lab} and /workspace/{verifiedrefresh,template,bounds,worklong,smoke}.log. Continue the source-only template experiment in /workspace/admission with `python -m pytest -q tests/unit/test_template_pair.py tests/unit/test_template_reuse.py`. Run isolated and resident controls on disposable SQL Server. Continue the production suite and briefs 05–12. Preserve all failures. Stage 31 gated.
+
 ## Attach the clean 5,772-test inventory to every catalog case · 2026-12-20
 
 Clean 258fffd returned 5,707 passes, 64 SQL integration skips and one SQL benchmark skip. The dedicated SQL and UI folders were outside this invocation. JUnit produced a policy-property warning. Verified SHA-256 for all 426 files and retained counts by 2,914 distinct module and function pairs. Five receipt and index tests passed. All 182 cases now have a file-level recheck row. Eleven have no passing invocation here. Preserve partial coverage. Started the separate full template suite with the optional solver and the native wheel on clean 9f28503.

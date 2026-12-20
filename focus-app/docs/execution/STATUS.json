@@ -7999,7 +7999,10 @@
         "evidence/30/released_fleet/configured-258fffd.json",
         "evidence/30/released_fleet/sql-258fffd.failure.json",
         "evidence/30/released_fleet/run_primary.sh",
-        "evidence/30/recheck"
+        "evidence/30/recheck",
+        "focus/data/scope.py",
+        "tests/integration/test_resident_binding.py",
+        "evidence/30/resident_cut/README.md"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9664,6 +9667,13 @@
           "observed": "Clean 258fffd returned 5,707 passes, 64 SQL integration skips and one SQL benchmark skip. The dedicated SQL and UI folders were outside this invocation. JUnit produced a policy-property warning. Verified SHA-256 for all 426 files and retained counts by 2,914 distinct module and function pairs. Five receipt and index tests passed. All 182 cases now have a file-level recheck row. Eleven have no passing invocation here. Preserve partial coverage. Started the separate full template suite with the optional solver and the native wheel on clean 9f28503.",
           "evidence": "evidence/30/recheck/CASES.md",
           "pass": true
+        },
+        {
+          "case": "C17 C20 C66 • brief 04 fixture application binding",
+          "expected": "Reauthenticate current scope, source head, seal, compressed bytes, manifests and policy before reuse. Reject stale authority and failed or partial pairs.",
+          "observed": "51 admission and census checks passed. The paired suite passed 121 and failed three pipe-session checks on an obsolete test double. Supplying real fixture services fixed all 39 session checks. The complete 124-check rerun passed along with Ruff and import checks. The frozen binding cannot retain decisions, approvals or credentials. The disposition book and job index no longer permit reassignment after sealing. Keep the resident worker opt-in pending matched SQL and browser results. The 51-aircraft deadline trials used different move counts, so they do not show parity.",
+          "evidence": "evidence/30/resident_cut/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11278,6 +11288,30 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/recheck evidence/30/test_synthetic_index.py",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_scope.py tests/unit/test_readiness.py tests/unit/test_snapshot_builder.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_snapshot_replay.py tests/unit/test_admission_readback.py tests/unit/test_template_reuse.py tests/integration/test_paired_replay.py tests/integration/test_cycle_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_resident_binding.py tests/bench/test_benchmark_session.py",
+          "exit": 1
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/bench/test_benchmark_session.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_snapshot_replay.py tests/unit/test_admission_readback.py tests/unit/test_template_reuse.py tests/integration/test_paired_replay.py tests/integration/test_cycle_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_resident_binding.py tests/bench/test_benchmark_session.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python tools/check_imports.py",
+          "exit": 0
+        },
+        {
+          "cmd": "ruff check .",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11555,7 +11589,8 @@
         "evidence/30/verified_refresh/README.md",
         "evidence/30/released_fleet/configured-258fffd.json",
         "evidence/30/released_fleet/sql-258fffd.failure.json",
-        "evidence/30/recheck/CASES.md"
+        "evidence/30/recheck/CASES.md",
+        "evidence/30/resident_cut/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11567,7 +11602,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Inspect /workspace/{admretry,verifiedrefresh,bounds,template,smoke,worklong}.log and /workspace/receipts before restarting. Current SQL script runs at f9c9a32. Check 04 fixture worker with `python -m pytest -q --tb=short tests/unit/test_snapshot_replay.py tests/unit/test_admission_readback.py tests/unit/test_template_reuse.py tests/integration/test_paired_replay.py tests/integration/test_cycle_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_resident_binding.py tests/bench/test_benchmark_session.py`. Add the versioned direct PNET trial, cold and resident SQL arms. After template runs, use `python -m focus.cli benchmark --suite production --sizes 1,5,10,25,50 --engine both --runtime-limit 10800 --out \"$out/production\"` on clean 9f28503. Continue mapping missing SQL and browser checks. No stage 31 work until prerequisite verification."
+      "resume": "Check /workspace/receipts/{verified-refresh,template,released-120000,lab} and /workspace/{verifiedrefresh,template,bounds,worklong,smoke}.log. Continue the source-only template experiment in /workspace/admission with `python -m pytest -q tests/unit/test_template_pair.py tests/unit/test_template_reuse.py`. Run isolated and resident controls on disposable SQL Server. Continue the production suite and briefs 05–12. Preserve all failures. Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

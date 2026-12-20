@@ -145,6 +145,16 @@ def gap_detail(text: str) -> str:
 class DispositionBook(Mapping[str, str]):
     """One current disposition per transport ID, with sparse insertion-ordered sets of reasons."""
 
+    __slots__ = ("_final", "_reasons", "_sealed", "census")
+
+    def __setattr__(self, name, value):
+        if getattr(self, "_sealed", False):
+            raise AttributeError("ADMISSION_SEALED")
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name):
+        raise AttributeError("ADMISSION_SEALED")
+
     def __init__(self, census: Census):
         self.census = census
         self._final = {ident: job.disposition for ident, job in census.by_id.items()}
@@ -178,6 +188,16 @@ class DispositionBook(Mapping[str, str]):
         return self._sealed
 
     def seal(self):
+        if self._sealed:
+            return
+        # Detach all pre-seal aliases. Keep insertion order, including independent flags.
+        self._final = MappingProxyType(dict(self._final))
+        self._reasons = MappingProxyType(
+            {
+                job: MappingProxyType({kind: tuple(group) for kind, group in groups.items()})
+                for job, groups in self._reasons.items()
+            }
+        )
         self._sealed = True
 
     def _record(self, job, kind, reason):

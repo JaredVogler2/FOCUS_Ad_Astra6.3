@@ -7,7 +7,7 @@ Source-head promotion is a separate step, after committed readback succeeds.
 
 from __future__ import annotations
 
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from collections import Counter
 from collections.abc import Mapping
 from contextlib import contextmanager
@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from hashlib import sha256
 from os import getpid
+from threading import get_ident
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -250,6 +251,11 @@ class _AppReplay:
     compressed_sha: bytes | None = None
     validating: bool = False
     reused: bool = False
+    purpose: str | None = None
+    completed: bool = False
+    binding: _Binding | None = None
+    head: Any = None
+    revisions: tuple | None = None
 
     def matches(self, repo, sources, settings, policies):
         svc = self.services
@@ -284,30 +290,160 @@ class _AppReplay:
             != canonical_bytes(manifest["datasets"])
         ):
             raise SqlError(_REBUILD)
+        cycle = _cycle.get()
+        if cycle is not None and self.purpose in _USES:
+            # Compare the authenticated manifest, not a worker-supplied revision.
+            revision = manifest.get("admission_revision", 1)
+            if (
+                manifest.get("run_id") != seal.run.id
+                or manifest.get("scope_key") != stored.scope
+                or manifest.get("mode") != "FIXTURE"
+                or manifest.get("policy_id") != seal.policy_id
+                or type(manifest.get("schema_version")) is not int
+                or manifest["schema_version"] != 1
+                or type(revision) is not int
+                or not 1 <= revision <= 10
+                or not evidence.code_ref
+            ):
+                raise SqlError(_REBUILD)
+            self.revisions = (manifest["schema_version"], revision, evidence.code_ref, seal.encoding)
+            if self.binding is not None and self.revisions != self.binding.revisions:
+                raise SqlError(_REBUILD)
+            cycle.check_head(self, seal)
         return snapshot
 
 
 _cycle = ContextVar("fixture_app_cycle", default=None)
 
 
+_USES = ("EXECUTABLE", "FORECAST", "DISPATCH")
+
+
+def _authority(services):
+    """Local identities and public revisions only. Never cache a login or secret."""
+    cfg, repos, policies = services.settings, services.repositories, services.policies
+    store = repos.sources.store
+    factory = getattr(store, "factory", None)
+    if (
+        store is not repos.plans.store
+        or cfg.role != "app"
+        or cfg.mode != "fixture"
+        or not cfg.scope_key
+        or (factory is not None and factory.settings is not cfg)
+    ):
+        raise SqlError("ROLE_MISMATCH")
+    return (
+        getpid(),
+        get_ident(),
+        id(services),
+        id(cfg),
+        id(repos),
+        id(repos.sources),
+        id(repos.plans),
+        id(repos.plans.store),
+        id(store),
+        id(factory),
+        id(getattr(factory, "settings", None)),
+        id(getattr(store, "catalog", None)),
+        repos.plans.limit,
+        cfg.mode,
+        cfg.role,
+        cfg.scope_key,
+        tuple(
+            (id(policy), policy.policy_id, policy.revision, policy.semantic_sha, policy.content_sha)
+            for policy in (policies.planning, policies.grading, policies.gridiron)
+        ),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _Binding:
+    """No services, credentials, decisions, purpose-specific indexes or verdicts."""
+
+    authority: tuple
+    seal: _Seal
+    snapshot: Snapshot
+    compressed_sha: bytes
+    head: Any
+    revisions: tuple
+    permitted: tuple[str, ...] = ("DISPATCH", "FORECAST")
+
+
 @dataclass(slots=True)
 class _CycleReplay:
-    """One cut in one synthetic app process. No candidate, verdict or dispatch approval."""
+    """One authorized fixture cut. Verify that the promoted source has not moved."""
 
     services: Any
     pid: int
-    saved: _AppReplay | None = None
+    authority: tuple
+    saved: _Binding | None = None
+    sid: str | None = None
     counts: dict = field(default_factory=lambda: {"rebuilt": 0, "dispatch": 0, "schedule": 0})
 
+    def authorize(self, services):
+        try:
+            if (
+                self.services is not services
+                or self.pid != getpid()
+                or self.authority != _authority(services)
+                or (self.saved is not None and self.saved.authority != self.authority)
+            ):
+                raise SqlError("ROLE_MISMATCH")
+        except BaseException:
+            self.saved = None
+            raise
+
+    def check_head(self, pair, seal):
+        self.authorize(pair.services)
+        head = self.services.repositories.sources.head(self.services.settings.scope_key)
+        if (
+            head is None
+            or head.run_id != seal.run.id
+            or head.cutoff_utc != seal.run.cutoff
+            or (pair.head is not None and head != pair.head)
+            or (pair.binding is not None and pair.binding is not self.saved)
+        ):
+            self.saved = None
+            raise SqlError("SOURCE_HEAD_MOVED")
+        pair.head = head
+
     def bind(self, pair, sid):
-        if self.services is not pair.services or self.pid != getpid():
+        self.authorize(pair.services)
+        if pair.purpose not in _USES:
             raise SqlError("ROLE_MISMATCH")
+        if self.sid is not None and self.sid != sid:
+            self.saved = None
+            raise SqlError(_REBUILD)
+        self.sid = sid
         if self.saved is not None:
+            if pair.purpose not in self.saved.permitted:
+                raise SqlError("ROLE_MISMATCH")
             if self.saved.snapshot.id != sid:
                 raise SqlError(_REBUILD)
+            pair.binding = self.saved
             pair.snapshot = self.saved.snapshot
             pair.compressed_sha = self.saved.compressed_sha
             pair.seal = self.saved.seal
+            pair.head = self.saved.head
+
+    def finish(self, pair):
+        # Pipeline.run_role attests both independently leased steps committed.
+        if not pair.completed or not pair.reused or pair.purpose != "EXECUTABLE":
+            self.saved = None
+            return
+        self.check_head(pair, pair.seal)
+        if (
+            pair.revisions is None
+            or pair.compressed_sha is None
+            or pair.snapshot.id != self.sid
+            or pair.snapshot.scope != self.services.settings.scope_key
+            or pair.seal.policy_id != self.services.policies.planning.policy_id
+        ):
+            raise SqlError(_REBUILD)
+        self.saved = _Binding(
+            self.authority, pair.seal, pair.snapshot, pair.compressed_sha, pair.head, pair.revisions
+        )
+        self.counts["rebuilt"] += 1
 
 
 @contextmanager
@@ -316,11 +452,12 @@ def cycle_replay(services):
     if (
         services.settings.mode != "fixture"
         or services.settings.role != "app"
+        or not services.settings.scope_key
         or _cycle.get() is not None
         or _paired.get() is not None
     ):
         raise SqlError("ROLE_MISMATCH")
-    cycle = _CycleReplay(services, getpid())
+    cycle = _CycleReplay(services, getpid(), _authority(services))
     token = _cycle.set(cycle)
     try:
         yield cycle
@@ -330,22 +467,28 @@ def cycle_replay(services):
 
 
 @contextmanager
-def paired_replay(services):
+def paired_replay(services, *, purpose=None):
     """Confine a verified immutable cut to one schedule and its adjacent validation."""
+    cycle = _cycle.get()
+    if cycle is not None:
+        cycle.authorize(services)
+        if _paired.get() is not None or purpose not in ("EXECUTABLE", "FORECAST"):
+            cycle.saved = None
+            raise SqlError("ROLE_MISMATCH")
     if services.settings.role != "app":
         raise SqlError("ROLE_MISMATCH")
-    state = _AppReplay(services)
+    state = _AppReplay(services, purpose=purpose)
     token = _paired.set(state)
     try:
         yield state
-        # Only a completed pair with a fresh verification can seed the next call.
-        cycle = _cycle.get()
-        if cycle is not None and state.reused and cycle.saved is None:
-            cycle.bind(state, state.snapshot.id)
-            cycle.saved = _AppReplay(services, state.seal, state.snapshot, state.compressed_sha)
-            cycle.counts["rebuilt"] += 1
+        if cycle is not None:
+            cycle.finish(state)
+    except BaseException:
+        if cycle is not None:
+            cycle.saved = None
+        raise
     finally:
-        state.snapshot = state.seal = state.compressed_sha = None
+        state.snapshot = state.seal = state.compressed_sha = state.binding = None
         _paired.reset(token)
 
 
@@ -543,6 +686,16 @@ class Snapshots(Plans):
             if manifest is not None:
                 _verify_fixture(state, sid, manifest)
             fields, raw = state["fields"], self._fixture_raw(state, sid[4:])
+            if pair is not None and _cycle.get() is not None:
+                ref = fixture_gzip.reference("artifact:" + sid, state)
+                digest = (
+                    bytes.fromhex(ref.sha)
+                    if ref
+                    else sha256(b64decode(state["gzip"], validate=True)).digest()
+                )
+                if pair.compressed_sha is not None and pair.compressed_sha != digest:
+                    raise SqlError(_REBUILD)
+                pair.compressed_sha = digest
             scope = state["scope"]
             del state
         else:
@@ -649,6 +802,7 @@ class Snapshots(Plans):
         cycle = _cycle.get()
         if cycle is not None and pair is not None:
             cycle.bind(pair, sid)
+            cycle.check_head(pair, seal)
         bound = self._read_bound(sid, seal, scope_key=scope, pair=pair)
         if bound is None:
             return None
@@ -749,11 +903,26 @@ class _DispatchReplay:
         self.sources = repos.sources
         self.reader = Snapshots(repos.plans.store, max_payload_bytes=repos.plans.limit)
         self.original = self.current = None
+        self.cycle = _cycle.get()
 
     def close(self):
-        self.services = self.original = self.current = None
+        self.services = self.original = self.current = self.cycle = None
 
     def read(self, services, snapshot_id, *, current=False):
+        cycle = _cycle.get()
+        try:
+            if cycle is not self.cycle:
+                raise SqlError("ROLE_MISMATCH")
+            if cycle is not None:
+                cycle.authorize(services)
+            return self._read(services, snapshot_id, current=current)
+        except BaseException:
+            if cycle is not None:
+                cycle.saved = None
+            self.close()
+            raise
+
+    def _read(self, services, snapshot_id, *, current):
         if self.services is not services or self.pid != getpid():
             raise SqlError("ROLE_MISMATCH")
         cfg, policies = services.settings, services.policies
@@ -774,10 +943,15 @@ class _DispatchReplay:
         cycle = _cycle.get()
         borrow = cycle is not None and not current and pair.snapshot is None
         if borrow:
+            pair.purpose = "DISPATCH"
             cycle.bind(pair, snapshot_id)
+            if pair.seal is not None:
+                cycle.check_head(pair, pair.seal)
         bound = self.reader._read_bound(snapshot_id, scope_key=scope, pair=pair)
         if bound is None:
             raise SqlError("SNAPSHOT_NOT_FOUND")
+        if cycle is not None and not current:
+            cycle.check_head(pair, bound[1])
         if pair.snapshot is not None:
             result = pair.recheck(bound, self.sources)
             if borrow:
