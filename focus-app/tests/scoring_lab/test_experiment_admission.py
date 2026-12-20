@@ -166,3 +166,52 @@ def test_immutable_metrics_pipeline_missing_controls_are_not_passes(tmp_path, re
         con.execute("update perf_team_shift set stored_score='99.0' where stored_score is not null")
         con.commit()
     assert main(params) == 2
+
+
+def test_failed_attempt_preserves_only_rejection_evidence(reduced_runs, tmp_path, monkeypatch):
+    from focus.sim import runner
+
+    old, db = reduced_runs
+    (design,) = jobs(load_spec(SPECS / "tiny.yaml"), reduced=True)
+
+    def reject(path, **kwargs):
+        copyfile(db, path)
+        with closing(sqlite3.connect(path)) as con:
+            con.execute("UPDATE plan_run SET stop_reason='DEADLINE' WHERE rowid=1")
+            con.execute("UPDATE plan_validation SET repeatable=0")
+            con.commit()
+        return {**old["measurements"], "repeatable": False}
+
+    monkeypatch.setattr(runner, "simulate", reject)
+    for _ in range(2):
+        with pytest.raises(ValueError, match="UNVALIDATED_SIMULATION"):
+            _execute((design, tmp_path, False))
+    files = list(tmp_path.rglob("rejection-*.json"))
+    assert len(files) == 2
+    for f in files:
+        data = json.loads(f.read_bytes())
+        assert data["admitted"] is False and not data["replay"]
+        assert data["plans"][0]["stop_reason"] == "DEADLINE"
+        assert data["plans"][0]["repeatable"] == 0
+        assert len(data["plans"]) == 6 and data["reason"] == "UNVALIDATED_SIMULATION"
+        assert data["spec_sha"] == design["spec_sha"]
+    assert not list(tmp_path.rglob("*.db"))
+    with pytest.raises(FileNotFoundError, match="LAB_FACTS_UNAVAILABLE"):
+        list(runs(tmp_path))
+
+
+def test_failed_before_creation_is_unknown_and_sanitized(tmp_path, monkeypatch):
+    from focus.sim import runner
+
+    (design,) = jobs(load_spec(SPECS / "tiny.yaml"))
+
+    def fail(*args, **kwargs):
+        raise ValueError("sensitive debug text")
+
+    monkeypatch.setattr(runner, "simulate", fail)
+    with pytest.raises(ValueError, match="sensitive debug text"):
+        _execute((design, tmp_path, False))
+    (f,) = tmp_path.rglob("rejection-*.json")
+    assert "sensitive debug text" not in f.read_text()
+    result = json.loads(f.read_bytes())
+    assert result["plans"] is None and result["reason"] == "LAB_ATTEMPT_FAILED"

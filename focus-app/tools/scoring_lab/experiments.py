@@ -1,12 +1,15 @@
 """Reproducible, cacheable synthetic trials. Independent workers own separate DBs."""
 
 import json
+import sqlite3
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import closing, contextmanager
 from dataclasses import replace
 from hashlib import file_digest, sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
+from uuid import uuid4
 
 import yaml
 
@@ -243,6 +246,73 @@ def jobs(spec, *, reduced=False):
                     yield row
 
 
+def _failed_plans(path):
+    """Read the last committed plan counters before discarding a rejected private DB."""
+    if not path.is_file():
+        return None
+    try:
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA query_only=ON")
+            db.row_factory = sqlite3.Row
+            return [
+                dict(row)
+                for row in db.execute("""
+                SELECT p.rowid AS ordinal, p.purpose, p.mode, p.stop_reason, p.valid,
+                       p.violations, p.required_skips, v.repeatable, p.decision_digest
+                  FROM plan_run p LEFT JOIN plan_validation v USING(plan_id, validation_id)
+                 ORDER BY p.rowid LIMIT 720
+            """)
+            ]
+    except sqlite3.Error:
+        # A failed create or interrupted DB is not evidence of an empty study.
+        return None
+
+
+@contextmanager
+def _attempt(dest, key, row, replay):
+    """Failure reports cannot be loaded as study results. Never log exception text."""
+    with TemporaryDirectory(dir=dest) as temp:
+        path = Path(temp) / "facts.db"
+        started = perf_counter_ns()
+        try:
+            yield path, started
+        except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
+            known = {"UNVALIDATED_SIMULATION", "FACTS_SHA_MISMATCH", "NO_MEASURABLE_TEAM_SHIFTS"}
+            code = str(exc) if str(exc) in known else "LAB_ATTEMPT_FAILED"
+            report = {
+                name: row[name]
+                for name in (
+                    "commit",
+                    "dirty",
+                    "lab_sha",
+                    "source_sha",
+                    "spec_sha",
+                    "experiment",
+                    "reduced_diagnostic",
+                    "run_seed",
+                    "fleet_seed",
+                    "days",
+                    "policy",
+                    "hardware",
+                )
+            }
+            report.update(
+                cache_key=key,
+                admitted=False,
+                reason=code,
+                replay=replay,
+                elapsed_ms=(perf_counter_ns() - started) // 1_000_000,
+                peak_rss_mb=peak_rss_mb(),
+                plans=_failed_plans(path),
+            )
+            try:
+                write(dest / f"rejection-{uuid4().hex}.json", report)
+            except OSError as failure:
+                raise exc from failure
+            raise
+
+
 def _execute(task):
     from focus.sim.runner import simulate
 
@@ -262,9 +332,7 @@ def _execute(task):
             raise ValueError("LAB_CACHE_MISMATCH")
         if not rerun:
             return previous
-    with TemporaryDirectory(dir=dest) as temp:
-        path = Path(temp) / "facts.db"
-        started = perf_counter_ns()
+    with _attempt(dest, key, row, previous is not None) as (path, started):
         options = (
             {"max_moves": 0, "max_repairs": 0, "purposes": ("EXECUTABLE",)}
             if row["reduced_diagnostic"]

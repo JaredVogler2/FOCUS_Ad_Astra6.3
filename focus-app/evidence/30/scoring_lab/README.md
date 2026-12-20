@@ -75,3 +75,7 @@ Synthetic evidence only. The private retrospective and pilot entry points requir
 ## Full-density attempt on 258fffd
 
 [Console receipt](attempt-258fffd.jsonl) from a clean synthetic checkout, 20 December 2026. The axiom run covered 20 variations and matched the control. The full tiny run from the checked-in spec with one worker and `--rerun` exited 2 at the simulation admission gate. No study result was admitted. The original temporary database was automatically discarded, so the specific failed assertion cannot be inferred from the exit code. Smoke was downstream of that command and did not start. Preserve failed proof details on retry. No experiment, replay or policy change follows from this attempt.
+
+### Rejection retention
+
+The lab now writes a new `rejection-*.json` for each failed execution or replay before the temporary database closes. The report contains the design and source hashes, elapsed time, worker peak memory, and committed plan counters including the actual stop and repeatability flag. A missing database or unreadable counter table produces null. Neither exception text nor raw scoring data is copied. A failure never replaces a prior receipt and remains unavailable to the recursive study loader. The normal output still requires all checks. The 33 admission tests passed including deadline, repeated failure and before-creation cases.

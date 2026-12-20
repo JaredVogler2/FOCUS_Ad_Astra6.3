@@ -9584,6 +9584,13 @@
           "observed": "164 targeted unit and fixture checks passed after 19 initial failures on unsupported options. Added disabled scalar, job and count controls, checked lookahead for job mappings, 35-table comparison and two-cut recovery drivers. The direct path remains enabled. No SQL timing or full-scale gain claimed. Pending SQL precommit replay and head continuity, full tiny failure investigation and default 135k controls. Stage 31 gated.",
           "evidence": "evidence/30/checked_jobs/README.md",
           "pass": true
+        },
+        {
+          "case": "A132–A138 study rejection evidence",
+          "expected": "Preserve failed attempts, reject missing or partial validation, never include exception details in a public report",
+          "observed": "33 scoring study admission tests passed, including repeated failure, unreadable or missing DB and no loading rejected runs as facts. Draft PR #1 updated and verified open and draft at 50065a7. Both UI jobs passed at e46a71e. The previous full tiny attempt remains failed. The current release and lab gates remain open.",
+          "evidence": "evidence/30/scoring_lab/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11118,6 +11125,10 @@
         {
           "cmd": "bash -n evidence/30/checked_jobs/run.sh",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/scoring_lab/test_experiment_admission.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11403,7 +11414,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check /workspace/receipts/recovery and /workspace/{controls,primary,units}.log before any rerun. When the current SQL server exits, run `PYTHONHASHSEED=42 bash evidence/30/checked_jobs/run.sh \"$out/jobs\"` from a clean checkout with the native wheel. Keep all failed attempts. Run the primary SQL procedure in evidence/30/pull_to_display/README.md separately. First add lab rejection diagnostics and retry full tiny and smoke in separate outputs. Then brief 03, starting with tools/order_history.py."
+      "resume": "In a fresh worktree run `PYTHONHASHSEED=42 python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out \"$out/lab/retry\"` and separately smoke with two workers. Inspect rejection files, keep policy intact and retain all attempts. Finish the 23,176 recovery and 135k file audit from /workspace/receipts. Start `bash evidence/30/checked_jobs/run.sh \"$out/jobs\"` in /workspace/jobs/focus-app after recovery, then the primary SQL procedure. Continue brief 03."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

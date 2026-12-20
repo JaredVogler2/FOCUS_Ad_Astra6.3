@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Preserve rejected scoring simulations without admitting partial data · 2026-12-20
+
+33 scoring study admission tests passed, including repeated failure, unreadable or missing DB and no loading rejected runs as facts. Draft PR #1 updated and verified open and draft at 50065a7. Both UI jobs passed at e46a71e. The previous full tiny attempt remains failed. The current release and lab gates remain open.
+
+In a fresh worktree run `PYTHONHASHSEED=42 python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out "$out/lab/retry"` and separately smoke with two workers. Inspect rejection files, keep policy intact and retain all attempts. Finish the 23,176 recovery and 135k file audit from /workspace/receipts. Start `bash evidence/30/checked_jobs/run.sh "$out/jobs"` in /workspace/jobs/focus-app after recovery, then the primary SQL procedure. Continue brief 03.
+
 ## Check ordered job bindings and isolate projection readback trials · 2026-12-20
 
 164 targeted unit and fixture checks passed after 19 initial failures on unsupported options. Added disabled scalar, job and count controls, checked lookahead for job mappings, 35-table comparison and two-cut recovery drivers. The direct path remains enabled. No SQL timing or full-scale gain claimed. Pending SQL precommit replay and head continuity, full tiny failure investigation and default 135k controls. Stage 31 gated.
