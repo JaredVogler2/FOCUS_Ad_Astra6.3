@@ -12,13 +12,13 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 [Six SQL Server trials](focus-app/evidence/30/resident_cut/README.md#six-sql-trials-on-december-20) reached both signed-in displays in under ten minutes for 2,897 jobs. All searches stopped at their deadlines and forecast decisions varied. The current worker stays in use.
 
+The [private handoff](starter-kit/kiro/05-govcloud-handoff.md) assigns proposed owners for Oracle and Teradata discovery, shadow replay and each live gate. Generate a blank worksheet for all 54 registered datasets and 521 projected fields without a database connection.
+
 [Synthetic calibration](focus-app/docs/execution/CALIBRATION.md) now checks the shift calendar, linked FINAL validations, and the frozen work behind each team result. The 60/40 demonstration and the 80/20 historical control remain separate. [Matched SQL studies](focus-app/evidence/30/verified_refresh/README.md) agreed on all 46 feed records. Neither order changes nor single-pass capture improved median combined time on that control. Both stay off by default.
 
 [Try the application](#try-it-on-synthetic-data) · [Explore the dashboard](#explore-the-dashboard) · [Technical optimization and performance](#technical-optimization-and-performance) · [Development status](focus-app/docs/execution/PROGRESS.md)
 
 ## Codex and Kiro handoff
-
-The [private handoff](starter-kit/kiro/05-govcloud-handoff.md) assigns proposed owners for Oracle and Teradata discovery, shadow replay and each live gate. Generate a blank worksheet for all 54 registered datasets and 521 projected fields without a database connection.
 
 **Using Kiro Crew in GovCloud?** Start with the [GovCloud setup and copyable prompts](starter-kit/guides/FOCUS-Kiro-GovCloud.md) or the [four-page PDF](starter-kit/guides/FOCUS-Kiro-GovCloud.pdf). The first exercise reviews dashboard speed and usability on synthetic data without database access.
 

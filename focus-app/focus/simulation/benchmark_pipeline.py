@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timedelta
@@ -278,16 +279,24 @@ def display_engineering(report, receipts, observed):
     )
 
 
+def board_identity(scope):
+    """Register the reduced shift pilot separately. The plan never selects the lead."""
+    if re.fullmatch(r"SITE=DEMO;PROGRAM=787:shift-389:lead09:[0-9a-f]{32}:0", scope):
+        return "PROD-09", "lead-prod-09"
+    return BOARD_TEAM, BOARD_PERSONA
+
+
 def validate_board(sample):
     """Reconcile the separate board deadline and the one shared monotonic clock."""
     b = sample["executable_board"]
     report, receipts, timings = sample["report"], sample["receipts"], sample["timings"]
     sign = receipts["sign_accept_executable"]
     counts = b["counts"]
+    team, persona = board_identity(report["scope"])
     _require(
         b["synthetic"] is True
-        and b["persona"] == BOARD_PERSONA
-        and b["team"] == BOARD_TEAM
+        and b["persona"] == persona
+        and b["team"] == team
         and b["shift_id"] == report["window"]["target_shift_id"]
         and b["plan_id"] == report["executable_plan_id"] == sign["plan_id"]
         and b["manifest_sha"] == sign["manifest_sha"]

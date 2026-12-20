@@ -85,8 +85,6 @@ python -m pytest -q tests/ui/test_views.py::test_browser_matrix tests/ui/test_ma
 
 ## 03   IDE for discovery, CLI for internal replay
 
-Use the [private handoff and owner checklist](../kiro/05-govcloud-handoff.md) to generate the blank mapping worksheet and record evidence for each live gate.
-
 Run [shift discovery](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/blob/main/starter-kit/kiro/01-discovery.md) and the [Oracle review](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/blob/main/starter-kit/kiro/04-oracle-technical-review.md) using approved read-only access. Map Oracle and Teradata to the [source contracts](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/blob/main/docs/reference/09_DATA_SOURCES.md). Verify job identity, effective and recorded times, deletions, reopens, holds, QA and a consistent cutoff. Confirm whether 2,000 per day counts releases, starts or completed jobs after QA.
 
 After review, follow [the internal replay instructions](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/blob/main/starter-kit/kiro/02-replay.md). Compare one historical cut to an independent census. Keep publication disabled. If history is missing, record the gap and design a prospective capture.
@@ -117,7 +115,7 @@ Use a small test first, then matched 135,000-job trials under the same settings.
 
 ## 03   Decide what earns a place in FOCUS
 
-- **Pipeline speed** — Start at the earlier of first pull and cutoff. Stop separately at the lead's verified work and the manager's verified fleet. Include publication. Measure navigation separately. Apply 900 seconds only to a normal pre-shift lead cycle. Measure the initial snapshot, exceptional recovery and delivery forecast separately. Check the 10× goal independently for each display.
+- **Pipeline speed** — Start at the earlier of first pull and cutoff. Stop separately at the lead's verified work and the manager's verified fleet. Include publication. Measure navigation separately. Keep the 15-minute lead target and the 10× improvement goal distinct.
 - **Operator experience** — Ask a lead to identify the next eligible job and explain a hold. Ask a manager to find the largest known delivery exposure and identify unknowns. Record task time, errors and incorrect decisions on identical scenarios before and after.
 - **Scheduler changes** — Require zero violations, zero skipped required checks, protected commitments, unchanged coverage, repeatable decisions and no worse exact penalties. Use five or more alternating matched pairs per primary case, compare against noise and require faster medians plus majority wins. Run heavy timings one at a time.
 

@@ -22,6 +22,7 @@ def history(sample):
         receipt = sample["receipts"]["sign_accept_" + purpose.lower()]
         signed[purpose] = {
             "plan_id": receipt["plan_id"],
+            "accepted_at_utc": receipt["accepted_at_utc"],
             "finalized_at_utc": receipt["finalized_at_utc"],
             "acceptance": sample["acceptance"][purpose],
         }
@@ -113,6 +114,22 @@ def _checks(doc):
             s, purpose, config, expected_mode=solved["mode_ran"], expected_version=1 if prior else 2
         )
     checks._check_dated(s, a["datasets"]["etracs_active"], verified_complete=0 if prior else 1)
+    board = s["executable_board"]
+    if not prior:
+        old = doc["base"]["heads"]["FORECAST"]
+        _require(
+            board["prior_forecast"]
+            == {
+                "plan_id": old["plan_id"],
+                "head_version": 1,
+                "accepted_at": old["accepted_at_utc"],
+                "manifest_ok": True,
+            }
+            and board["prior_forecast"]["plan_id"] != s["receipts"]["sign_accept_forecast"]["plan_id"],
+            "PRIOR_HEADER_MISMATCH",
+        )
+    else:
+        _require("prior_forecast" not in board)
     _require(s["frozen"]["units"] == s["receipts"]["sign_accept_executable"]["units"] > 0)
     _require(checks._digest(s["frozen"]["goals_sha"]))
 

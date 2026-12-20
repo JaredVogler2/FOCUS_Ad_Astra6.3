@@ -22,6 +22,10 @@ from ..reuse_sql.refresh import _CHANGED, _checked_rows, _receipts, _write
 from .scenario import CUTOFF, NEXT, PILOT, PRIMARY, Cut
 
 
+def _arm_scope(size):
+    return "shift-389:lead09" if size == PILOT else f"shift-{size}"
+
+
 def _guard(cfg, size):
     target = _target()
     _require_replica(target)
@@ -30,7 +34,7 @@ def _guard(cfg, size):
         and cfg.scenario_id == "manufacturing_demo"
         and type(size) is int
         and size in (PILOT, PRIMARY)
-        and re.fullmatch(rf"SITE=DEMO;PROGRAM=787:shift-{size}:[0-9a-f]{{32}}:0", cfg.scope_key)
+        and re.fullmatch(rf"SITE=DEMO;PROGRAM=787:{_arm_scope(size)}:[0-9a-f]{{32}}:0", cfg.scope_key)
         and re.fullmatch(
             r"docker --host=unix:///var/run/docker.sock exec -i [0-9a-f]{64} /opt/mssql-tools18/bin/sqlcmd",
             os.environ.get("SQLCMD", ""),
@@ -166,7 +170,7 @@ def replica(folder, size):
     cfg = load_settings(
         {"FOCUS_MODE": "fixture", "FOCUS_ROLE": "app", "FOCUS_RUNTIME_DIR": str(folder / "runtime")}
     )
-    cfg = replace(cfg, scope_key=f"{cfg.scope_key}:shift-{size}:{uuid4().hex}:0")
+    cfg = replace(cfg, scope_key=f"{cfg.scope_key}:{_arm_scope(size)}:{uuid4().hex}:0")
     target = _guard(cfg, size)
     policies = load_policy_set(cfg)
     KeyProvider(replace(cfg, role="signer"), policies.planning).get()

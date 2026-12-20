@@ -76,3 +76,28 @@ def test_three_order_populations_and_damaged_stream_recovery():
         assert valid["payload_bytes"] == delta
         assert recovered["payload_bytes"] == full + delta
         assert valid["proof_bytes"] == recovered["proof_bytes"] == 1724
+
+
+def test_initial_snapshot_is_not_a_shift_verdict_and_unstaffed_boards_stay_failed():
+    review = import_module("evidence.30.shift_refresh.verify")
+    prior = review.verify(strict_loads((ROOT.parent / "pilot-2.initial.json").read_bytes()))
+    assert prior["clocks"]["cycle"] == "initial" and prior["clocks"]["lead_900s"] is None
+    assert prior["timeline"]["lead"]["elapsed_us"] == 147518576
+    assert prior["clocks"]["forecast_us"] == 80001000
+    assert prior["clocks"]["forecast_from_start_us"] == 228529000
+    assert prior["timeline"]["manager"]["elapsed_us"] == 239160312
+    assert not prior["search"]["EXECUTABLE"]["repeatable"]
+    failures = strict_loads((ROOT.parent / "pilot-2.failure.json").read_bytes())
+    assert failures["jobs"] == prior["jobs"] == s.PILOT
+    assert failures["commit"] == prior["commit"] and failures["display_verified"] is False
+    assert len(failures["cycles"]) == 8
+    for scenario, reused in (("high", 152), ("quiet", 384)):
+        signatures = set()
+        for arm in ("full", "changes", "reuse", "bad-delta"):
+            entry = failures["cycles"][scenario + "-" + arm]
+            assert entry["error"] == "BOARD_CREW_MISSING" and entry["step"] == "board_dispatch"
+            obs = entry["source"]
+            assert obs["feeds"] == 46 and obs["reused"] + obs["recomputed"] == s.PILOT
+            assert obs["reused"] == (reused if arm == "reuse" else 0)
+            signatures.add((obs["derived_sha"], obs["exchange"]["content_sha"]))
+        assert len(signatures) == 1
