@@ -117,7 +117,7 @@ def summary(meta, db, selected, options):
                     for u in f.units
                     if u.tier == "MUST" and u.origin == "planned"
                 ),
-                "diagnostic": meta["reduced_diagnostic"],
+                "diagnostic": meta["reduced_diagnostic"] or "work_guard_seconds" in meta,
                 "stops": sum(h.defect_stops for h in harms),
                 "escapes": sum(h.defect_escapes for h in harms),
                 "defect_found": meta.get("floor", {}).get("defect_found"),
@@ -431,10 +431,19 @@ def calculate(root, selected, options):
     if table["status"] != "ok":
         raise ValueError("AXIOM_MISMATCH")
     trials = list(runs(root))
+    if len({meta.get("work_guard_seconds") for meta, _ in trials}) != 1:
+        raise ValueError("MIXED_WORK_GUARDS")
     receipts = [
         {
-            k: meta[k]
-            for k in ("cache_key", "facts_sha", "database_sha", "experiment", "reduced_diagnostic")
+            k: meta.get(k)
+            for k in (
+                "cache_key",
+                "facts_sha",
+                "database_sha",
+                "experiment",
+                "reduced_diagnostic",
+                "work_guard_seconds",
+            )
         }
         for meta, _ in trials
     ]

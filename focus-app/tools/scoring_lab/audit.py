@@ -67,6 +67,42 @@ def _behavior(db, reduced):
     }
 
 
+def _check_work_log(log, plans, policy):
+    """A monotonic deadline cannot qualify as completed work, even if the plan was safe."""
+    limit = policy.int("optimizer.max_neighborhood_moves")
+    repairs = policy.int("optimizer.max_repairs")
+    _require(type(log) is list and len(log) == len(plans))
+    for item, plan in zip(log, plans, strict=True):
+        _require(
+            item["purpose"] == plan["purpose"]
+            and item["mode"] == plan["mode"]
+            and item["decision_digest"] == plan["decision_digest"]
+            and item["stop"] == plan["stop_reason"]
+            and item["solver"] == "DISABLED"
+            and item["limit"] == (0 if item["mode"] == "REPAIR" else limit)
+            and item["repair_limit"] == repairs
+            and type(item["moves"]) is int
+            and 0 <= item["moves"] <= limit
+            and type(item["repairs"]) is int
+            and 0 <= item["repairs"] <= repairs
+            and item["validated"] >= 1
+            and 0 <= item["rejected"] <= item["validated"]
+        )
+        if item["mode"] == "REPAIR":
+            _require(item["stop"] == "REPAIR" and item["moves"] == item["repairs"] == 0)
+        else:
+            _require(
+                item["mode"] == "FULL_SOLVE"
+                and (
+                    item["stop"] == "NO_IMPROVING_MOVE"
+                    or item["stop"] == "MOVE_LIMIT"
+                    and item["moves"] == limit
+                )
+                and [s[1] for s in item["stages"] if s[0] == "neighborhoods"] == [item["moves"]]
+                and [s[1] for s in item["stages"] if s[0] == "delay_repair"] == [item["repairs"]]
+            )
+
+
 def audit_run(path, row, summary):
     """Reconcile the solver receipt against every shift, plan and grade in the run."""
     row, summary = plain(row), plain(summary)
@@ -90,6 +126,20 @@ def audit_run(path, row, summary):
         "max_moves": 0 if reduced else None,
         "max_repairs": 0 if reduced else None,
     }
+    if "work_guard_seconds" in row:
+        from tools.scoring_lab.facts import control_policies
+
+        policy = control_policies().planning
+        guard = row["work_guard_seconds"]
+        _require(
+            not reduced
+            and type(guard) is int
+            and max(policy.map("optimizer.budget_seconds_by_purpose").values()) <= guard < 2**31
+            and not policy.bool("solver.enabled")
+        )
+        profile["budget_seconds"] = guard
+    else:
+        _require("fixed_work" not in summary)
     _require(summary.get("synthetic") is True and summary.get("repeatable") is True)
     _require(
         all(
@@ -152,6 +202,8 @@ def audit_run(path, row, summary):
             == [(shift["shift_id"], purpose) for shift in shifts for purpose in purposes]
         )
         _require(summary["decision_digests"] == [p["decision_digest"] for p in plans])
+        if "work_guard_seconds" in row:
+            _check_work_log(summary.get("fixed_work"), plans, policy)
         previous = {}
         for p in plans:
             _require(

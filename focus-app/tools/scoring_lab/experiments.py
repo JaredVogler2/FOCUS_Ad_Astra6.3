@@ -99,6 +99,11 @@ def _proof(row):
         "database_sha": row["database_sha"],
         "decision_digests": row["measurements"]["decision_digests"],
         "run_id": row["measurements"]["run_id"],
+        **(
+            {"work_sha": digest(row["measurements"]["fixed_work"])}
+            if "work_guard_seconds" in row
+            else {}
+        ),
     }
 
 
@@ -195,13 +200,24 @@ def load_spec(path):
     return _validate_spec(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
 
 
-def jobs(spec, *, reduced=False):
+def jobs(spec, *, reduced=False, work_guard_seconds=None):
     from focus.sim.runner import teams
 
     _validate_spec(spec)
     policies = control_policies()
     require_baseline(policies.grading)
     context = provenance()
+    if work_guard_seconds is not None:
+        if (
+            reduced
+            or type(work_guard_seconds) is not int
+            or not 1 <= work_guard_seconds < 2**31
+            or work_guard_seconds
+            < max(policies.planning.map("optimizer.budget_seconds_by_purpose").values())
+            or policies.planning.bool("solver.enabled")
+        ):
+            raise ValueError("INVALID_WORK_GUARD")
+        context["work_guard_seconds"] = work_guard_seconds
     lab_root = Path(__file__).parent
     context["lab_sha"] = digest(
         {p.name: sha256(p.read_bytes()).hexdigest() for p in sorted(lab_root.glob("*.py"))}
@@ -302,6 +318,7 @@ def _attempt(dest, key, row, replay):
                 admitted=False,
                 reason=code,
                 replay=replay,
+                work_guard_seconds=row.get("work_guard_seconds"),
                 elapsed_ms=(perf_counter_ns() - started) // 1_000_000,
                 peak_rss_mb=peak_rss_mb(),
                 plans=_failed_plans(path),
@@ -338,6 +355,8 @@ def _execute(task):
             if row["reduced_diagnostic"]
             else {}
         )
+        if "work_guard_seconds" in row:
+            options["work_guard_seconds"] = row["work_guard_seconds"]
         summary = simulate(
             path,
             days=row["days"],
@@ -383,12 +402,15 @@ def _execute(task):
     return result
 
 
-def simulate(spec, root, workers=1, *, reduced=False, rerun=False):
+def simulate(spec, root, workers=1, *, reduced=False, rerun=False, work_guard_seconds=None):
     if reduced and spec["id"] not in ("tiny", "smoke"):
         raise ValueError("REDUCED_DIAGNOSTIC_ONLY")
     if type(workers) is not int or not 1 <= workers <= 32:
         raise ValueError("INVALID_WORKER_COUNT")
-    tasks = [(r, Path(root), rerun) for r in jobs(spec, reduced=reduced)]
+    tasks = [
+        (r, Path(root), rerun)
+        for r in jobs(spec, reduced=reduced, work_guard_seconds=work_guard_seconds)
+    ]
     if workers == 1:
         return list(map(_execute, tasks))
     with ProcessPoolExecutor(max_workers=workers) as pool:

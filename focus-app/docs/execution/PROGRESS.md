@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Separate fixed-work scoring replay from deadline controls · 2026-12-20
+
+Clean default full tiny failed admission after 761.347 seconds, 718 MiB peak. Four full solves stopped on deadlines and eight repairs completed. Zero violations and zero required skips across 12 plans. The new offline guard retains 400 moves, 20 repairs, the monotonic safety stop and the incumbent. The initial audit expected a nonzero repair neighborhood in error. Corrected and verified 53 tests, including two 400-move solves on a small cut. Six real SQL projection and fixture tests passed at 50065a7. Source recovery, full smoke and 135k remain open.
+
+Check /workspace/{jobs,primary,smoke,units,worklong}.log and /workspace/receipts first. From a new clean worktree execute the two full tiny commands in evidence/30/scoring_lab/README.md using guard 36000 and separate hash seeds. Keep them diagnostic. Audit /workspace/receipts/jobs/{compare,recovery}.json. Run primary SQL with --observe-board per evidence/30/pull_to_display/README.md once Docker is free. Transfer the tested SQL capture changes from /workspace/input, verify the 45 feeds on disposable SQL, continue 03 then 04. Keep Stage 31 gated.
+
 ## Verify interrupted signing against fresh control decisions · 2026-12-20
 
 Fresh and interrupted signer controls on clean a50a079 have the same two decision hashes and match the independent reference. Recovery took 374.214294 seconds to the lead and 645.077187 to management. Same-key replay took a further 13.571 seconds. All 18 timeline checks passed. The SQL clock discrepancy and restricted work limits make the results diagnostic. The lab retry shows both initial solves stopped on DEADLINE. Subsequent repairs are repeatable so far. Stage 31 gated.

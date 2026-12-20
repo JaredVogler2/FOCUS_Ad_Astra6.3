@@ -78,6 +78,7 @@ def simulate(
     disruptions: dict[str, str] | None = None,
     grading_policy_id: str | None = None,
     released_jobs: int | None = None,
+    work_guard_seconds: int | None = None,
 ):
     """One deterministic synthetic population, one private SQLite output."""
     traits = traits or {}
@@ -99,6 +100,16 @@ def simulate(
     ):
         raise ValueError("INVALID_SIMULATION_DESIGN")
     options = {"max_moves": max_moves, "max_repairs": max_repairs}
+    # Offline work-bound study only. Do not reduce either configured work limit.
+    if work_guard_seconds is not None:
+        if (
+            type(work_guard_seconds) is not int
+            or not 1 <= work_guard_seconds < 2**31
+            or max_moves is not None
+            or max_repairs is not None
+        ):
+            raise ValueError("INVALID_WORK_GUARD")
+        options["budget_seconds"] = work_guard_seconds
     profile = dict(
         fleet=_fleet_profile(fleet), floor=asdict(floor), traits_enabled=bool(traits), **options
     )
@@ -116,6 +127,15 @@ def simulate(
             clock=FixedClock(fixture.cutoff),
         )
         policy = services.policies.planning
+        work_log = None
+        if work_guard_seconds is not None:
+            limits = policy.map("optimizer.budget_seconds_by_purpose")
+            if any(
+                work_guard_seconds < limits.get(k, policy.int("optimizer.budget_seconds"))
+                for k in purposes
+            ):
+                raise ValueError("INVALID_WORK_GUARD")
+            work_log = []
         grading = services.policies.grading
         zone = site_timezone(policy)
         identity = _identity(
@@ -224,7 +244,17 @@ def simulate(
                 )
             execution = None
             for purpose in purposes:
-                output = schedule(con, services, snapshot, fixture, shift, purpose, planning, options)
+                output = schedule(
+                    con,
+                    services,
+                    snapshot,
+                    fixture,
+                    shift,
+                    purpose,
+                    planning,
+                    options,
+                    work_log=work_log,
+                )
                 if purpose == "EXECUTABLE" and output:
                     execution = output
                     history.append(execution.history)
@@ -325,6 +355,8 @@ def simulate(
                 r[0] for r in con.execute("SELECT decision_digest FROM plan_run ORDER BY rowid")
             ],
         }
+        if work_log is not None:
+            receipt["fixed_work"] = work_log
         if release_window:
             receipt["release_window"] = release_window
         if released_jobs is not None:

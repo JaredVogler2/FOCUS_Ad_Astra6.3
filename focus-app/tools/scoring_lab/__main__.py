@@ -42,6 +42,11 @@ def _parse(argv):
             cmd.add_argument("--spec", required=True, type=Path)
             cmd.add_argument("--workers", type=int, default=1)
             cmd.add_argument("--rerun", action="store_true")
+            cmd.add_argument(
+                "--work-guard-seconds",
+                type=int,
+                help="Offline trial only. Retain configured moves and repairs with a longer monotonic safety stop.",
+            )
             cmd.add_argument("--reduced-diagnostic", action="store_true")
             cmd.add_argument("--out", type=Path, default=Path("runtime/scoring_lab"))
             continue
@@ -81,6 +86,7 @@ def _command(args):
             args.workers,
             reduced=args.reduced_diagnostic,
             rerun=args.rerun,
+            work_guard_seconds=args.work_guard_seconds,
         )
         return {
             "runs": len(rows),
@@ -89,6 +95,7 @@ def _command(args):
             "validated_plans": sum(r["audit"]["plans"] for r in rows),
             "facts_sha": [r["facts_sha"] for r in rows],
             "reduced_diagnostic": args.reduced_diagnostic,
+            "work_guard_seconds": args.work_guard_seconds,
         }
     if op == "decide":
         raw = json.loads((args.metrics / "metrics.json").read_bytes())

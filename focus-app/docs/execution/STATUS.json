@@ -7985,7 +7985,10 @@
         "evidence/30/checked_jobs",
         "tools/order_refresh.py",
         "tests/unit/test_order_refresh.py",
-        "evidence/30/verified_refresh"
+        "evidence/30/verified_refresh",
+        "tests/scoring_lab/test_work_guard.py",
+        "tests/scoring_lab/full_work.py",
+        "evidence/30/scoring_lab/tiny-7b5823b.rejection.json"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9608,6 +9611,13 @@
           "observed": "Fresh and interrupted signer controls on clean a50a079 have the same two decision hashes and match the independent reference. Recovery took 374.214294 seconds to the lead and 645.077187 to management. Same-key replay took a further 13.571 seconds. All 18 timeline checks passed. The SQL clock discrepancy and restricted work limits make the results diagnostic. The lab retry shows both initial solves stopped on DEADLINE. Subsequent repairs are repeatable so far. Stage 31 gated.",
           "evidence": "evidence/30/pull_to_display/README.md",
           "pass": true
+        },
+        {
+          "case": "Full tiny at 7b5823b and offline work log",
+          "expected": "Reject wall stops and preserve complete work bounds, mode and replay proof",
+          "observed": "Clean default full tiny failed admission after 761.347 seconds, 718 MiB peak. Four full solves stopped on deadlines and eight repairs completed. Zero violations and zero required skips across 12 plans. The new offline guard retains 400 moves, 20 repairs, the monotonic safety stop and the incumbent. The initial audit expected a nonzero repair neighborhood in error. Corrected and verified 53 tests, including two 400-move solves on a small cut. Six real SQL projection and fixture tests passed at 50065a7. Source recovery, full smoke and 135k remain open.",
+          "evidence": "evidence/30/scoring_lab/README.md",
+          "pass": false
         }
       ],
       "commands": [
@@ -11158,6 +11168,14 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/pull_to_display",
           "exit": 0
+        },
+        {
+          "cmd": "python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --rerun --out \"$out/lab/retry\"",
+          "exit": 2
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/scoring_lab/test_work_guard.py tests/scoring_lab/full_work.py tests/scoring_lab/test_experiment_admission.py tests/integration/test_scoring_tools.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11444,7 +11462,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Check /workspace/jobs.log and /workspace/receipts/{jobs,lab/retry,primary-file} for completion first. Audit the two-cut SQL receipts and run primary SQL per evidence/30/pull_to_display/README.md. Preserve lab deadlines, add a distinct full work trial with a longer offline guard and the original 400 moves and 20 repairs. Continue brief 03 on /workspace/input with journal and clock parity. Rerun `python -m pytest -q evidence/30/pull_to_display`."
+      "resume": "Check /workspace/{jobs,primary,smoke,units,worklong}.log and /workspace/receipts first. From a new clean worktree execute the two full tiny commands in evidence/30/scoring_lab/README.md using guard 36000 and separate hash seeds. Keep them diagnostic. Audit /workspace/receipts/jobs/{compare,recovery}.json. Run primary SQL with --observe-board per evidence/30/pull_to_display/README.md once Docker is free. Transfer the tested SQL capture changes from /workspace/input, verify the 45 feeds on disposable SQL, continue 03 then 04. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

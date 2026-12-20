@@ -79,3 +79,17 @@ Synthetic evidence only. The private retrospective and pilot entry points requir
 ### Rejection retention
 
 The lab now writes a new `rejection-*.json` for each failed execution or replay before the temporary database closes. The report contains the design and source hashes, elapsed time, worker peak memory, and committed plan counters including the actual stop and repeatability flag. A missing database or unreadable counter table produces null. Neither exception text nor raw scoring data is copied. A failure never replaces a prior receipt and remains unavailable to the recursive study loader. The normal output still requires all checks. The 33 admission tests passed including deadline, repeated failure and before-creation cases.
+
+## Default deadline and separate fixed-work trial
+
+[Clean 7b5823b rejection](tiny-7b5823b.rejection.json), full 3-aircraft, two-day profile. All twelve plans recorded independent final checks with zero violations and zero required skips. All four full solves ended on their 30-second deadline. All eight repairs ended in repair mode. The run took 761.347 seconds with a worker peak of 718 MiB. No cache entry, repeatability pass or score comparison was accepted.
+
+For a separate **offline** replay use the additional monotonic guard below. The configured move and repair bounds, grading control, purpose split, planning mode and disabled optional solver stay in place. Each full solve must complete the configured 400 moves or exhaust applicable proposals, with up to 20 delay repairs. A repair has no neighborhood. Every selected plan must still have independent FINAL validation. A deadline remains a failed experiment. The guard is recorded in the simulator profile and cache key. Replay checks the work trace alongside decisions, facts, database bytes and the audit. Mixing guard settings is rejected. Metrics keep the override diagnostic and cannot clear SG2–SG6. Omit the override for the ordinary control.
+
+```sh
+python -m pytest -q tests/scoring_lab/test_work_guard.py tests/scoring_lab/full_work.py tests/scoring_lab/test_experiment_admission.py tests/integration/test_scoring_tools.py
+PYTHONHASHSEED=1 python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --work-guard-seconds 36000 --out "$out/long"
+PYTHONHASHSEED=2136 python -m tools.scoring_lab simulate --spec tools/scoring_lab/specs/tiny.yaml --workers 1 --work-guard-seconds 36000 --rerun --out "$out/long"
+```
+
+53 tests passed including a small mechanical check. Initial testing exposed the distinction between a zero neighborhood in repair mode and the configured full solve. The corrected test exercised two 400-move solves, each with 402 validations, plus four repairs. It makes no claims about the registered study outcomes.
