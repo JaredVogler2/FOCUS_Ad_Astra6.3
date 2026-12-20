@@ -8037,7 +8037,10 @@
         "evidence/30/ci_recovery/recheck-1580252.json",
         "evidence/30/sql_recheck",
         "evidence/30/scale_recheck",
-        "evidence/30/partial_activation"
+        "evidence/30/partial_activation",
+        "evidence/30/released_fleet",
+        "evidence/30/verified_refresh/scope.py",
+        "evidence/30/verified_refresh/test_scope.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9904,6 +9907,13 @@
           "expected": "Each job, commitment, held successor, conditional disposition and unknown cost remains explicit. Reject incomplete FINAL or execution outside the authorized plan.",
           "observed": "[Three shifts with each roster](../../evidence/30/overload/README.md#observed-capacity-stress) on 6708ede yielded 12 validated plans, four expired full solves and eight repairs. First-cut deferrals were 2,008 versus 4,871. Reopened both databases read-only and reconciled all 32,592 commitment outcomes and 396 floor results. All 600 delivery observations retained unknowns. One new reference job on shift three prevents treating the later cuts as identical demand. Four receipt tests passed. Neither arm is a speed or quality baseline. On clean fa23387 all 132 control tests for brief 07 passed in /workspace/publication.",
           "evidence": "evidence/30/overload/README.md",
+          "pass": true
+        },
+        {
+          "case": "Primary clock boundaries, observer isolation and production 10 native",
+          "expected": "Default search, signed lead and management checks on one timeline, explicit partial frames and unchanged exact decisions on the production pair.",
+          "observed": "The [primary observer](../../evidence/30/released_fleet/README.md#extended-sql-observation-design) retains the 900-second and shift gates with a 14,400-second diagnostic guard. It records 46 post-write feed digests and provisional frames. The first preflight found a missing max_repairs argument. The corrected configuration inherits policy. 66 targeted tests and lint passed. [Native production 10](../../evidence/30/scale_recheck/README.md#production-shape) finished in 1,146.746 seconds on 9f28503 and agreed with Python for both purposes on all 75,000 jobs, including 54,000 open. DEADLINE and zero moves in both. No speed estimate. The 91c975c SQL rehearsal is in progress, with the SQL-only procedure and loaded-source checks requiring separate result reconciliation. More pre-fix GitHub runs on 6b3e888 and c164148 reproduced only the settings failure. Monitor the corrected SHAs.",
+          "evidence": "evidence/30/released_fleet/README.md",
           "pass": true
         }
       ],
@@ -11911,6 +11921,18 @@
         {
           "cmd": "python -m pytest -q --tb=short tests/unit/test_candidate_seal.py tests/unit/test_plan_batches.py tests/unit/test_validation_coverage.py tests/integration/test_candidate_decode.py tests/integration/test_plan_wire.py tests/integration/test_pipeline_schedule.py tests/integration/test_validation_artifact.py",
           "exit": 0
+        },
+        {
+          "cmd": "bash -n evidence/30/released_fleet/run_extended.sh && ruff check .",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/released_fleet evidence/30/verified_refresh evidence/30/pull_to_display (missing max_repairs in diagnostic config)",
+          "exit": 1
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/released_fleet evidence/30/verified_refresh evidence/30/pull_to_display evidence/30/scale_recheck",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -12220,7 +12242,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Prepare the primary extended observation using the same tools.benchmark_cycle.execute on a disposable restored SQL Server, unchanged budgets and a longer outer guard. Retain partial timings on failure. Checkpoint before running and wait until the SQL recheck releases port 16393. In /workspace/publication/focus-app inspect `sed -n '472,495p' focus/codec.py` and test deep immutability before reusing FINAL bytes under brief 07. Control command `python -m pytest -q --tb=short tests/unit/test_candidate_seal.py tests/unit/test_plan_batches.py tests/unit/test_validation_coverage.py tests/integration/test_candidate_decode.py tests/integration/test_plan_wire.py tests/integration/test_pipeline_schedule.py tests/integration/test_validation_artifact.py`. Continue 08–12 in order. Review `tail -c 280 /workspace/{sql-proof,overload,production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. Continue full default-policy SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent and Stage 31 gated."
+      "resume": "Run `git worktree add -q --detach /workspace/primary-extended HEAD`. As soon as the SQL rehearsal releases port 16393 and resources allow, use the locked environment and run `cd /workspace/primary-extended/focus-app;bash evidence/30/released_fleet/run_extended.sh /workspace/receipts/primary-extended`. Inspect cold/progress.json, keep all private logs outside Git and verify raw.json with evidence.30.released_fleet.extended.verify. In /workspace/publication at fa23387, inspect live synthetic candidate field types, reject opaque mutability, and build a private opt-in 07 capture with a capped sink, whole-batch and durable readback checks. Preserve the off path and recheck rejection, repair, cancellation, corrupted bytes, scope, retries and parity. Continue 08–12 in order. Review `tail -c 280 /workspace/{sql-proof,overload,production,readiness,worklong,bmatrix}.log`, `head -3 /sys/fs/cgroup/memory.stat`, `df -h /workspace` and `gh pr checks 1`. Keep the single DEC-34 writer on 995cec8, retain all failures and follow SEARCH_BUDGET.md#resuming-the-serial-study after exit. Continue full default-policy SQL through both screens, multi-shift recovery, scoring, algorithm and role checks, behavioral traceability and Kiro mapping. Keep the incumbent and Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

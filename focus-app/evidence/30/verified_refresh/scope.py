@@ -6,7 +6,9 @@ from unittest.mock import patch
 
 from tools import benchmark_replica as replica
 
-_SCOPE = re.compile(r"(SITE=DEMO;PROGRAM=787:dated(?:-722-demo)?-(?:1|50)-2601027:)[0-9a-f]{32}:0")
+_SCOPE = re.compile(
+    r"(SITE=DEMO;PROGRAM=787:(?:dated(?:-722-demo)?-(?:1|50)|released-135000-50)-2601027:)[0-9a-f]{32}:0"
+)
 
 
 @contextmanager

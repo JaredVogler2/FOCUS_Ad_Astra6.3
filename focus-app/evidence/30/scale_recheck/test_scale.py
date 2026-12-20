@@ -126,8 +126,9 @@ def test_production_pair_preserves_pricing_gaps_and_deadlines(
     assert pair[0] == pair[1]
 
 
-def test_production_ten_preserves_both_undated_roots():
-    key = "production/10/python.json"
+@pytest.mark.parametrize("engine", ["python", "native"])
+def test_production_ten_preserves_both_undated_roots(engine):
+    key = f"production/10/{engine}.json"
     doc = read_receipt(ROOT / key)
     assert doc["commit"].startswith("9f28503") and doc["suite"] == "production"
     assert doc["fleet_counts"]["open_jobs"] == 54000
@@ -146,3 +147,18 @@ def test_production_ten_preserves_both_undated_roots():
         "PART_RELEASE_UNKNOWN": 2,
         "PREDECESSOR_NOT_SCHEDULABLE": 3122,
     }
+
+    ref = read_receipt(ROOT / "production/10/python.json")
+    assert doc["snapshot_id"] == ref["snapshot_id"]
+    assert doc["engine"]["used"] == doc["engine"]["requested"] == engine
+    assert doc["peak_rss_mb"]["scheduler"] < 8192
+    for label in PURPOSES:
+        for field in (
+            "decision_digest",
+            "checks",
+            "coverage",
+            "deliveries",
+            "objective",
+            "disposition_counts",
+        ):
+            assert doc["purposes"][label][field] == ref["purposes"][label][field]

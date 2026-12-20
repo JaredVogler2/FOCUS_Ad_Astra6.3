@@ -12,7 +12,7 @@ from tools import benchmark_replica as replica
 fixed_scope = import_module("evidence.30.verified_refresh.scope").fixed_scope
 
 
-@pytest.mark.parametrize("tag", ["dated-1", "dated-722-demo-50"])
+@pytest.mark.parametrize("tag", ["dated-1", "dated-722-demo-50", "released-135000-50"])
 def test_equal_scope_with_independent_sql_accounts_and_unmodified_sample_suffixes(tag):
     cfg = load_settings({"FOCUS_MODE": "fixture", "FOCUS_ROLE": "app"})
     expected = []
