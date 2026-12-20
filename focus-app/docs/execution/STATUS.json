@@ -7976,7 +7976,8 @@
         "../starter-kit/guides/FOCUS-Kiro-Codex.pdf",
         "../starter-kit/guides/FOCUS-Kiro-GovCloud.md",
         "../starter-kit/guides/FOCUS-Kiro-GovCloud.pdf",
-        "tests/ui/test_layout_parity.py"
+        "tests/ui/test_layout_parity.py",
+        "evidence/30/pull_to_display"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9550,6 +9551,13 @@
           "observed": "Draft PR #1 and the clean remote branch agreed at 2f87078. GitHub UI job 155905896592 failed, its paired job passed and the failing log download was denied. The parity readers could capture different loading states. Chromium passed 20 checks including the four-width matrix, delayed rows, stale data, denial and retry. Three delayed or cancelled reads passed separately. No scoring or scheduling changes.",
           "evidence": "evidence/30/REPORT.md",
           "pass": true
+        },
+        {
+          "case": "A81-DISPLAY-01",
+          "expected": "Bind independent proofs and a complete rendered fleet to the earlier pull or cutoff. Reproduce archived clocks and retain failed samples.",
+          "observed": "Brief 01 partial. Clean a50a079, disposable SQL Server 2022, 11,588 jobs and 50 lines. The lead saw 44 checked actions in 229.424616 s and management saw the fleet in 366.665733 s. All eight proofs passed. Zero extra moves, seeded replica and separate SQL clock make this diagnostic only. The offline reader reproduced the 23,176-job archive and recovery, and rejects missing or altered observations. The combined run passed 150 with two SQL skips. The archived A81 receipt test passed separately and 16 importer tests passed. The README note moved outside the common main-branch insertion.",
+          "evidence": "evidence/30/pull_to_display/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11044,6 +11052,22 @@
         {
           "cmd": "python -m pytest -q tests/ui/test_layout_parity.py::test_delayed_rows_match_after_both_summaries tests/ui/test_pooled.py::test_summary_precedes_slow_jobs_and_keeps_filter_edits tests/ui/test_pooled.py::test_changed_period_cancels_old_job_page",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q -rs tests/unit/test_benchmark_observer.py tests/integration/test_pipeline_status.py tests/bench/test_pipeline_released.py tests/bench/test_pipeline_suite.py evidence/30/board_time evidence/30/double_sql evidence/30/board_next evidence/30/recovery_next evidence/30/pull_to_display",
+          "exit": 0
+        },
+        {
+          "cmd": "FOCUS_SQL_BENCHMARK_RECEIPT=evidence/30/board_next/control/native.json python -m pytest -q tests/bench/test_pipeline_suite.py::test_window_measured_to_finalize",
+          "exit": 0
+        },
+        {
+          "cmd": "PYTHONHASHSEED=42 bash evidence/30/board_time/run.sh \"$out/board\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q evidence/30/pull_to_display",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11314,7 +11338,8 @@
         "evidence/30/released_fleet/diagnostic.json",
         "evidence/30/released_fleet/input_profile.json",
         "evidence/30/released_fleet/profile_input.py",
-        "evidence/30/released_fleet/test_results.py"
+        "evidence/30/released_fleet/test_results.py",
+        "evidence/30/pull_to_display/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11326,7 +11351,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Stage 30 remains open. Next from focus-app run `python -m pytest -q tests/unit/test_benchmark_observer.py tests/integration/test_pipeline_status.py evidence/30/board_time evidence/30/double_sql evidence/30/board_next evidence/30/recovery_next` then `PYTHONHASHSEED=42 bash evidence/30/board_time/run.sh \"$(mktemp -d)/board\"` on disposable SQL Server 2022. Build brief 01 offline importer and verify fresh and recovery controls. Keep the 135k timeout and reduced search out of baseline comparisons. Recheck CI and map all catalog entries. Hold Stage 31."
+      "resume": "Continue Stage 30. From focus-app use `PYTHONHASHSEED=42 python -B -m evidence.30.double_sql.reference > \"$out/reference.json\"`, `bash evidence/30/double_sql/run.sh \"$out/fresh\"`, `bash evidence/30/double_sql/recover.sh \"$out/recovery\"` and `python -m evidence.30.pull_to_display.timeline \"$out/fresh/receipt.json\" --pair fresh-01` (repeat for recovery). Check /workspace/receipts and /workspace/controls.log before repeating any run. Run the primary SQL command in evidence/30/pull_to_display/README.md on its own disposable instance. Map all catalog cases, recheck CI and pursue matched controls before enabling any trial. Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

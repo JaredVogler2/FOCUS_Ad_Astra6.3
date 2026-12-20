@@ -499,6 +499,11 @@ def _args(argv):
         ],
     )
     parser.add_argument("--sizes", required=True)
+    parser.add_argument(
+        "--observe-board",
+        action="store_true",
+        help="Check the signed-in lead display before the forecast (SQL pipeline only)",
+    )
     parser.add_argument("--released-jobs", type=int, choices=released_fleet.TARGETS)
     parser.add_argument("--engine", choices=["python", "native", "both"])
     parser.add_argument("--solver", choices=["on", "off", "both"])
@@ -509,7 +514,7 @@ def _args(argv):
     parser.add_argument("--budget-seconds", type=int)
     parser.add_argument("--runtime-limit", type=int)
     args = parser.parse_args(argv)
-    if args.workload is not None and args.suite != "pipeline":
+    if (args.workload is not None or args.observe_board) and args.suite != "pipeline":
         raise InvalidArguments()
     args.workload = args.workload or "production"
     if not re.fullmatch("[1-9][0-9]{0,2}(,[1-9][0-9]{0,2})*", args.sizes):

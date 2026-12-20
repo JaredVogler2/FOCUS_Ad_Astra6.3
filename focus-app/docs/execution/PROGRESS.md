@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Reconcile both signed-in clocks and expose the lead observer · 2026-12-20
+
+Brief 01 partial. Clean a50a079, disposable SQL Server 2022, 11,588 jobs and 50 lines. The lead saw 44 checked actions in 229.424616 s and management saw the fleet in 366.665733 s. All eight proofs passed. Zero extra moves, seeded replica and separate SQL clock make this diagnostic only. The offline reader reproduced the 23,176-job archive and recovery, and rejects missing or altered observations. The combined run passed 150 with two SQL skips. The archived A81 receipt test passed separately and 16 importer tests passed. The README note moved outside the common main-branch insertion.
+
+Continue Stage 30. From focus-app use `PYTHONHASHSEED=42 python -B -m evidence.30.double_sql.reference > "$out/reference.json"`, `bash evidence/30/double_sql/run.sh "$out/fresh"`, `bash evidence/30/double_sql/recover.sh "$out/recovery"` and `python -m evidence.30.pull_to_display.timeline "$out/fresh/receipt.json" --pair fresh-01` (repeat for recovery). Check /workspace/receipts and /workspace/controls.log before repeating any run. Run the primary SQL command in evidence/30/pull_to_display/README.md on its own disposable instance. Map all catalog cases, recheck CI and pursue matched controls before enabling any trial. Stage 31 gated.
+
 ## Compare settled rollup rows in both layouts · 2026-12-20
 
 Draft PR #1 and the clean remote branch agreed at 2f87078. GitHub UI job 155905896592 failed, its paired job passed and the failing log download was denied. The parity readers could capture different loading states. Chromium passed 20 checks including the four-width matrix, delayed rows, stale data, denial and retry. Three delayed or cancelled reads passed separately. No scoring or scheduling changes.

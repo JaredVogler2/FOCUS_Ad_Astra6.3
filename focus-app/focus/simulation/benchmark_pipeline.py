@@ -236,7 +236,11 @@ def run_pipeline(args, size):
         all(
             (field in sample) == getattr(args, flag, False)
             for sample in samples
-            for field, flag in (("binary_source", "binary_source"), ("app_reuse", "resident_app"))
+            for field, flag in (
+                ("binary_source", "binary_source"),
+                ("app_reuse", "resident_app"),
+                ("executable_board", "observe_board"),
+            )
         )
     )
     if args.engine == "native" and any(

@@ -121,3 +121,31 @@ def test_incomplete_inventory_rejected_before_sql_seed(tmp_path, monkeypatch):
         ),
     ):
         pytest.fail("Unexpected setup")
+
+
+def test_board_observation_is_explicit_and_pipeline_only(tmp_path):
+    argv = ["--sizes", "50", "--out", str(tmp_path)]
+    default = benchmark._args(["--suite", "pipeline", *argv])
+    assert default.observe_board is False
+    observed = benchmark._args(
+        ["--suite", "pipeline", "--workload", "released-135000", "--observe-board", *argv]
+    )
+    assert observed.observe_board is True
+    assert observed.max_moves is observed.max_repairs is observed.budget_seconds is None
+    with pytest.raises(InvalidArguments):
+        benchmark._args(["--suite", "production", "--observe-board", *argv])
+
+
+def test_requested_board_must_be_present_for_each_sample(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from focus.codec import strict_loads
+
+    args = benchmark._args(
+        ["--suite", "pipeline", "--sizes", "50", "--out", str(tmp_path), "--observe-board"]
+    )
+    samples = strict_loads(Path("evidence/30/board_next/control/native.json").read_bytes())["samples"]
+    del samples[1]["executable_board"]
+    monkeypatch.setattr(benchmark_pipeline, "_measure", lambda *_: {"samples": samples})
+    with pytest.raises(ValueError, match="BENCHMARK_INVALID"):
+        benchmark_pipeline.run_pipeline(args, 50)
