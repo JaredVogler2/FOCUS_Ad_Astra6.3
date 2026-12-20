@@ -36,3 +36,7 @@ The original test passed without changes alongside ten new retry and authority c
 python -m pytest -q --tb=short tests/integration/test_dispatch_replay.py -k 'scoped_sql or isolated'
 PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/integration/test_dispatch_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_cycle_replay.py tests/integration/test_resident_binding.py tests/integration/test_dispatch_accepted.py tests/integration/test_paired_replay.py tests/bench/test_benchmark_session.py
 ```
+
+## Hosted recovery on December 20
+
+All [18 check records](green-063fd09.json) on `063fd09` completed successfully, including the two previously failing unit and integration jobs [156284031392](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648363419/job/156284031392) and [156284045291](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50648367678/job/156284045291). GitHub's check-run metadata binds each status, job URL and time to the tested head. No private logs are included. This verifies the hosted correction at that revision. Newer checkpoints require separate results and a successful job can still contain skipped tests.

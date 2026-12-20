@@ -10,7 +10,8 @@ from types import MappingProxyType
 
 import pytest
 
-from focus.codec import canonical_bytes, strict_loads
+from focus.codec import canonical_bytes, decode_canonical, strict_loads
+from focus.contracts.planning import ValidationReceipt
 from focus.policy import Policy
 from focus.simulation import budget_study as study
 from focus.simulation.budget_study import PURPOSES, SEED, Fleet, doubling_rule, measure, study_cut
@@ -151,6 +152,9 @@ def test_search_budget_study_outputs_decision_block(tmp_path):
         (r["fleet"], r["budget_seconds"], r["max_moves"], r["max_repairs"]) for r in report["runs"]
     } == set(product(("demo", "scale_5"), (30, 60), (0, 1), (0, 2)))
     for row in report["runs"]:
+        proof = decode_canonical(canonical_bytes(row["validation"]), ValidationReceipt)
+        assert proof.valid and proof.kind == "FINAL" and proof.id == row["validation_id"]
+        assert proof.check_counts == row["check_counts"] and proof.candidate_id == row["candidate_id"]
         assert row["seed"] == SEED and row["valid"] and row["violations"] == row["required_skips"] == 0
         assert row["moves"] == row["max_moves"] and row["repair_attempts"] <= row["max_repairs"]
         assert set(row["controllable_known_cents"]) == {"num", "den"}

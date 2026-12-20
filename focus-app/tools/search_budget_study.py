@@ -1,9 +1,11 @@
 """Measure full solves on sealed synthetic fleets and emit the open DEC-34 proposal."""
 
 import argparse
+import os
 import sys
 from itertools import product
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -43,7 +45,14 @@ def main(argv=None):
     parser.add_argument("--rates", choices=("owner", "flat"), default="owner")
     parser.add_argument("--workers", type=int, default=1, help="Independent fleet/purpose processes")
     parser.add_argument("--out", type=Path, required=True, help="New report file")
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        help="Private serial study journal. Reuse the same path after interruption.",
+    )
     args = parser.parse_args(argv)
+    if args.checkpoint and args.checkpoint.resolve() == args.out.resolve():
+        parser.error("Checkpoint and report must use different paths")
     if args.workers < 1 or 0 in args.budgets or not set(args.purposes) <= set(PURPOSES):
         parser.error("Invalid workers, budgets or purposes")
     if args.out.exists():
@@ -77,12 +86,18 @@ def main(argv=None):
             repairs=args.repairs,
             rates=args.rates,
             workers=args.workers,
+            checkpoint_path=args.checkpoint,
         )
     except ValueError as exc:
         parser.error(str(exc))
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("xb") as stream:
+    # Link a fully flushed report without replacing a competing writer's file.
+    with NamedTemporaryFile(dir=args.out.parent, delete_on_close=False) as stream:
         stream.write(canonical_bytes(report))
+        stream.flush()
+        os.fsync(stream.fileno())
+        stream.close()
+        os.link(stream.name, args.out)
     print(
         canonical_bytes(
             {

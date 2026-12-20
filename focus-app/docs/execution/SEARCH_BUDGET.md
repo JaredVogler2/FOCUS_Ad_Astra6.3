@@ -33,9 +33,27 @@ Economic redispatch reduced forecast exposure by **$369,908.68 (2.87%)** at iden
 
 ## December 20 recheck plan
 
-The [production-shaped file suite](../../evidence/30/scale_recheck/README.md#production-shape) reached all four FINAL results per size on one and five aircraft. Both engines stopped at deadlines. The five-aircraft executable first passes alone took 285.984 s and 231.383 s on a shared machine. The full rotating study has 2,160 independent solves (three sizes, three seeds, two purposes, six budgets, five move limits and four repair limits). The existing tool holds an entire study in memory until it returns. An interruption loses all finished cells.
+The [production-shaped file suite](../../evidence/30/scale_recheck/README.md#production-shape) reached all four FINAL results per size on one and five aircraft. Both engines stopped at deadlines. The five-aircraft executable first passes alone took 285.984 s and 231.383 s on a shared machine. The full rotating study has 2,160 independent solves (three sizes, three seeds, two purposes, six budgets, five move limits and four repair limits). The original in-memory mode loses finished cells on interruption.
 
-Before running the long study, add an optional resumable serial mode for the synthetic tool. Record the experiment identity, fresh cut identity, independently validated results and timing for each cell. Reject incomplete, damaged or mixed studies and retain interruptions. Do not derive a DEC-34 proposal from an incomplete matrix. Verify on small real fixtures, including a failed continuation and a replay without duplicated work. Leave all search boundaries, clocks, production defaults and the existing non-checkpointed mode intact.
+### Resuming the serial study
+
+The optional [journal](../../focus/simulation/budget_checkpoint.py) records the exact configuration, clean checkout, package and source hashes, CPU profile, Python hash seed and ordered test cells. It requires one serial writer. A completed cell includes its immutable FINAL validation, coverage counts and reasons, snapshot and policy bindings, exact amounts, search stops and costs. A fresh context and solver run are required for every new cell. The first pair uses the configured limit of 400 moves and 20 repairs. All other bounds remain separate diagnostics.
+
+Run on a clean, pinned checkout with the verification environment. Use a private output directory outside the checkout with sufficient space for the full fleet.
+
+```sh
+export PYTHONHASHSEED=42
+nice -n 8 python tools/search_budget_study.py --shape production --fleets rotating_fleets \
+  --aircraft 10,25,50 --purposes EXECUTABLE,FORECAST --budgets 30,60,120,240,480,960 \
+  --moves 400,0,3,10,40 --repairs 20,0,2,5 --rates owner --workers 1 \
+  --checkpoint "$out/owner.sqlite" --out "$out/owner.json"
+```
+
+After interruption, rerun the same command on that same revision and environment. The log counts committed results. SQLite commits the receipt and new event hash together. A missing terminal event records an interrupted session. A failed attempt leaves a controlled code. The reader checks the ordered hash chain, reconstructs the validation record and verifies its binding and coverage. The hashes detect accidental damage, with no assertion of independent signing. Protect the database and its files as a unit. Preserve a damaged copy and start a separate study if it cannot be authenticated.
+
+Complete fleets are replayed from their verified receipts. A partially measured fleet is readmitted, and its full cut metadata must still match before the first missing cell runs. Load is measured again and charged to each subsequent solve. Elapsed time is the sum of observed session intervals. Offline time and unobserved tails of interrupted attempts are unknown. A complete report requires every matrix cell. The command publishes it by linking a fully flushed file without overwriting an existing output. A retry after a lost report can use a new report filename with the same journal. Omit `--checkpoint` for the original in-memory mode, including multiple workers. No scheduler settings or policy file changed.
+
+[Recovery tests](../../tests/integration/test_budget_checkpoint.py) exercise changed sources, rates and axes, interruptions after a successful cell, a second writer, damaged interior or tail events and invalid completed results. All 11 initial tests passed. Adding the full validation record then broke the existing multi-process result transfer because frozen mappings cannot pass through the worker queue. Transferring canonical data and decoding the typed receipt restored that test. The corrected combined run passed 106 checks including the policy suite. Lint and import checks passed. This verifies the mechanism. The 2,160-cell production study has no verified recommendation.
 
 ## What would justify a production budget
 

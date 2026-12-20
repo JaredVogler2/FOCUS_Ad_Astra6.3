@@ -25,3 +25,27 @@ def test_local_native_comparisons_and_recorded_install_failure():
         assert r["equal"] is True and r["violations"] == r["required_skips"] == 0
         assert r["moves"] == (20 if r["case"] == "demo" else 0)
         assert len(r["decision_sha"]) == len(r["payload_sha"]) == 64
+
+
+def test_original_dispatch_regression_retested_by_both_hosted_jobs():
+    from collections import Counter
+
+    rows = strict_loads(Path(__file__).with_name("green-063fd09.json").read_bytes())
+    expected = {
+        "actionlint",
+        "schema",
+        "schema-and-sql",
+        "ui",
+        "sql_server",
+        "fixture_pipeline",
+        "native_parity",
+        "unit_integration",
+        "lint_imports",
+    }
+    assert len({r["id"] for r in rows}) == 18
+    assert Counter(r["name"] for r in rows) == dict.fromkeys(expected, 2)
+    for job in rows:
+        assert job["head_sha"] == "063fd091f2557946930a57b7002b94dc9f6f0fb7"
+        assert job["status"] == "completed" and job["conclusion"] == "success"
+        assert job["html_url"].endswith("/job/" + str(job["id"]))
+        assert job["started_at"] <= job["completed_at"]
