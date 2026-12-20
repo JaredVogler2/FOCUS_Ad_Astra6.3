@@ -11,6 +11,7 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 from time import perf_counter
+from urllib.parse import urlsplit
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -22,6 +23,7 @@ from focus.commands import demo_clock
 from focus.config import load_settings
 from focus.runtime import build_services
 from focus.web.app import create_app
+from focus.web.security import DEMO_PERSONAS, public_identity, public_scope
 from focus.web.views import SUPPLEMENTARY, VIEWS
 from tests.ui.test_shell import _loaded, _serve, browser
 
@@ -43,6 +45,72 @@ LEAD = (
     "ie",
     "myday",
 )
+
+
+# The catalog lists destinations. Independently exercise each persona's
+# workflows and the withheld economics view under its real session.
+WORKFLOWS = {
+    "manager": VIEWS_27,
+    "me": ("inbox", "economics"),
+    "fulfillment": ("inbox", "economics"),
+    "lead-prod-a": (*LEAD, "management", "economics"),
+    "lead-prod-b": (*LEAD, "management", "economics"),
+    "mechanic-a05": ("mechanic", "myday", "economics"),
+    "supply": ("inbox", "supply", "economics"),
+    "quality": ("inbox", "quality", "economics"),
+    "ie": ("inbox", "ie", "development", "economics"),
+    "excusal": ("performance", "rollups", "turnover", "economics"),
+    "operator": ("team-lead", "management", "budget", "scenario", "objective", "economics"),
+}
+INBOX = {"ie", "me", "quality", "fulfillment", "supply"}
+MONEY = {"manager", "excusal", "operator"}
+
+
+def verify_identity(ctx, persona):
+    identity = DEMO_PERSONAS[persona]
+    assert ctx["identity"] == public_identity(identity)
+    assert ctx["scope"] == public_scope(identity)
+
+
+def verify_scope(ctx, persona):
+    verify_identity(ctx, persona)
+    assert ctx["capabilities"]["economics"] is (persona in MONEY)
+    assert sum(v["group"] == "Gridiron" for v in ctx["views"]) == 8
+    visible = {v["id"] for v in ctx["views"] if v["group"] != "Gridiron"}
+    assert visible == set(VIEWS_27) | ({"inbox"} if persona in INBOX else set())
+    economics = next(v for v in ctx["views"] if v["id"] == "economics")
+    assert economics.get("withheld", False) is (persona not in MONEY)
+
+
+def matrix_receipt(report):
+    """Limit optional JUnit evidence to synthetic roles, screen facts and outcomes."""
+    keys = ("view", "layout", "width", "sha256", "passed", "state", "overflow", "keyboard", "facts")
+    rows = [
+        {"persona": row.get("persona", report.get("persona")), **{k: row[k] for k in keys if k in row}}
+        for row in report["checks"]
+    ]
+    return json.dumps(
+        {"synthetic": True, "fixture": report["fixture"], "checks": rows, "failed": report["failed"]},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
+def keyboard(page, surface):
+    expect(surface.locator("h1")).to_be_focused()
+    control = surface.locator(
+        "a[href]:visible,button:enabled:visible,input:enabled:visible,select:enabled:visible,summary:visible,[tabindex='0']:visible"
+    )
+    if control.count() == 0:
+        return "heading"
+    page.keyboard.press("Tab")
+    assert page.evaluate("""() => {
+        const a=document.activeElement, r=a.getBoundingClientRect();
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return !!a.closest("#view-host") && a.matches(":focus-visible") &&
+          (a===hit || a.contains(hit)) && getComputedStyle(a).outlineStyle!=="none";
+    }"""), "First control not visibly focused"
+    return "first-control"
 
 
 def app_for_demo(path=None):
@@ -88,38 +156,47 @@ def settled(surface):
 
 def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
     checks, colors, snapshots = [], {}, {}
-    profiles = [("manager", widths), ("me", widths)]
-    if include_lead and 390 in widths:
-        profiles += [("lead-prod-a", (390,)), ("mechanic-a05", (390,))]
-    for persona, sizes in profiles:
-        page = browser.new_page(reduced_motion="reduce")
+    profiles = WORKFLOWS if include_lead else {"manager": VIEWS_27, "me": ("inbox",)}
+    for persona, catalog in profiles.items():
+        page = browser.new_page(reduced_motion="reduce", service_workers="block")
         errors = []
+        endpoints = []
+
+        def intercept(route, errors=errors, endpoints=endpoints):
+            request = urlsplit(route.request.url)
+            if request.scheme + "://" + request.netloc != address:
+                errors.append("External request")
+                return route.abort()
+            endpoints.append(request.path)
+            return route.continue_()
+
+        page.route("**/*", intercept)
         page.on("pageerror", lambda e, errors=errors: errors.append(str(e)[:120]))
         page.on(
             "console",
             lambda m, errors=errors: errors.append(m.text[:120]) if m.type == "error" else None,
         )
         ctx = login(page, address, persona)
-        assert sum(v["group"] == "Gridiron" for v in ctx["views"]) == 8
-        catalog = [v["id"] for v in ctx["views"] if v["group"] != "Gridiron"]
-        assert set(catalog) == set(VIEWS_27) | ({"inbox"} if persona == "me" else set())
-        if persona == "me":
-            catalog = ("inbox",)
-        if persona == "lead-prod-a":
-            catalog = LEAD
-        if persona == "mechanic-a05":
-            catalog = ("mechanic", "myday")
-        for width in sizes:
+        verify_scope(ctx, persona)
+        for width in widths:
             page.set_viewport_size({"width": width, "height": 900})
             for layout in layouts:
                 for view in catalog:
                     errors.clear()
+                    endpoints.clear()
                     record = {"persona": persona, "width": width, "layout": layout, "view": view}
                     begin = perf_counter()
                     try:
-                        navigate(page, address, layout, view, persona)
+                        surface = navigate(page, address, layout, view, persona)
                         elapsed = round(1000 * (perf_counter() - begin))
                         data = page.evaluate(AUDIT)
+                        if view == "economics" and persona not in MONEY:
+                            expect(surface).to_have_attribute("data-state", "blocked")
+                            expect(surface).to_contain_text("withheld for your grants")
+                            assert "/api/v1/economics" not in endpoints
+                            assert "$" not in surface.inner_text()
+                        if view == "inbox":
+                            assert persona in INBOX and "/api/v1/support-inbox" in endpoints
                         record.update(
                             elapsed_ms=elapsed, state=data["status"], overflow=data["overflow"]
                         )
@@ -143,6 +220,7 @@ def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
                             name = f"{persona}-{view}-{layout}-{width}.png"
                             page.screenshot(path=out / "screenshots" / name, animations="disabled")
                             record["screenshot"] = "screenshots/" + name
+                        record["keyboard"] = keyboard(page, surface)
                     except (BrowserError, AssertionError) as exc:
                         errors.append(str(exc)[:200])
                     record.update(passed=not errors, reasons=errors.copy())
@@ -168,6 +246,7 @@ def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--views", choices=["focus", "gridiron"], default="focus")
+    parser.add_argument("--league-persona", choices=["gr-player", "gr-lead"], default="gr-player")
     parser.add_argument("--widths", default="375,390,820,1280")
     parser.add_argument("--layouts", default="ios,classic")
     parser.add_argument("--out", type=Path, required=True)
@@ -194,6 +273,7 @@ def main():
             tuple(map(int, args.widths.split(","))),
             args.layouts.split(","),
             args.out,
+            **({"persona": args.league_persona} if args.views == "gridiron" else {}),
         )
         print(len(result["checks"]), "cases with", result["failed"], "failures")
         return int(result["failed"] > 0)

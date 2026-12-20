@@ -8021,7 +8021,9 @@
         "evidence/30/ci_recovery/failed_jobs.json",
         "evidence/30/algorithm_discovery/",
         "evidence/30/scoring_lab/smoke-7b5823b.rejection.json",
-        "evidence/30/scoring_lab/test_deadlines.py"
+        "evidence/30/scoring_lab/test_deadlines.py",
+        "tests/ui/",
+        "evidence/30/role_matrix/README.md"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9819,6 +9821,13 @@
           "observed": "[Four production reports](../../evidence/30/scale_recheck/README.md#production-shape) from 9f28503 retained all 7,500 jobs per aircraft and both selected decision digests agreed at each size. At five aircraft an undated part and 3,054 dependents left line 1201 unknown on the forecast. All eight plans passed FINAL with zero violations and zero required skips and reached time limits. No fixed-work timing or full-size claim. The scale and budget controls passed all 52 tests before changing the study. [The recovery plan](SEARCH_BUDGET.md#december-20-recheck-plan) covers 2,160 configurations.",
           "evidence": "evidence/30/scale_recheck/README.md#production-shape",
           "pass": true
+        },
+        {
+          "case": "Stage 30 browser regression recheck · A59 A63 A69 A95 and Gridiron",
+          "expected": "Check both shells and all four widths, early summaries, settled rows and revoked authority. Capture restricted per-visit records.",
+          "observed": "[Browser test expansion](../../evidence/30/role_matrix/README.md) passed 2 preliminary matrix checks (632 FOCUS visits), 19 league/state tests (128 league checks and 1,400 controlled states), and 72 period checks including 401 and 403 after a visible score. Initial test collection failed on an indented import and passed after correction. Subsequent test changes open Gridiron at each target width, verify the session and include sanitized JUnit properties. Lint passed and 212 tests collected. Full verification at the new revision remains open.",
+          "evidence": "evidence/30/role_matrix/README.md",
+          "pass": false
         }
       ],
       "commands": [
@@ -11661,6 +11670,26 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/scale_recheck tests/unit/test_budget_study.py tests/integration/test_search_budget.py",
           "exit": 0
+        },
+        {
+          "cmd": "tests/ui/test_views.py::test_browser_matrix tests/ui/test_layout_parity.py::test_delayed_rows_match_after_both_summaries (pytest, /workspace/roles)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/ui/test_gridiron_views.py tests/ui/test_states.py (development worktree)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q tests/ui/test_pooled.py tests/ui/test_layout_parity.py::test_delayed_rows_match_after_both_summaries (first collection)",
+          "exit": 4
+        },
+        {
+          "cmd": "python -m pytest -q tests/ui/test_pooled.py tests/ui/test_layout_parity.py::test_delayed_rows_match_after_both_summaries (corrected)",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --collect-only tests/ui -p no:cacheprovider",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11951,7 +11980,8 @@
         "evidence/30/algorithm_discovery/README.md",
         "evidence/30/algorithm_discovery/pairs-a86bf39.json",
         "evidence/30/scoring_lab/smoke-7b5823b.rejection.json",
-        "evidence/30/scale_recheck/README.md#production-shape"
+        "evidence/30/scale_recheck/README.md#production-shape",
+        "evidence/30/role_matrix/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11963,7 +11993,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "In a detached trial at this checkpoint, implement optional validated serial checkpoints for `tools/search_budget_study.py`. Preserve the original in-memory path. Test `python -m pytest -q --tb=short tests/unit/test_budget_study.py tests/integration/test_search_budget.py` and add interruption and mismatch tests. Also inspect `tail /workspace/roles-state.log`, the JUnit XML and `git -C /workspace/roles diff --stat`. Check `df -h /workspace` before a large run. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
+      "resume": "Start from the repository root with `git worktree add -q --detach /workspace/browser-proof HEAD`, then `cd /workspace/browser-proof/focus-app; set -e; export PYTHONPATH=$PWD PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=2136; test -z \"$(git status --porcelain)\"; python -m pytest -q -s --tb=short -p no:cacheprovider tests/ui --junitxml=/workspace/receipts/ui-verified.xml`. Keep its log local. Review `git -C /workspace/budget30 diff --stat` and the new budget_checkpoint.py, add interruption and rejection tests, then run controls. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

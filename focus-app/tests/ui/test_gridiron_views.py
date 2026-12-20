@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+from tests.ui.check_workflows import matrix_receipt
 from tests.ui.gridiron_league_cases import (
     gridiron_odd_league,
     test_counts_derived,
@@ -25,12 +26,17 @@ __all__ = (
 )
 
 
-@pytest.fixture(scope="module")
-def matrix(browser, gridiron_site):
-    return league_matrix(browser, gridiron_site, (375, 390, 820, 1280), ("ios", "classic"))
+@pytest.fixture(scope="module", params=("gr-player", "gr-lead"))
+def matrix(request, browser, gridiron_site):
+    result = league_matrix(
+        browser, gridiron_site, (375, 390, 820, 1280), ("ios", "classic"), persona=request.param
+    )
+    assert result["persona"] == request.param
+    return result
 
 
-def test_gridiron_browser_matrix(matrix):
+def test_gridiron_browser_matrix(matrix, record_testsuite_property):
+    record_testsuite_property(matrix["persona"] + "-matrix", matrix_receipt(matrix))
     assert len(matrix["views"]) == 8 and len(matrix["checks"]) == 64
     assert matrix["failed"] == 0, [c for c in matrix["checks"] if not c["passed"]]
 

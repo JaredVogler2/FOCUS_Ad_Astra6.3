@@ -1,5 +1,7 @@
 """Read all marked facts in both modes, on the same immutable demo cut."""
 
+import pytest
+
 from tests.ui.check_workflows import LAYOUTS, VIEWS_27, login, navigate
 from tests.ui.test_pooled import pooled_host, svc, test_pooled_score_matches_shift_and_rollup
 
@@ -18,7 +20,8 @@ def test_layout_parity(page, dashboard_demo):
         assert readings[0] == readings[1], view
 
 
-def test_delayed_rows_match_after_both_summaries(page, pooled_host):
+@pytest.mark.parametrize("width", (375, 390, 820, 1280))
+def test_delayed_rows_match_after_both_summaries(page, pooled_host, width):
     """Hold each real job response across the first usable frame."""
     from playwright.sync_api import expect
 
@@ -31,6 +34,7 @@ def test_delayed_rows_match_after_both_summaries(page, pooled_host):
         ).status
         == 303
     )
+    page.set_viewport_size({"width": width, "height": 900})
     pending = []
     page.route("**/api/v1/performance/jobs?*", lambda route: pending.append(route))
     rows = []
@@ -46,6 +50,7 @@ def test_delayed_rows_match_after_both_summaries(page, pooled_host):
         expect(view.locator(".period-value")).to_have_text("60.0")
         jobs = view.get_by_test_id("performance-jobs")
         expect(jobs).to_have_count(0)
+        assert len(pending) == 1
         pending.pop().continue_()
         settled(view)
         rows.append(jobs.locator("tbody tr").all_text_contents())
