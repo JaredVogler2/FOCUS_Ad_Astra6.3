@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Verify production pairs at one and five aircraft before checkpointing the search study · 2026-12-20
+
+[Four production reports](../../evidence/30/scale_recheck/README.md#production-shape) from 9f28503 retained all 7,500 jobs per aircraft and both selected decision digests agreed at each size. At five aircraft an undated part and 3,054 dependents left line 1201 unknown on the forecast. All eight plans passed FINAL with zero violations and zero required skips and reached time limits. No fixed-work timing or full-size claim. The scale and budget controls passed all 52 tests before changing the study. [The recovery plan](SEARCH_BUDGET.md#december-20-recheck-plan) covers 2,160 configurations.
+
+In a detached trial at this checkpoint, implement optional validated serial checkpoints for `tools/search_budget_study.py`. Preserve the original in-memory path. Test `python -m pytest -q --tb=short tests/unit/test_budget_study.py tests/integration/test_search_budget.py` and add interruption and mismatch tests. Also inspect `tail /workspace/roles-state.log`, the JUnit XML and `git -C /workspace/roles diff --stat`. Check `df -h /workspace` before a large run. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated.
+
 ## Preserve six algorithm holdout verdicts and all 132 rechecked candidates · 2026-12-20
 
 [Six more screening cases](../../evidence/30/algorithm_discovery/README.md#three-additional-cuts) at a86bf39 completed 36 controls, 30 alternating pairs and 36 replay observations. All 132 independent proof rechecks passed with unchanged decisions, economic outcomes, unknown lines and commitments. Only the unmapped-customer forecast passed the holdout timing gate. Neither primary forecast passed. All 35 study tests passed. Retain the incumbent. The ten screening cells cannot qualify a large-fleet change.

@@ -25,6 +25,21 @@ The [150,000 upper bound](released/150000.json) on the same revision places 138,
 
 The executable plan scheduled 46,402, held 21,958 for parts and 81,640 behind predecessors. Forty aircraft still had unknown finishes. The forecast accounted for all 150,000 jobs conditionally. It priced 29 late lines and 208,940 minutes at 3,160,308,659,477 / 3,168 cents. The independent FINAL receipts show zero violations and zero required skips for both purposes. The audit recomputes each deadline from local CS744 unload, each delay and each rational amount. These volumes have different synthetic inputs. Their costs do not measure the quality of one algorithm against another.
 
+## Production shape
+
+The configured file suite on `9f28503` is separate from the released-order study. Each aircraft here has 7,500 jobs, including 2,100 previously completed jobs. The [four complete receipts](production/) came from one sequential Python and native invocation on the same shared four-vCPU, 16 GiB host. Both purposes reached FINAL for each run. All 15 groups were accounted for with zero violations and zero required skips. The two implementations selected the same decision digest per purpose and size. Neither the first-pass nor total time is a fixed-work comparison. Every search reached its deadline. All file runs exclude signing, acceptance and display.
+
+| Aircraft | Engine | Open jobs | File elapsed s | Scheduler MiB | Executable first pass s | Forecast first pass s | Moves, executable / forecast |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Python | 5,400 | 305.851 | 690 | 11.062 | 62.292 | 3 / 0 |
+| 1 | Native | 5,400 | 323.007 | 690 | 12.605 | 44.567 | 4 / 0 |
+| 5 | Python | 27,000 | 2,532.197 | 987 | 285.984 | 716.389 | 0 / 0 |
+| 5 | Native | 27,000 | 2,018.898 | 979 | 231.383 | 616.360 | 0 / 0 |
+
+On one aircraft, 974 jobs were scheduled and 4,426 remained blocked. The conditional forecast priced 9,935 late minutes at 70,413,468,025 / 1,584 cents. On five aircraft, 9,055 jobs were scheduled and 17,945 remained blocked. Four executable delivery dates were unknown. One undated part and its 3,054 dependent jobs left forecast line 1201 unknown. The 23,945 conditional jobs and priced deliveries yielded 36,545 known late minutes and 16,280,501,669 / 96 cents. The unpriced line remains outside the total.
+
+Sizes 10, 25 and 50 require separate receipts. No extrapolation or speed claim.
+
 ## Reproduction
 
 Start in `focus-app/` of each clean checkout with locked dependencies. The separate solver environment extends those dependencies. Use a fresh output directory outside the checkout. The pinned CPU below was available on this host.
@@ -33,6 +48,8 @@ Start in `focus-app/` of each clean checkout with locked dependencies. The separ
 export PYTHONHASHSEED=42
 # 9f28503 with the solver installed
 python -m focus.cli benchmark --suite template --sizes 51,100,150,300 --engine both --solver both --runtime-limit 2700 --out "$out/template"
+# 9f28503 with the locked verification environment and native wheel
+nice -n 9 python -m focus.cli benchmark --suite production --sizes 1,5,10,25,50 --engine both --runtime-limit 10800 --out "$out/production"
 # 258fffd
 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 120000 --runtime-limit 7200 --out "$out/released-120000"
 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 150000 --runtime-limit 7200 --out "$out/released-150000"

@@ -83,3 +83,43 @@ def test_recheck_rejects_a_changed_price_or_local_midnight(field):
     f["deliveries"][0][field] = 1
     with pytest.raises(ValueError, match="Scale evidence mismatch"):
         audit.economics(f, 50)
+
+
+@pytest.mark.parametrize(
+    "size,scheduled,forecast_blocked,unknown,minutes,cents",
+    [(1, 974, 0, 1, 9935, "70413468025/1584"), (5, 9055, 3055, 4, 36545, "16280501669/96")],
+)
+def test_production_pair_preserves_pricing_gaps_and_deadlines(
+    size, scheduled, forecast_blocked, unknown, minutes, cents
+):
+    pair = []
+    for engine in ("python", "native"):
+        key = f"production/{size}/{engine}.json"
+        raw = read_receipt(ROOT / key)
+        assert raw["suite"] == "production" and raw["commit"].startswith("9f28503")
+        assert raw["hardware"]["vcpu"] == 4 and raw["hardware"]["ram_gb"] == 16
+        assert raw["engine"]["used"] == raw["engine"]["requested"] == engine
+        assert raw["config"]["solver"] == "off" and raw["peak_rss_mb"]["scheduler"] < 8192
+        assert raw["fleet_counts"]["all_jobs"] == size * 7500
+        opened = size * 5400
+        assert raw["fleet_counts"]["open_jobs"] == opened
+        p = SUMMARY[key]["purposes"]
+        for plan in p.values():
+            assert not plan["repeatable"] and plan["stop_reason"] == "DEADLINE"
+            assert plan["disposition_counts"]["VERIFIED_COMPLETE"] == size * 2100
+        e, f = p["EXECUTABLE"], p["FORECAST"]
+        assert e["unknown_finishes"] == unknown and e["disposition_counts"]["SCHEDULED"] == scheduled
+        assert e["disposition_counts"]["BLOCKED"] == opened - scheduled
+        assert f["unknown_finishes"] == int(bool(forecast_blocked))
+        assert f["disposition_counts"]["CONDITIONAL"] == opened - forecast_blocked
+        assert f["disposition_counts"].get("BLOCKED", 0) == forecast_blocked
+        assert f["late_minutes"] == minutes and f["known_penalty_cents"] == cents
+        if forecast_blocked:
+            forecast = raw["purposes"]["FORECAST"]["objective"]
+            assert forecast["aircraft_without_finish"] == [1201]
+            assert forecast["unplanned_open_jobs_by_reason"] == {
+                "PART_RELEASE_UNKNOWN": 1,
+                "PREDECESSOR_NOT_SCHEDULABLE": 3054,
+            }
+        pair.append(tuple(p[name]["decision_digest"] for name in PURPOSES))
+    assert pair[0] == pair[1]

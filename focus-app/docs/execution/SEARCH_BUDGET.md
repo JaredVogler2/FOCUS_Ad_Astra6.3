@@ -31,6 +31,12 @@ A [full solve](../../focus/engine/max/optimizer/orchestrator.py) always evaluate
 
 Economic redispatch reduced forecast exposure by **$369,908.68 (2.87%)** at identical coverage. This estimate assumes parts arrive and predecessors finish as scheduled. Dispatch still requires observed readiness. This first cut had no prior commitments and lacked individual tool availability data. The [file intervals](../../evidence/30/dated/README.md#elapsed-time-in-the-file-benchmark) totaled 5,157.150 seconds from pull through both validations, excluding publication and display.
 
+## December 20 recheck plan
+
+The [production-shaped file suite](../../evidence/30/scale_recheck/README.md#production-shape) reached all four FINAL results per size on one and five aircraft. Both engines stopped at deadlines. The five-aircraft executable first passes alone took 285.984 s and 231.383 s on a shared machine. The full rotating study has 2,160 independent solves (three sizes, three seeds, two purposes, six budgets, five move limits and four repair limits). The existing tool holds an entire study in memory until it returns. An interruption loses all finished cells.
+
+Before running the long study, add an optional resumable serial mode for the synthetic tool. Record the experiment identity, fresh cut identity, independently validated results and timing for each cell. Reject incomplete, damaged or mixed studies and retain interruptions. Do not derive a DEC-34 proposal from an incomplete matrix. Verify on small real fixtures, including a failed continuation and a replay without duplicated work. Leave all search boundaries, clocks, production defaults and the existing non-checkpointed mode intact.
+
 ## What would justify a production budget
 
 Nine [reduced SQL cycles](../../evidence/30/dated/README.md#sql-trial-with-rust-and-verified-input-reuse) reached authorized display in 196.006–343.077 seconds with 3,040 jobs. Three [full-density SQL attempts](../../evidence/30/dated/README.md#sql-deadline-at-full-density) reached the 900-second limit during acquisition before scheduling. Recheck cold start, recovery and repeat from the earlier of first pull and cut through authorized display, with the executable ready by shift start.

@@ -9812,6 +9812,13 @@
           "observed": "[Six more screening cases](../../evidence/30/algorithm_discovery/README.md#three-additional-cuts) at a86bf39 completed 36 controls, 30 alternating pairs and 36 replay observations. All 132 independent proof rechecks passed with unchanged decisions, economic outcomes, unknown lines and commitments. Only the unmapped-customer forecast passed the holdout timing gate. Neither primary forecast passed. All 35 study tests passed. Retain the incumbent. The ten screening cells cannot qualify a large-fleet change.",
           "evidence": "evidence/30/algorithm_discovery/README.md",
           "pass": true
+        },
+        {
+          "case": "Stage 30 · production file trials 1 and 5 and prior DEC-34 behavior",
+          "expected": "Require both purposes in both engines with priced and unknown lines intact. Establish the pre-change search-budget controls.",
+          "observed": "[Four production reports](../../evidence/30/scale_recheck/README.md#production-shape) from 9f28503 retained all 7,500 jobs per aircraft and both selected decision digests agreed at each size. At five aircraft an undated part and 3,054 dependents left line 1201 unknown on the forecast. All eight plans passed FINAL with zero violations and zero required skips and reached time limits. No fixed-work timing or full-size claim. The scale and budget controls passed all 52 tests before changing the study. [The recovery plan](SEARCH_BUDGET.md#december-20-recheck-plan) covers 2,160 configurations.",
+          "evidence": "evidence/30/scale_recheck/README.md#production-shape",
+          "pass": true
         }
       ],
       "commands": [
@@ -11646,6 +11653,14 @@
         {
           "cmd": "python -m pytest -q --tb=short evidence/30/algorithm_discovery",
           "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.scale_recheck.audit > /workspace/updated-scale.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/scale_recheck tests/unit/test_budget_study.py tests/integration/test_search_budget.py",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11935,7 +11950,8 @@
         "evidence/30/algorithm_discovery/PROTOCOL.md",
         "evidence/30/algorithm_discovery/README.md",
         "evidence/30/algorithm_discovery/pairs-a86bf39.json",
-        "evidence/30/scoring_lab/smoke-7b5823b.rejection.json"
+        "evidence/30/scoring_lab/smoke-7b5823b.rejection.json",
+        "evidence/30/scale_recheck/README.md#production-shape"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11947,7 +11963,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Inspect `tail /workspace/roles-state.log` and `/workspace/receipts/roles-state.xml`. Review the worktree with `git -C /workspace/roles diff -- focus-app/tests/ui`. Check `df -h /workspace` before SQL. Active test sandboxes use /tmp/pytest-of-agent and must remain intact. Check `ls /workspace/receipts/production/*` for completed size pairs. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
+      "resume": "In a detached trial at this checkpoint, implement optional validated serial checkpoints for `tools/search_budget_study.py`. Preserve the original in-memory path. Test `python -m pytest -q --tb=short tests/unit/test_budget_study.py tests/integration/test_search_budget.py` and add interruption and mismatch tests. Also inspect `tail /workspace/roles-state.log`, the JUnit XML and `git -C /workspace/roles diff --stat`. Check `df -h /workspace` before a large run. Monitor `tail /workspace/{activation,production,bounds,readiness,worklong,ci-fixed,localci,floor14}.log` and `gh pr checks 1`. Review /workspace/receipts/activation first-pass times on 135,000 before brief 07. Finish briefs through 12 in order. Preserve remaining 200,000 stress, production, fixed-work 05 and lab trials. Compare both /workspace/receipts/floor14-{1,2136} histories on validation, decisions, economics, protection and scoring. Keep Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
