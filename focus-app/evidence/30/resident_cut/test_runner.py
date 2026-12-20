@@ -61,3 +61,14 @@ def test_child_routing_retains_environment_role_and_timeout(monkeypatch, role, s
         with pytest.raises(ValueError):
             cycle._child(request, home, 40, None, module="unknown", env=env)
     assert cycle._child is launch
+
+
+def test_traced_file_probe_includes_retained_data_and_graph_limit():
+    data = strict_loads(Path(__file__).with_name("memory-45e0c5c.json").read_bytes())
+    assert data["commit"].startswith("45e0c5c") and data["dirty"] is False
+    b = data["graph_bytes"]
+    assert b["entries"] == data["producer"]["prior"]["compiled"] == 102
+    assert b["retained"] < b["charged"] == data["producer"]["prior"]["charged_bytes"]
+    assert b["charged"] < b["budget"] == 16 << 20
+    assert 0 < b["live_at_return"] <= b["peak"]
+    assert b["peak"] + b["charged"] < b["payload_limit"] == 512 << 20

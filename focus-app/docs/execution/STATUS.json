@@ -8007,7 +8007,8 @@
         "tools/template_pair.py",
         "tests/integration/test_template_admission.py",
         "tests/unit/test_template_pair.py",
-        "evidence/30/resident_cut/"
+        "evidence/30/resident_cut/",
+        "evidence/30/scale_recheck/"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9693,6 +9694,13 @@
           "observed": "123 checks passed after fixing policy loading in the two-cut fixture. The preparation probe compiled 102 rulesets for 2,774 prior orders and authenticated the 2,897-order target. The first probe accessed an incomplete fixture clock. Rechecking the generated timestamp fixed it. Forty admission, template and worker instrumentation checks then passed, along with Ruff, imports and shell syntax. The same business scope is now under test on clean c698d26 for 03. The 120,000-job lower bound completed with nonrepeatable search. Inspect the receipt before quoting economics. CI retries on 3d5a78c still refused at startup for account billing or spending limit. All experimental options remain off.",
           "evidence": "evidence/30/resident_cut/README.md",
           "pass": true
+        },
+        {
+          "case": "30 template scale coverage with solver both ways, lower released bound and 04 allocation trace",
+          "expected": "Reconcile all plans and independent prices. Require repeatability before speed comparisons.",
+          "observed": "All 16 template trials completed at clean 9f28503 with 32 valid plans, positive V1–V9 counts and no required skips. Every search reached DEADLINE. All solver-on calls timed out. Decision digests differed at 51, 150 and 300 aircraft. The 120,000-job control at 258fffd missed acquisition and scheduling targets with both searches nonrepeatable. It held 80,869 jobs and kept 40 penalties unknown. The 45e0c5c memory probe measured 65,653 bytes retained and a graph peak of 1,062,924 bytes for 102 entries. A 29-check rerun passed without warnings and regenerated the exact summary. Local actionlint, import and policy checks, schema and the fixture pipeline passed. Missing rustfmt stopped the local native run before compilation. Installed the pinned component and started a fresh build. Stage 30 remains in progress.",
+          "evidence": "evidence/30/scale_recheck/README.md",
+          "pass": false
         }
       ],
       "commands": [
@@ -11347,6 +11355,18 @@
         {
           "cmd": "python -m pytest --tb=short -q evidence/30/resident_cut tests/integration/test_template_admission.py tests/unit/test_template_pair.py tests/unit/test_template_reuse.py",
           "exit": 0
+        },
+        {
+          "cmd": "/workspace/solver/bin/python -m focus.cli benchmark --suite template --sizes 51,100,150,300 --engine both --solver both --runtime-limit 2700 --out \"$out/template\"",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m evidence.30.resident_cut.memory > /workspace/receipts/memory.json",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short evidence/30/scale_recheck evidence/30/resident_cut",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11626,7 +11646,8 @@
         "evidence/30/released_fleet/sql-258fffd.failure.json",
         "evidence/30/recheck/CASES.md",
         "evidence/30/resident_cut/README.md",
-        "evidence/30/verified_refresh/varied.json"
+        "evidence/30/verified_refresh/varied.json",
+        "evidence/30/scale_recheck/README.md"
       ],
       "remaining_gaps": [
         "23,176 jobs at 50 aircraft reached lead and manager in under 900 seconds on independent SQL servers, including recovery. Fresh measured lead and manager navigation with 11,588 jobs took 1.424 and 3.241 s. Full CS722 acquisition alone took 1,140.253 seconds on an extended lease. Reduce source and reporting cost before full-volume publication.",
@@ -11638,7 +11659,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "From a clean checkout run `python -m evidence.30.resident_cut.memory > /workspace/receipts/memory.json` and after /workspace/receipts/verified-matched completes run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident`. Reconcile /workspace/receipts/released-120000/released_120000/50/python.json and all template receipts. Check /workspace/{matched,bounds,template,smoke,worklong}.log. For 05 measure existing decode_trial frontier separately from qualification sharing before editing, run fixed-work differentials and continue briefs 06–12. Repeat CI locally against a pinned checkout. Stage 31 remains gated."
+      "resume": "In clean 9f28503 focus-app run `out=/workspace/receipts; python -m focus.cli benchmark --suite production --sizes 1,5,10,25,50 --engine both --runtime-limit 10800 --out \"$out/production\"`. Check /workspace/{production,matched,bounds,localci,native45,ui45,smoke,worklong}.log and /workspace/receipts. After matched SQL, run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` from clean 45e0c5c. Measure static readiness and restore costs in /workspace/ready against the existing combined trial. Test changes separately and continue 05–12. Account billing still blocks hosted CI. Stage 31 gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",
