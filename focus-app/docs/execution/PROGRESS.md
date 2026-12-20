@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Isolate per-optimizer readiness and checkpoint complete alternating pairs · 2026-12-20
+
+All 98 checks passed, including 22 initial differential checks and legacy combined-cache coverage. Twenty-five checks also passed on the working tree, plus Ruff and import boundaries. Each synthetic optimizer run can reuse immutable initial counts within a configurable bound. Each decode still rebuilds demand, heap and crew state. The switch defaults off. Timing benefits remain unverified. Local 45e0c5c native CI rebuilt the locked wheel after installing the missing rustfmt component. All 195 native tests and the paired verifier passed. No hosted capacity restored yet.
+
+From this clean revision set `out=/workspace/receipts/readiness`. Use the two probe and paired commands in evidence/30/readiness_only/README.md. Preserve complete groups with --records, a separate fresh output name for any retry. Monitor /workspace/{readiness,production,matched,localci,ui45,bounds,smoke,worklong}.log and /workspace/receipts. Once 03 releases SQL, run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` in /workspace/resident/focus-app at 45e0c5c. Measure 06 partial activation eligibility before adding any masks. Then complete 07–12, studies and coverage. Stage 31 remains gated.
+
 ## Time the original readiness setup before isolating reuse · 2026-12-20
 
 Clean 45e0c5c, 700 jobs, four PATH gates and two FINAL checks. Readiness including initial key construction consumed 1.90–3.33 ms CPU per decode, under 1% here. This measured zero moves and zero repairs explicitly, with a 120-second guard. Preserve it only for diagnosis. One reproduction check passed. The configured production-shaped file workers started on 9f28503. The GitHub draft now records the SQL miss, differing decisions and blocked hosted CI. No experiment promoted.

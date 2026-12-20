@@ -7,6 +7,7 @@ from contextlib import nullcontext
 from pathlib import Path
 from statistics import median_high, median_low
 from tempfile import TemporaryDirectory
+from time import perf_counter_ns
 
 from focus.codec import canonical_bytes, content_sha256, strict_loads
 from focus.config import load_settings
@@ -20,6 +21,17 @@ from focus.simulation.released_fleet import TARGETS
 from focus.simulation.scheduler_benchmark import load_cut
 
 _HASH_SEEDS = (1, 2136, 17)
+
+
+def _scope(request):
+    if not request["reuse"]:
+        return nullcontext()
+    strategy = request.get("trial", "combined")
+    if strategy == "combined":
+        return decode_trial.enabled()
+    if strategy == "readiness":
+        return decode_trial.readiness_only()
+    raise ValueError("UNKNOWN_DECODE_TRIAL")
 
 
 def _run(request):
@@ -38,7 +50,7 @@ def _run(request):
     if repairs is None:
         repairs = repair.max_repairs(snap.policy)
     plans = {}
-    with decode_trial.enabled() if request["reuse"] else nullcontext() as trial:
+    with _scope(request) as trial:
         for purpose in PURPOSES:
             plans[purpose] = _schedule(
                 snap,
@@ -103,7 +115,10 @@ def _run(request):
         evidence["purposes"][purpose]["deliveries_sha"] = content_sha256(p["deliveries"])
     reuse = trial.receipt() if trial else None
     if reuse and (
-        reuse["builds"] != len(PURPOSES) or reuse["reuses"] < len(PURPOSES) or reuse["non_fixture"]
+        reuse["builds"] != len(PURPOSES)
+        or reuse["reuses"] < len(PURPOSES)
+        or reuse["non_fixture"]
+        or reuse.get("over_budget", 0)
     ):
         raise ValueError("TRIAL_NOT_EXERCISED")
     return {
@@ -167,7 +182,7 @@ def _stats(samples, purpose):
     }
 
 
-def compare(request, pairs, limit):
+def compare(request, pairs, limit, *, records=None):
     report = {
         **provenance(),
         "synthetic": True,
@@ -180,14 +195,32 @@ def compare(request, pairs, limit):
         "complete": False,
         "recommendation": "RETAIN_INCUMBENT",
     }
+    if records is not None:
+        from tools.trial_records import PairRecords
+
+        records = PairRecords(records, report)
     for i in range(pairs + 1):
         order = (False, False, False) if not i else (i % 2 == 0, i % 2 != 0)
+        saved = records.read(i) if records is not None else None
+        group = []
+        if saved is not None and len(saved) != len(order):
+            raise ValueError("INCOMPLETE_GROUP")
         for j, reuse in enumerate(order):
             seed = _HASH_SEEDS[(i if i else j) % len(_HASH_SEEDS)]
             entry = {"pair": i, "hash_seed": seed, "requested_reuse": reuse}
             report["samples"].append(entry)
             try:
-                result = _isolated(dict(request, reuse=reuse), seed, limit)
+                if saved is None:
+                    started = perf_counter_ns()
+                    result = _isolated(dict(request, reuse=reuse), seed, limit)
+                    entry["worker_ns"] = perf_counter_ns() - started
+                    group.append({**entry, "result": dict(result)})
+                else:
+                    cached = saved[j]
+                    if any(cached[k] != v for k, v in entry.items()):
+                        raise ValueError("REPLAY_MISMATCH")
+                    entry["worker_ns"] = cached["worker_ns"]
+                    result = dict(cached["result"])
                 evidence = result.pop("evidence")
                 entry.update(result)
                 if (result["reuse"] is not None) != reuse:
@@ -200,7 +233,12 @@ def compare(request, pairs, limit):
 
                 entry["failure"] = error_code(exc)
                 return report
+        if saved is None and records is not None:
+            records.write(i, group)
     report["statistics"] = {p: _stats(report["samples"], p) for p in PURPOSES}
+    report["worker_statistics"] = _stats(
+        [dict(row, elapsed_ns={"wall": row["worker_ns"]}) for row in report["samples"]], "wall"
+    )
     report["complete"] = True
     return report
 
@@ -211,6 +249,8 @@ def main():
     case.add_argument("--template", action="store_true", help="50 aircraft, 700 jobs for diagnostics")
     case.add_argument("--released-jobs", type=int, choices=TARGETS)
     parser.add_argument("--pairs", type=int, default=5)
+    parser.add_argument("--trial", choices=("combined", "readiness"), default="combined")
+    parser.add_argument("--records", type=Path, help="Private directory for complete matched groups")
     parser.add_argument("--max-moves", type=int)
     parser.add_argument("--max-repairs", type=int)
     parser.add_argument("--budget-seconds", type=int)
@@ -228,11 +268,14 @@ def main():
     ):
         parser.error("Require fixture mode, at least five pairs and valid work limits")
     request = {
-        k: vars(args)[k] for k in ("released_jobs", "max_moves", "max_repairs", "budget_seconds")
+        k: vars(args)[k]
+        for k in ("released_jobs", "max_moves", "max_repairs", "budget_seconds", "trial")
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    if args.out.exists():
+        parser.error("Use a new output file. Preserve every earlier attempt.")
+    report = compare(request, args.pairs, args.runtime_limit, records=args.records)
     with args.out.open("xb") as output:
-        report = compare(request, args.pairs, args.runtime_limit)
         output.write(canonical_bytes(report))
     return 0 if report["complete"] else 1
 

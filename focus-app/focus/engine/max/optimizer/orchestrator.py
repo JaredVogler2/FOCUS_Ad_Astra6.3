@@ -316,14 +316,18 @@ class MaxOptimizer:
         self.lines = {line: tuple(sorted(jobs)) for line, jobs in lines.items()}
 
     def decode(self, state, urgency=None):
-        return Decoder(
-            self.ctx,
-            state.priority(self.ctx, urgency),
-            defended=self.defended,
-            committed=self.committed,
-            hints=self.hints,
-            _reuse=decode_trial._for_optimizer(self),
-        ).run()
+        try:
+            return Decoder(
+                self.ctx,
+                state.priority(self.ctx, urgency),
+                defended=self.defended,
+                committed=self.committed,
+                hints=self.hints,
+                _reuse=decode_trial._for_optimizer(self),
+            ).run()
+        except BaseException:
+            decode_trial._failed(self)
+            raise
 
     def evaluate(self, decode):
         ctx = self.ctx
@@ -470,6 +474,7 @@ class MaxOptimizer:
         run.stop_reason = "CANCELLED" if self.cancelled() else "REPAIR"
         return self._finish(run, "DISABLED", "repair mode")
 
+    @decode_trial._one_run
     def run(self):
         if self.repair:
             return self._run_repair()

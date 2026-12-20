@@ -107,3 +107,64 @@ def test_trace_binds_rejected_paths_but_ignores_candidate_ids(snapshot, monkeypa
     assert trace() == original
     rejection["path"] = "delay_repair"
     assert trace() != original
+
+
+def _pin(monkeypatch, calls):
+    monkeypatch.setattr(driver, "provenance", lambda: {"dirty": False, "commit": "a" * 40})
+
+    def measured(request, seed, limit):
+        calls.append((seed, request["reuse"]))
+        return _sample(request, seed, limit)
+
+    monkeypatch.setattr(driver, "_isolated", measured)
+    return measured
+
+
+def test_restarts_keep_whole_pairs_and_recheck_the_immutable_originals(tmp_path, monkeypatch):
+    calls = []
+    _pin(monkeypatch, calls)
+    expected = driver.compare({"trial": "readiness"}, 5, 120, records=tmp_path)
+    assert len(calls) == 13 and expected["complete"]
+    assert len(list(tmp_path.glob("group-*.json"))) == 6
+    assert "worker_statistics" in expected
+    replay = driver.compare({"trial": "readiness"}, 5, 120, records=tmp_path)
+    assert len(calls) == 13
+    assert replay == expected
+    for changed in ({"trial": "combined"}, {"trial": "readiness", "max_moves": 0}):
+        with pytest.raises(ValueError, match="CHANGED_EXPERIMENT"):
+            driver.compare(changed, 5, 120, records=tmp_path)
+    altered = tmp_path / "group-3.json"
+    altered.write_bytes(altered.read_bytes().replace(b'"one"', b'"two"'))
+    with pytest.raises(ValueError, match="CHANGED_GROUP"):
+        driver.compare({"trial": "readiness"}, 5, 120, records=tmp_path)
+
+
+def test_restart_does_not_pair_a_new_worker_with_an_interrupted_attempt(tmp_path, monkeypatch):
+    calls = []
+    normal = _pin(monkeypatch, calls)
+
+    def interrupted(*args):
+        if len(calls) == 6:
+            raise ValueError("BENCHMARK_TIMEOUT")
+        return normal(*args)
+
+    monkeypatch.setattr(driver, "_isolated", interrupted)
+    result = driver.compare({}, 5, 120, records=tmp_path)
+    assert not result["complete"] and len(calls) == 6
+    assert result["samples"][-1]["failure"] == "BENCHMARK_TIMEOUT"
+    assert not (tmp_path / "group-2.json").exists()
+    monkeypatch.setattr(driver, "_isolated", normal)
+    assert driver.compare({}, 5, 120, records=tmp_path)["complete"]
+    assert len(calls) == 14 and calls[5] == calls[6]
+
+
+def test_no_records_from_dirty_or_unknown_study(tmp_path, monkeypatch):
+    monkeypatch.setattr(driver, "provenance", lambda: {"dirty": True, "commit": "b" * 40})
+    with pytest.raises(ValueError, match="CLEAN_REFERENCE_REQUIRED"):
+        driver.compare({}, 5, 120, records=tmp_path)
+    with pytest.raises(ValueError, match="UNKNOWN_DECODE_TRIAL"):
+        driver._scope({"reuse": True, "trial": "unavailable"})
+    with driver._scope({"reuse": True, "trial": "readiness"}) as trial:
+        assert trial.receipt()["limit"] == 64 << 20
+    with driver._scope({"reuse": True, "trial": "combined"}) as trial:
+        assert "limit" not in trial.receipt()

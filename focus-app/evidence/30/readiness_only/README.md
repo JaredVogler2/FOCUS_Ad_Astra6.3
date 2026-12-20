@@ -20,3 +20,24 @@ PYTHONPATH=. PYTHONHASHSEED=1 python "$out/profile.py" "$out/control-05.json"
 ```
 
 The probe hashes the ordered heap pops. The normal clock and validation gates remain active. It has no publication path. Leave the existing trial disabled.
+
+## Isolated experiment
+
+The [fixture-only readiness trial](../../../focus/engine/max/optimizer/decode_trial.py) keeps seven ordered tuples after the existing initialization. This preserves release ordering, first blocking causes and separate typed and partner tokens. Each later pass creates new maps, part floors, heap keys, demand lists, ledgers, resource caches and validation state. The original assignment hashing and eligibility paths still run. The previous combined experiment is available separately. No static prefix of bookings is reused. Even a one-line change can affect the next line through a shared resource.
+
+Each run starts cold. Cancellation, exception, completion or a changed authority clears the binding. The guard checks process, thread, optimizer, context, purpose, graph indexes, planning and commitment inputs. It binds references to the existing context for that run. Unsupported contexts fall back to normal initialization. Only fixture snapshots can participate. A conservative allocation estimate checks the 64 MiB limit before copying. A larger approved experiment can request up to 128 MiB. The original decoder runs on overflow. The comparison refuses to measure unexercised reuse.
+
+[Tests](../../../tests/unit/test_initial_readiness.py) inspect ordered pops and PATH coverage for both purposes. They include duplicate and signed relationships, unresolved cycles, completed anchors, material without an arrival, conflicting repair hints, ledger isolation and cancellation. [The independent probe](candidate.py) counts initialization and restore costs with every outgoing visit charged to its own pass. Its extra counters are absent in the paired timings.
+
+Use a new private directory outside a clean checkout. These are research controls, with the first two probes limited to both mandatory passes and the final study retaining the configured 400 moves and 20 repairs. Extended monotonic guards permit fixed-work comparisons only. The reported times do not represent the 30-second operational policy.
+
+```sh
+python -m pytest -q --tb=short tests/unit/test_decoder.py tests/unit/test_commitments.py tests/integration/test_line_precedence_decoder.py tests/integration/test_economic_steering.py tests/integration/test_plan_repair.py tests/integration/test_path_rejection.py tests/unit/test_decode_trial.py tests/bench/test_compare_decodes.py tests/unit/test_initial_readiness.py
+out=/path/to/new/private/directory
+mkdir "$out"
+for arm in control reuse; do PYTHONHASHSEED=1 python -m evidence.30.readiness_only.candidate "$arm" "$out/$arm.json"; done
+python -m tools.compare_decodes --template --trial readiness --pairs 5 --max-moves 0 --max-repairs 0 --budget-seconds 120 --runtime-limit 480 --records "$out/zero-records" --out "$out/zero.json"
+python -m tools.compare_decodes --template --trial readiness --pairs 5 --budget-seconds 3600 --runtime-limit 7800 --records "$out/full-records" --out "$out/full.json"
+```
+
+[Pair records](../../../tools/trial_records.py) preserve whole groups with linked digests. Three controls measure noise before five alternating pairs. An interrupted group needs a fresh pair. If a failure report exists, retain it and use a fresh output name with the same records directory to continue. Hardware, code, settings and previous measurements must match. These private records detect accidental changes and confer no authority. The two purpose measurements include engine construction, selection and independent FINAL validation. Whole-process measurements additionally cover startup, capture, reconstruction, verification of the selected digest and shutdown. No SQL or display path runs here. Keep the incumbent pending review. To roll back, leave the context and use ordinary scheduling.

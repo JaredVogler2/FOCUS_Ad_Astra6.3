@@ -8009,7 +8009,9 @@
         "tests/unit/test_template_pair.py",
         "evidence/30/resident_cut/",
         "evidence/30/scale_recheck/",
-        "evidence/30/readiness_only/"
+        "evidence/30/readiness_only/",
+        "tools/trial_records.py",
+        "tests/unit/test_initial_readiness.py"
       ],
       "interfaces": [
         "python -m focus.cli benchmark --suite template|production|pipeline",
@@ -9709,6 +9711,13 @@
           "observed": "Clean 45e0c5c, 700 jobs, four PATH gates and two FINAL checks. Readiness including initial key construction consumed 1.90–3.33 ms CPU per decode, under 1% here. This measured zero moves and zero repairs explicitly, with a 120-second guard. Preserve it only for diagnosis. One reproduction check passed. The configured production-shaped file workers started on 9f28503. The GitHub draft now records the SQL miss, differing decisions and blocked hosted CI. No experiment promoted.",
           "evidence": "evidence/30/readiness_only/README.md",
           "pass": true
+        },
+        {
+          "case": "05 original and readiness-only decoder with interrupted study recovery",
+          "expected": "Identical ordered pops, validated paths, commitments, ledgers, blockers and economics. Never retain a cancelled run or split a timing pair across restarts.",
+          "observed": "All 98 checks passed, including 22 initial differential checks and legacy combined-cache coverage. Twenty-five checks also passed on the working tree, plus Ruff and import boundaries. Each synthetic optimizer run can reuse immutable initial counts within a configurable bound. Each decode still rebuilds demand, heap and crew state. The switch defaults off. Timing benefits remain unverified. Local 45e0c5c native CI rebuilt the locked wheel after installing the missing rustfmt component. All 195 native tests and the paired verifier passed. No hosted capacity restored yet.",
+          "evidence": "evidence/30/readiness_only/README.md",
+          "pass": true
         }
       ],
       "commands": [
@@ -11383,6 +11392,18 @@
         {
           "cmd": "python -m pytest -q evidence/30/readiness_only",
           "exit": 0
+        },
+        {
+          "cmd": "python -m pytest -q --tb=short tests/unit/test_decoder.py tests/unit/test_commitments.py tests/integration/test_line_precedence_decoder.py tests/integration/test_economic_steering.py tests/integration/test_plan_repair.py tests/integration/test_path_rejection.py tests/unit/test_decode_trial.py tests/bench/test_compare_decodes.py tests/unit/test_initial_readiness.py",
+          "exit": 0
+        },
+        {
+          "cmd": "python -m pytest --tb=short -q tests/bench/test_compare_decodes.py tests/unit/test_initial_readiness.py evidence/30/readiness_only",
+          "exit": 0
+        },
+        {
+          "cmd": "bash tools/verify_native.sh",
+          "exit": 0
         }
       ],
       "evidence": [
@@ -11676,7 +11697,7 @@
         "The local master-order history is opt-in. Verify producer authority, stable keys, transactional cursors, tombstones, corrections, persistent GitLab runner storage and protected multi-feed admission before any live incremental path.",
         "Run the released-workload SQL pipeline on a disposable instance. Complete matched full-volume speed and replay trials, changed shifts, and lead and manager display measurements. Calibrate daily throughput and rework internally. Keep both trials off by default."
       ],
-      "resume": "Preserve pending studies. In detached /workspace/ready isolate the initial readiness experiment from existing assignment and qualification caches. Run `python -m pytest -q --tb=short tests/unit/test_decoder.py tests/unit/test_commitments.py tests/integration/test_line_precedence_decoder.py tests/integration/test_economic_steering.py tests/integration/test_plan_repair.py tests/integration/test_path_rejection.py tests/unit/test_decode_trial.py tests/bench/test_compare_decodes.py tests/unit/test_initial_readiness.py` then the matched offline studies. Check /workspace/{matched,production,localci,ui45,native45,bounds,worklong,smoke}.log and /workspace/receipts. On clean 45e0c5c run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` after all eight matched 03 receipts. Continue 06–12 and Stage 30. No Stage 31 start."
+      "resume": "From this clean revision set `out=/workspace/receipts/readiness`. Use the two probe and paired commands in evidence/30/readiness_only/README.md. Preserve complete groups with --records, a separate fresh output name for any retry. Monitor /workspace/{readiness,production,matched,localci,ui45,bounds,smoke,worklong}.log and /workspace/receipts. Once 03 releases SQL, run `bash evidence/30/resident_cut/run.sh /workspace/receipts/resident` in /workspace/resident/focus-app at 45e0c5c. Measure 06 partial activation eligibility before adding any masks. Then complete 07–12, studies and coverage. Stage 31 remains gated."
     },
     "31": {
       "title": "Acceptance, release review, deployment and operations",

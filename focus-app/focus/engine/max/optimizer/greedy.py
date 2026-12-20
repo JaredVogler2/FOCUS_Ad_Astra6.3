@@ -78,6 +78,7 @@ class Decoder:
         _reuse=None,
     ):
         self._reuse = _reuse
+        self._static = _reuse if isinstance(_reuse, decode_trial._Static) else None
         self.ctx = ctx
         self.priority = priority
         self.defended = defended or {}
@@ -270,8 +271,8 @@ class Decoder:
             heappush(heap, self._key(ident))
 
         cache = self._reuse
-        if cache is not None:
-            cache.bind(self.search)
+        if self._static is not None:
+            self._static.bind(self.search)
         if cache is not None and cache.frontier is not None:
             causes, remaining, blocked_by = cache.frontier.restore(self)
             # Rebuild both priority and scarce-crew demand from the current pass.
@@ -281,7 +282,7 @@ class Decoder:
             causes, remaining, blocked_by = {}, {}, {}
             self._seed(causes, remaining, blocked_by, ready)
             if cache is not None:
-                cache.frontier = decode_trial._Frontier.capture(self, causes, remaining, blocked_by)
+                cache.remember(self, causes, remaining, blocked_by)
 
         while heap:
             _, _, ident = heappop(heap)
@@ -410,10 +411,10 @@ class Decoder:
             ), ""
         if not p.role_demands or not p.role_demands[0].team or not p.elapsed_minutes:
             return None, "ROLE_DEMAND_MISSING"
-        if self._reuse is None:
+        if self._static is None:
             assignment_id = digest_id("ASG", (self.ctx.snapshot.id, p.id, 1))
         else:
-            assignment_id = self._reuse.assignment_id(p.id)
+            assignment_id = self._static.assignment_id(p.id)
         task = self.defended.get(p.id)
         if task is not None:
             booking, reason, outcome = self._defend(p, task, bounds, assignment_id)
