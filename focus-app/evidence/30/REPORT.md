@@ -6,6 +6,8 @@ Read the [scale report](../../docs/execution/SCALE_REPORT.md) for the gap to 900
 
 ## Latest checks
 
+The [150,000-job upper bound](scale_recheck/README.md#released-volumes) finished file scheduling after 3,445.284 s. It retained all 103,598 blocked jobs, 40 unknown executable deliveries and conditional forecasts for all 50 lines. Both searches ran out of time before a move. All required validation ran. Keep this result outside speed baselines. The [clean calibration check](floor_admission/README.md#clean-recheck) reproduced the original 42 team observations and rejected six corrupted copies.
+
 The [released 135,000-job trial](released_fleet/README.md) missed the lead target during SQL admission. Storing the snapshot alone took 517.562 s. A separate configured file worker completed in 1,882.604 s with both searches out of time. The independently checked scheduling results have no violations or required skips. Neither run qualifies for speed comparison. The [35-table trial](checked_jobs/README.md) and [verified refresh](verified_refresh/README.md) remain disabled.
 
 [The verification index](../../docs/execution/SYNTHETIC_INDEX.md) connects 70 requirements and 182 catalog cases to source, test files, reports and remaining checks. This is a structural check, with no automatic promotion of fixture claims.

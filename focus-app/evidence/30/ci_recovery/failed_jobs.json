@@ -55,5 +55,33 @@
     "totals": [
       "1 failed, 5678 passed, 171 skipped in 1237.69s (0:20:37)"
     ]
+  },
+  {
+    "job": 156271589565,
+    "failed": "tests/integration/test_dispatch_replay.py::test_scoped_sql_rereads_digest_and_rejects_wire_change",
+    "totals": [
+      "1 failed, 5734 passed, 171 skipped in 1391.91s (0:23:11)"
+    ]
+  },
+  {
+    "job": 156271573777,
+    "failed": "tests/integration/test_dispatch_replay.py::test_scoped_sql_rereads_digest_and_rejects_wire_change",
+    "totals": [
+      "1 failed, 5734 passed, 171 skipped in 1863.98s (0:31:03)"
+    ]
+  },
+  {
+    "job": 156274532688,
+    "failed": "tests/integration/test_dispatch_replay.py::test_scoped_sql_rereads_digest_and_rejects_wire_change",
+    "totals": [
+      "1 failed, 5734 passed, 171 skipped in 1353.79s (0:22:33)"
+    ]
+  },
+  {
+    "job": 156275637708,
+    "failed": "tests/integration/test_dispatch_replay.py::test_scoped_sql_rereads_digest_and_rejects_wire_change",
+    "totals": [
+      "1 failed, 5734 passed, 171 skipped in 1281.01s (0:21:21)"
+    ]
   }
 ]

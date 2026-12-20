@@ -21,6 +21,10 @@ Primary remains [135,000 jobs](../released_fleet/README.md) on 50 aircraft. The 
 
 The executable plan scheduled 39,131 jobs, held 17,525 for parts and 63,344 behind predecessors. Forty aircraft retained an unknown finish and penalty. The 120,000 conditional jobs cannot be dispatched. The forecast priced 32 late aircraft and 235,210 late minutes at exactly 1,792,815,680,155 / 1,584 cents. These rates and volumes are synthetic. No optimum or operational performance has been established.
 
+The [150,000 upper bound](released/150000.json) on the same revision places 138,398 baseline jobs and 11,602 written repairs on 50 aircraft. The shared host took 3,445.284 s overall, with peak scheduler RSS of 4,112 MiB. Acquisition took 947.217 s, already over the 900 s lead target. Executable scheduling took 1,037.913 s including load and 66.581 s for FINAL. The forecast first pass alone needed 1,141.092 s. Both searches expired before a move. Neither signing nor the two displays was measured. This result cannot serve as a matched control.
+
+The executable plan scheduled 46,402, held 21,958 for parts and 81,640 behind predecessors. Forty aircraft still had unknown finishes. The forecast accounted for all 150,000 jobs conditionally. It priced 29 late lines and 208,940 minutes at 3,160,308,659,477 / 3,168 cents. The independent FINAL receipts show zero violations and zero required skips for both purposes. The audit recomputes each deadline from local CS744 unload, each delay and each rational amount. These volumes have different synthetic inputs. Their costs do not measure the quality of one algorithm against another.
+
 ## Reproduction
 
 Start in `focus-app/` of each clean checkout with locked dependencies. The separate solver environment extends those dependencies. Use a fresh output directory outside the checkout. The pinned CPU below was available on this host.
@@ -31,6 +35,7 @@ export PYTHONHASHSEED=42
 python -m focus.cli benchmark --suite template --sizes 51,100,150,300 --engine both --solver both --runtime-limit 2700 --out "$out/template"
 # 258fffd
 taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 120000 --runtime-limit 7200 --out "$out/released-120000"
+taskset -c 2 python tools/benchmark.py --suite released --sizes 50 --released-jobs 150000 --runtime-limit 7200 --out "$out/released-150000"
 # Review the committed copies on the working branch
 python -m evidence.30.scale_recheck.audit > "$out/recomputed.json"
 cmp "$out/recomputed.json" evidence/30/scale_recheck/summary.json

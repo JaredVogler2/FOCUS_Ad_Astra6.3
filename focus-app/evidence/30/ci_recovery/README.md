@@ -1,6 +1,6 @@
 # Stage 30 CI recovery
 
-All cited work is synthetic. The [last observed green revision](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50634886324) in this interval was `93731f3`, with 18 successful checks across push and PR. The [reviewed failures](failed_jobs.json) retain job identifiers, test names and test counts from the GitHub Actions logs. The two failed checks per revision were separate push and PR runs of the same job.
+All cited work is synthetic. The [last observed green revision](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50634886324) in this interval was `93731f3`, with 18 successful checks across push and PR. The [reviewed failures](failed_jobs.json) retain job identifiers, test names and test counts from the GitHub Actions logs. Repeated failures on a revision correspond to independent push and PR runs.
 
 | First observed | Cause | Correction |
 | --- | --- | --- |
@@ -23,3 +23,16 @@ python -m pytest -q -p no:cacheprovider evidence/30/recheck evidence/30/verified
 ```
 
 Run the remaining [repository workflow](../../../../.github/workflows/focus-app-ci.yml) on the corrected checkout. The tests here are a focused recovery record. The full local and hosted gates remain separate.
+
+## Hosted recovery and dispatch regression
+
+GitHub resumed the hosted runs. Both events for [ae926e0](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50644397091/job/156271589565) completed 16 checks successfully, including UI, disposable SQL Server and native parity. The two unit/integration jobs failed the same [existing wire-change test](../../../tests/integration/test_dispatch_replay.py). The same failure recurred on [82bfd92](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50645331903/job/156274532688) and [a8dc6cd](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/actions/runs/50645684631/job/156275637708). Each recorded 5,734 passes, 171 skips and that one failure before subsequent evidence steps.
+
+The [reader](../../../focus/data/snapshot_store.py) correctly rejected a changed compressed member. It also closed an isolated reader, so its next read returned `ROLE_MISMATCH` before checking that the requested snapshot was now out of scope. A local reproduction confirmed the order. An isolated rebuild mismatch now discards **both** current and original snapshots. A retry must authenticate the same caller and read the scoped bytes anew. A changed process, thread, role, mode, scope, policy set, connection factory, SQL catalog or payload limit closes the reader. An active resident cycle still evicts its saved cut and closes on any read error. Board dispatch aborts on the first failure and closes in all cases. No previous permission decision survives.
+
+The original test passed without changes alongside ten new retry and authority checks. Reproduce from `focus-app/` with
+
+```sh
+python -m pytest -q --tb=short tests/integration/test_dispatch_replay.py -k 'scoped_sql or isolated'
+PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/integration/test_dispatch_replay.py tests/integration/test_scoped_sql_payload.py tests/integration/test_cycle_replay.py tests/integration/test_resident_binding.py tests/integration/test_dispatch_accepted.py tests/integration/test_paired_replay.py tests/bench/test_benchmark_session.py
+```

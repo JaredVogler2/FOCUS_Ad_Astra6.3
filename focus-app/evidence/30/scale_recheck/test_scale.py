@@ -49,7 +49,10 @@ def test_observed_decision_differences_are_preserved():
 
 @pytest.mark.parametrize(
     "jobs,scheduled,parts,predecessor,late,minutes,cents",
-    [(120000, 39131, 17525, 63344, 32, 235210, "1792815680155/1584")],
+    [
+        (120000, 39131, 17525, 63344, 32, 235210, "1792815680155/1584"),
+        (150000, 46402, 21958, 81640, 29, 208940, "3160308659477/3168"),
+    ],
 )
 def test_released_work(jobs, scheduled, parts, predecessor, late, minutes, cents):
     key = f"released/{jobs}.json"

@@ -46,3 +46,7 @@ Run the following at the root of a new clean `focus-app` checkout. The [verifica
 PYTHONHASHSEED=2136 python -m pytest -q --tb=short tests/scoring_lab tests/integration/test_fleet_simulation.py tests/integration/test_staggered_simulation.py tests/integration/test_simulation_rejections.py tests/integration/test_sim_api.py
 PYTHONHASHSEED=42 python -m evidence.30.floor_admission.verify /path/to/new/private/folder
 ```
+
+## Clean recheck
+
+Both simulations at clean `6d7d71b` produced the same SQLite SHA-256, `fa00ee08b8dd1a7a078ba0552ced7450a3bc3013c668ea5806feb9e462698da8`. The [recheck](verified-6d7d71b.json) reproduced the control measurements in full, including 18 demonstration scores and 24 neutral observations. All six altered copies now fail admission with `UNVALIDATED_SIMULATION`. No input file changed during calibration. The [CI check](test_admission_report.py) compares the measurements and grading policy hashes against the two clean records. These checks cover admission of this small synthetic design. They do not settle the registered scoring study or the full-density run.

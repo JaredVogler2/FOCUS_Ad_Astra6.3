@@ -319,8 +319,8 @@ _cycle = ContextVar("fixture_app_cycle", default=None)
 _USES = ("EXECUTABLE", "FORECAST", "DISPATCH")
 
 
-def _authority(services):
-    """Local identities and public revisions only. Never cache a login or secret."""
+def _local_authority(services):
+    """Bind a fixture read to one authorized caller, thread, connection factory and catalog."""
     cfg, repos, policies = services.settings, services.repositories, services.policies
     store = repos.sources.store
     factory = getattr(store, "factory", None)
@@ -349,6 +349,14 @@ def _authority(services):
         cfg.mode,
         cfg.role,
         cfg.scope_key,
+        id(policies),
+    )
+
+
+def _authority(services):
+    """Local identities and public revisions only. Never cache a login or secret."""
+    policies = services.policies
+    return _local_authority(services) + (
         tuple(
             (id(policy), policy.policy_id, policy.revision, policy.semantic_sha, policy.content_sha)
             for policy in (policies.planning, policies.grading, policies.gridiron)
@@ -896,17 +904,16 @@ class _DispatchReplay:
     """Private to one synchronous synthetic board. Never retain approvals or validator state."""
 
     def __init__(self, services):
-        cfg, repos = services.settings, services.repositories
-        if cfg.role != "app" or cfg.mode != "fixture":
-            raise SqlError("ROLE_MISMATCH")
+        repos = services.repositories
         self.services, self.pid = services, getpid()
+        self.owner = _local_authority(services)
         self.sources = repos.sources
         self.reader = Snapshots(repos.plans.store, max_payload_bytes=repos.plans.limit)
         self.original = self.current = None
         self.cycle = _cycle.get()
 
     def close(self):
-        self.services = self.original = self.current = self.cycle = None
+        self.services = self.original = self.current = self.cycle = self.owner = None
 
     def read(self, services, snapshot_id, *, current=False):
         cycle = _cycle.get()
@@ -916,14 +923,22 @@ class _DispatchReplay:
             if cycle is not None:
                 cycle.authorize(services)
             return self._read(services, snapshot_id, current=current)
-        except BaseException:
-            if cycle is not None:
-                cycle.saved = None
-            self.close()
+        except BaseException as exc:
+            # An isolated caller can retry a corrupt member with a cold, scoped
+            # read. No snapshot, seal, hash, validation or decision survives it.
+            # A board invocation still aborts and closes in _dispatch_batches.
+            if cycle is self.cycle is None and isinstance(exc, SqlError) and exc.code == _REBUILD:
+                self.original = self.current = None
+            else:
+                if cycle is not None:
+                    cycle.saved = None
+                if self.cycle is not None:
+                    self.cycle.saved = None
+                self.close()
             raise
 
     def _read(self, services, snapshot_id, *, current):
-        if self.services is not services or self.pid != getpid():
+        if self.services is not services or self.owner != _local_authority(services):
             raise SqlError("ROLE_MISMATCH")
         cfg, policies = services.settings, services.policies
         scope = cfg.scope_key

@@ -263,3 +263,55 @@ def test_scoped_sql_rereads_digest_and_rejects_wire_change(app):  # noqa: F811
         assert app.rebuild.call_count == app.journal.call_count == 1
     finally:
         replay.close()
+
+
+def test_isolated_wire_rejection_discards_both_cuts_and_requires_full_retry(app):  # noqa: F811
+    svc = app.services
+    svc.settings.mode = "fixture"
+    replay = snapshot_store._DispatchReplay(svc)
+    raw = app.db.blob
+    assert replay.read(svc, SID) is app.snapshot
+    assert replay.read(svc, SID, current=True) is app.snapshot
+    app.db.blob = compress(RAW, mtime=1)
+    with pytest.raises(SqlError, match="SNAPSHOT_REBUILD_MISMATCH"):
+        replay.read(svc, SID, current=True)
+    assert replay.original is replay.current is None
+    app.db.blob = raw
+    assert replay.read(svc, SID) is app.snapshot
+    assert app.db.reads == ["gzip", "gzip", "hash", "gzip"]
+    assert app.rebuild.call_count == 3
+    replay.close()
+    with pytest.raises(SqlError, match="ROLE_MISMATCH"):
+        replay.read(svc, SID)
+
+
+@pytest.mark.parametrize(
+    "change", ["mode", "role", "scope_key", "thread", "pid", "policies", "catalog", "factory", "limit"]
+)
+def test_isolated_retry_cannot_change_authority(app, monkeypatch, change):  # noqa: F811
+    svc = app.services
+    svc.settings.mode = "fixture"
+    replay = snapshot_store._DispatchReplay(svc)
+    replay.read(svc, SID)
+    app.db.blob = compress(RAW, mtime=1)
+    with pytest.raises(SqlError, match="SNAPSHOT_REBUILD_MISMATCH"):
+        replay.read(svc, SID)
+    if change == "thread":
+        previous = snapshot_store.get_ident()
+        monkeypatch.setattr(snapshot_store, "get_ident", lambda: previous + 1)
+    elif change == "pid":
+        monkeypatch.setattr(snapshot_store, "getpid", lambda: replay.pid + 1)
+    elif change == "catalog":
+        app.db.catalog = object()
+    elif change == "factory":
+        app.db.factory = Mock(settings=svc.settings)
+    elif change == "limit":
+        svc.repositories.plans.limit += 1
+    elif change == "policies":
+        svc.policies = object()
+    else:
+        setattr(svc.settings, change, "other")
+    with pytest.raises(SqlError, match="ROLE_MISMATCH"):
+        replay.read(svc, SID)
+    assert replay.services is replay.owner is replay.original is replay.current is None
+    assert app.db.reads == ["gzip", "hash"]
