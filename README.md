@@ -6,6 +6,8 @@ FOCUS plans aircraft final assembly across a shared workforce. It assigns qualif
 
 ## Codex and Kiro handoff
 
+**December 20, 2026** · [Stage 30 verification](focus-app/evidence/30/REPORT.md) continues on draft PR #1. The browser checks now distinguish an early grade from the complete job list. Full-size signed-in timings and release acceptance remain open.
+
 **Using Kiro Crew in GovCloud?** Start with the [GovCloud setup and copyable prompts](starter-kit/guides/FOCUS-Kiro-GovCloud.md) or the [four-page PDF](starter-kit/guides/FOCUS-Kiro-GovCloud.pdf). The first exercise reviews dashboard speed and usability on synthetic data without database access.
 
 [General Kiro and Codex guide](starter-kit/guides/FOCUS-Kiro-Codex.md) · [General PDF](starter-kit/guides/FOCUS-Kiro-Codex.pdf) · [Download the complete starter kit](https://github.com/JaredVogler2/FOCUS_Ad_Astra6.3/raw/refs/heads/main/starter-kit/FOCUS-starter-kit.zip)

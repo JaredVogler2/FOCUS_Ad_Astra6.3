@@ -6,6 +6,12 @@ specification inconsistencies in [`SPEC_CONFLICTS.md`](SPEC_CONFLICTS.md); the r
 2026-12-04 in [`BRIEF_RECONCILIATION.md`](BRIEF_RECONCILIATION.md); the answer to the owner's economics addendum of the
 same day in [`BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md`](BRIEF_ADDENDUM_2026-12-04_ECONOMICS.md).
 
+## Compare settled rollup rows in both layouts · 2026-12-20
+
+Draft PR #1 and the clean remote branch agreed at 2f87078. GitHub UI job 155905896592 failed, its paired job passed and the failing log download was denied. The parity readers could capture different loading states. Chromium passed 20 checks including the four-width matrix, delayed rows, stale data, denial and retry. Three delayed or cancelled reads passed separately. No scoring or scheduling changes.
+
+Stage 30 remains open. Next from focus-app run `python -m pytest -q tests/unit/test_benchmark_observer.py tests/integration/test_pipeline_status.py evidence/30/board_time evidence/30/double_sql evidence/30/board_next evidence/30/recovery_next` then `PYTHONHASHSEED=42 bash evidence/30/board_time/run.sh "$(mktemp -d)/board"` on disposable SQL Server 2022. Build brief 01 offline importer and verify fresh and recovery controls. Keep the 135k timeout and reduced search out of baseline comparisons. Recheck CI and map all catalog entries. Hold Stage 31.
+
 ## Released fleet and deterministic timing · December 19, 2026
 
 The [GovCloud guide](../../../starter-kit/guides/FOCUS-Kiro-GovCloud.md) and [general guide](../../../starter-kit/guides/FOCUS-Kiro-Codex.md) include Crew dashboard reviews, IDE specifications, CLI checks and a synthetic Codex experiment. The [starter kit](../../../starter-kit/README.md) includes both PDFs and the complete prompt series. Internal configuration, database mappings and replay remain unverified.

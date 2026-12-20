@@ -16,6 +16,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from playwright.sync_api import Error as BrowserError
+from playwright.sync_api import expect
 
 from focus.commands import demo_clock
 from focus.config import load_settings
@@ -71,7 +72,18 @@ def login(page, address, persona):
 def navigate(page, address, layout, key, persona="manager"):
     params = "?person=DEMO-A1-05&date=2026-10-26" if key == "myday" and persona == "manager" else ""
     page.goto(address + LAYOUTS[layout] + "#" + key + params, wait_until="domcontentloaded")
-    return _loaded(page, key)
+    surface = _loaded(page, key)
+    settled(surface)
+    return surface
+
+
+def settled(surface):
+    """Parity snapshots include the job page. Keep first-frame checks independent."""
+    if surface.get_attribute("data-job-state") is not None:
+        # The closed demo has outcomes, including shifts with unknown coverage.
+        # A failed, stale or rejected job page must never count as parity.
+        expect(surface.get_by_test_id("performance-jobs")).to_be_visible()
+        assert surface.get_attribute("data-job-state") in {"ready", "unknown"}
 
 
 def audit(browser, address, widths, layouts, out=None, *, include_lead=True):
